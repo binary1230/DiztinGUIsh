@@ -1,11 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Drawing;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace DiztinGUIsh.window.usercontrols
@@ -50,7 +43,7 @@ namespace DiztinGUIsh.window.usercontrols
                 ErrorMsg = IsValidExpression(expr);
 
             lblError.Text = ErrorMsg;
-            Expression = expr;
+            // Expression = expr; // dont do it cause recursion
 
             return ErrorMsg == "";
         }
@@ -71,11 +64,6 @@ namespace DiztinGUIsh.window.usercontrols
             ExprTextChanged?.Invoke(sender, e);
 
             updatingText = false;
-        }
-
-        private void ExpressionEditBox_Load(object sender, EventArgs e)
-        {
-
         }
     }
 }

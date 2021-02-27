@@ -28,14 +28,23 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.expressionEditor1 = new DiztinGUIsh.window.usercontrols.ExpressionEditor();
             this.SuspendLayout();
+            // 
+            // expressionEditor1
+            // 
+            this.expressionEditor1.Location = new System.Drawing.Point(12, 12);
+            this.expressionEditor1.Name = "expressionEditor1";
+            this.expressionEditor1.Size = new System.Drawing.Size(498, 299);
+            this.expressionEditor1.TabIndex = 0;
             // 
             // ExpressionEditorDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.ClientSize = new System.Drawing.Size(522, 324);
             this.ControlBox = false;
+            this.Controls.Add(this.expressionEditor1);
             this.Name = "ExpressionEditorDialog";
             this.ShowInTaskbar = false;
             this.Text = "ExpressionEditorDialog";
@@ -44,5 +53,7 @@
         }
 
         #endregion
+
+        private usercontrols.ExpressionEditor expressionEditor1;
     }
 }

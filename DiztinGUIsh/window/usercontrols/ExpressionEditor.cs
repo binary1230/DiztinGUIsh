@@ -1,27 +1,46 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Drawing;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Windows.Forms.VisualStyles;
 using Diz.Core.model;
 
-namespace DiztinGUIsh.window.dialog
+namespace DiztinGUIsh.window.usercontrols
 {
     public partial class ExpressionEditor : UserControl
     {
-        public Data Data { get; set; }
-        public int RomOffset { get; set; }
+        private Data data;
+        private int romOffset = -1;
+
+        public Data Data
+        {
+            get => data;
+            set
+            {
+                data = value;
+                OnDataUpdated();
+            }
+        }
+
+        public int RomOffset
+        {
+            get => romOffset;
+            set
+            {
+                romOffset = value;
+                OnDataUpdated();
+            }
+        }
+        private void OnDataUpdated()
+        {
+            if (data == null || romOffset == -1)
+                return;
+
+            exprOriginal.Expression = exprEditable.Expression = Data.GetInstruction(RomOffset);
+        }
 
         public string Expression => exprEditable.Expression;
 
         public event EventHandler Saved;
         public event EventHandler Cancelled;
-
+        
         // take an expression, return error msg or ""
         public Func<string, string> IsValidExpression
         {
@@ -32,6 +51,8 @@ namespace DiztinGUIsh.window.dialog
         public ExpressionEditor()
         {
             InitializeComponent();
+
+            exprEditable.ExprTextChanged += ExprEditable_ExprTextChanged;
         }
 
         private void btnSave_Click(object sender, EventArgs e)
@@ -44,32 +65,25 @@ namespace DiztinGUIsh.window.dialog
             Cancelled?.Invoke(null, null);
         }
 
-        private void exprEditable_ExprTextChanged(object sender, EventArgs e)
+        private void ExprEditable_ExprTextChanged(object sender, EventArgs e)
         {
             if (sender != exprEditable)
                 return;
 
-            UpdateUI();
+            UpdateUi();
         }
 
-        private void UpdateUI()
+        private void UpdateUi()
         {
             btnSave.Enabled = exprEditable.ErrorMsg != "";
         }
 
         private void ExpressionEditor_Load(object sender, EventArgs e)
         {
-            exprEditable.Expression = Data.GetInstruction(RomOffset);
             exprEditable.EditingEnabled = true;
-
             exprOriginal.EditingEnabled = false;
 
-            UpdateUI();
-        }
-
-        private void exprEditable_Load(object sender, EventArgs e)
-        {
-
+            UpdateUi();
         }
     }
 }

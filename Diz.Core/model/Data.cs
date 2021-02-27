@@ -26,8 +26,9 @@ namespace Diz.Core.model
             constants = new DizConstantCollection();
             
             // TEST HACK - DONT CHECK IN FOR FINAL
-            // constants.Constants["HP_LOSS_FLAG"] = new DizConstant() {Value = 0x10};
-            // expressions.Expressions[0x18AF6] = new DizExpression() {Expression = "#HP_LOSS_FLAG"};
+            constants.Constants["HP_LOSS_FLAG"] = new DizConstant() { Value = 0x10 };
+            constants.Constants["SOMETHING1"] = new DizConstant() { Value = 0x10 };
+            expressions.Expressions[0x18AF6] = new DizExpression() {Expression = "#HP_LOSS_FLAG"};
             // END TEST HACK
         }
 

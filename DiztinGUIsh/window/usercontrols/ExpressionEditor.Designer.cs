@@ -1,4 +1,4 @@
-﻿namespace DiztinGUIsh.window.dialog
+﻿namespace DiztinGUIsh.window.usercontrols
 {
     partial class ExpressionEditor
     {
@@ -77,9 +77,9 @@
             // 
             // exprOriginal
             // 
-            this.exprOriginal.EditingEnabled = true;
-            this.exprOriginal.Expression = null;
-            this.exprOriginal.Label = "Expression";
+            //this.exprOriginal.EditingEnabled = true;
+            //this.exprOriginal.Expression = null;
+            //this.exprOriginal.Label = "Expression";
             this.exprOriginal.Location = new System.Drawing.Point(6, 139);
             this.exprOriginal.Name = "exprOriginal";
             this.exprOriginal.Size = new System.Drawing.Size(469, 78);
@@ -87,15 +87,14 @@
             // 
             // exprEditable
             // 
-            this.exprEditable.EditingEnabled = true;
-            this.exprEditable.Expression = null;
-            this.exprEditable.Label = "Expression";
+            //this.exprEditable.EditingEnabled = true;
+            //this.exprEditable.Expression = null;
+            //this.exprEditable.Label = "Expression";
             this.exprEditable.Location = new System.Drawing.Point(6, 38);
             this.exprEditable.Name = "exprEditable";
             this.exprEditable.Size = new System.Drawing.Size(469, 78);
             this.exprEditable.TabIndex = 2;
-            this.exprEditable.ExprTextChanged += new System.EventHandler(this.exprEditable_ExprTextChanged);
-            this.exprEditable.Load += new System.EventHandler(this.exprEditable_Load);
+            //this.exprEditable.ExprTextChanged += new System.EventHandler(this.exprEditable_ExprTextChanged);
             // 
             // ExpressionEditor
             // 

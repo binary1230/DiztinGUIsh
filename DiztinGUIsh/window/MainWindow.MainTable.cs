@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Windows.Forms;
 using Diz.Core.model;
 using Diz.Core.util;
+using DiztinGUIsh.window.dialog;
 
 namespace DiztinGUIsh.window
 {
@@ -385,7 +386,8 @@ namespace DiztinGUIsh.window
 
             var originalText = table.Rows[table.CurrentCell.RowIndex].Cells[5].Value.ToString();
 
-            // TODO: dialog box
+            var expressionEditorDialog = new ExpressionEditorDialog(Project.Data, Project.CurrentViewOffset);
+            expressionEditorDialog.ShowDialog();
 
             table.InvalidateRow(e.RowIndex);
         }

@@ -1,6 +1,8 @@
-﻿namespace DiztinGUIsh.window.usercontrols
+﻿using System.Windows.Controls;
+
+namespace DiztinGUIsh.window.usercontrols
 {
-    partial class ExpressionEditBox
+    public partial class ExpressionEditBox
     {
         /// <summary> 
         /// Required designer variable.
@@ -90,7 +92,7 @@
             this.Controls.Add(this.lblLabel);
             this.Name = "ExpressionEditBox";
             this.Size = new System.Drawing.Size(469, 78);
-            this.Load += new System.EventHandler(this.ExpressionEditBox_Load);
+            // this.Load += new System.EventHandler(this.ExpressionEditBox_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
 
