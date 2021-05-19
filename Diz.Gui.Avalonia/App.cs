@@ -4,7 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Diz.Controllers.services;
 using Diz.Core.util;
-using Diz.Gui.Avalonia.ViewModels;
+using Diz.Gui.Avalonia.Views;
 using ReactiveUI;
 using Splat;
 
@@ -23,7 +23,7 @@ namespace Diz.Gui.Avalonia
         {
             Service.Container.RegisterFrom<DizControllersCompositionRoot>();
             
-            AvaloniaXamlLoader.Load(this);
+            // AvaloniaXamlLoader.Load(this);
         }
 
         public override void OnFrameworkInitializationCompleted()
@@ -32,7 +32,7 @@ namespace Diz.Gui.Avalonia
             {
                 desktop.MainWindow = new MainWindow
                 {
-                    DataContext = new AppViewModel(),
+                    DataContext = new MainWindowViewModel(),
                 };
             }
 

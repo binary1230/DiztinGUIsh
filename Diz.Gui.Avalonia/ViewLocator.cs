@@ -1,7 +1,6 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using Diz.Gui.Avalonia.ViewModels;
 
 namespace Diz.Gui.Avalonia
 {
@@ -26,7 +25,7 @@ namespace Diz.Gui.Avalonia
 
         public bool Match(object data)
         {
-            return data is ViewModelBase;
+            return data is MainWindowViewModel;
         }
     }
 }

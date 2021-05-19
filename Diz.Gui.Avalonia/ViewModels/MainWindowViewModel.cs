@@ -1,4 +1,33 @@
-﻿/*#nullable enable
+﻿
+
+
+using System.Reactive.Disposables;
+using ReactiveUI;
+
+public class ViewModel : ReactiveObject, IActivatableViewModel
+{
+    public ViewModel()
+    {
+        this.WhenActivated(disposables =>
+        {
+            /* Handle activation */
+            Disposable
+                .Create(() => { /* Handle deactivation */ })
+                .DisposeWith(disposables);
+        });
+    }
+
+    public ViewModelActivator Activator { get; } = new();
+}
+
+public class MainWindowViewModel : ViewModel
+{
+    
+}
+
+
+
+/*#nullable enable
 
 using System;
 using System.Collections.Generic;

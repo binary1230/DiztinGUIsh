@@ -9,10 +9,10 @@
         <AvaloniaResource Include="Assets\**" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Avalonia" Version="0.10.3" />
-        <PackageReference Include="Avalonia.Desktop" Version="0.10.3" />
-        <PackageReference Include="Avalonia.Diagnostics" Version="0.10.3" />
-        <PackageReference Include="Avalonia.ReactiveUI" Version="0.10.3" />
+        <PackageReference Include="Avalonia" Version="0.10.4" />
+        <PackageReference Include="Avalonia.Desktop" Version="0.10.4" />
+        <PackageReference Include="Avalonia.Diagnostics" Version="0.10.4" />
+        <PackageReference Include="Avalonia.ReactiveUI" Version="0.10.4" />
         <PackageReference Include="MessageBox.Avalonia" Version="1.2.0" />
     </ItemGroup>
     <ItemGroup>
@@ -21,9 +21,7 @@
       <ProjectReference Include="..\Diz.LogWriter\Diz.LogWriter.csproj" />
     </ItemGroup>
     <ItemGroup>
-      <Compile Remove="Views\MainWindow.axaml.cs" />
-    </ItemGroup>
-    <ItemGroup>
-      <AvaloniaXaml Remove="Views\MainWindow.axaml" />
+      <None Remove="Views\MainWindow.axaml.old" />
+      <None Remove="Views\MainWindow.axaml.cs.old" />
     </ItemGroup>
 </Project>
