@@ -147,23 +147,37 @@ namespace Diz.Test.Tests.ViewModels
                 {CreateSampleEntry(), sample2});
         }
 
-        [Fact]
-        void Test5()
-        {
-            AnnotationCollection MakeAnnotations()
+        public static TheoryData<Storage<ByteEntry>> Storages =>
+            new()
             {
-                return new()
+                new StorageList<ByteEntry>
                 {
-                    new BranchAnnotation {Point = InOutPoint.OutPoint},
-                    new MarkAnnotation {TypeFlag = FlagType.Opcode},
-                };
-            }
+                    new()
+                    {
+                        Annotations = MakeAnnotations()
+                    },
+                    CreateSampleEntry()
+                },
 
-            var underlyingByteStorage = new StorageList<ByteEntry>
-            {
-                new() {Annotations = MakeAnnotations()}, CreateSampleEntry()
+                new StorageSparse<ByteEntry>(10)
+                {
+                    [0] = new ByteEntry
+                    {
+                        Annotations = MakeAnnotations()
+                    },
+                    [1] = CreateSampleEntry(),
+                }
             };
 
+        private static AnnotationCollection MakeAnnotations()
+        {
+            return new() {new BranchAnnotation {Point = InOutPoint.OutPoint}, new MarkAnnotation {TypeFlag = FlagType.Opcode},};
+        }
+
+        [Theory]
+        [MemberData(nameof(Storages))]
+        void Test5(Storage<ByteEntry> underlyingByteStorage)
+        {
             var expectedByteStorage = new List<ByteEntry>
             {
                 new() {Annotations = MakeAnnotations()}, CreateSampleEntry()
