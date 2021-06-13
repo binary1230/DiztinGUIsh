@@ -14,7 +14,7 @@ namespace Diz.Core.model.byteSources
     /// <summary>
     /// Sparse version of Storage which only stores bytes as they are created.
     /// Slower for indexed access, but, much better when you have a huge and mostly empty list
-    /// i.e. great for stuff like emulator adress spaces which are huge and basically empty except
+    /// i.e. great for stuff like emulator address spaces which are huge and basically empty except
     /// for a few key areas.
     /// </summary>
     public class StorageSparse<T> : Storage<T>, IDictionary<int, T>, IDictionary
@@ -22,12 +22,12 @@ namespace Diz.Core.model.byteSources
     {
         public override int Count => count;
         
-        [XmlIgnore] public int ActualCount => bytes.Count;
+        [XmlIgnore] public int ActualCount => items.Count;
         
         // keeps the keys sorted, which is important for us since we're
         // 1) (probably) iterating in order a lot
         // 2) need to compute the value of the largest key pretty often
-        private SortedDictionary<int, T> bytes;
+        private SortedDictionary<int, T> items;
         
         // we need to maintain this. it's not the # of bytes we're storing,
         // it's the max size of the sparse container. i.e. this will never change.
@@ -35,7 +35,7 @@ namespace Diz.Core.model.byteSources
 
         [UsedImplicitly] public StorageSparse() : this(0) { }
 
-        public StorageSparse(IReadOnlyCollection<T> inBytes) : base(inBytes) { }
+        public StorageSparse(IReadOnlyCollection<T> inData) : base(inData) { }
 
         // WARNING! parameterized constructor for ExtendedXmlSerializer.
         // number and naming of arguments here must match public get-only properties.
@@ -48,15 +48,15 @@ namespace Diz.Core.model.byteSources
 
         private int GetLargestKey()
         {
-            if (bytes == null || bytes.Count == 0)
+            if (items == null || items.Count == 0)
                 return -1;
             
-            return bytes.Keys.Last();
+            return items.Keys.Last();
         }
 
-        public bool ContainsKey(int key) => bytes.ContainsKey(key);
-        public bool TryGetValue(int key, out T value) => bytes.TryGetValue(key, out value);
-        public override int IndexOf(T item) => bytes.Values.IndexOf(item);
+        public bool ContainsKey(int key) => items.ContainsKey(key);
+        public bool TryGetValue(int key, out T value) => items.TryGetValue(key, out value);
+        public override int IndexOf(T item) => items.Values.IndexOf(item);
         public override void Insert(int index, T item) => SetValue(index, item);
         public override void RemoveAt(int index)
         {
@@ -75,39 +75,39 @@ namespace Diz.Core.model.byteSources
             set => SetValue((int)key, (T)value);
         }
 
-        public ICollection<int> Keys => bytes.Keys;
-        ICollection IDictionary.Values => ((IDictionary) bytes).Values;
+        public ICollection<int> Keys => items.Keys;
+        ICollection IDictionary.Values => ((IDictionary) items).Values;
 
-        ICollection IDictionary.Keys => ((IDictionary) bytes).Keys;
+        ICollection IDictionary.Keys => ((IDictionary) items).Keys;
 
-        public ICollection<T> Values => bytes.Values;
+        public ICollection<T> Values => items.Values;
 
         public override void Clear()
         {
             OnPreClear();
-            bytes.Clear();
+            items.Clear();
         }
 
         public bool Contains(object key)
         {
-            return ((IDictionary) bytes).Contains(key);
+            return ((IDictionary) items).Contains(key);
         }
 
         IDictionaryEnumerator IDictionary.GetEnumerator()
         {
-            return ((IDictionary) bytes).GetEnumerator();
+            return ((IDictionary) items).GetEnumerator();
         }
 
-        public bool IsFixedSize => ((IDictionary) bytes).IsFixedSize;
+        public bool IsFixedSize => ((IDictionary) items).IsFixedSize;
 
         public bool Contains(KeyValuePair<int, T> item) => 
-            bytes.Contains(item);
+            items.Contains(item);
 
         public void CopyTo(KeyValuePair<int, T>[] array, int arrayIndex) => 
-            bytes.CopyTo(array, arrayIndex);
+            items.CopyTo(array, arrayIndex);
 
         public override bool Contains(T item) => 
-            item != null && bytes.Keys.Contains(item.ParentIndex);
+            item != null && items.Keys.Contains(item.ParentIndex);
 
         public override void CopyTo(T[] array, int arrayIndex)
         {
@@ -142,7 +142,7 @@ namespace Diz.Core.model.byteSources
         private bool _RemoveKey(int key)
         {
             // we have to get the item so that we can adjust its parent data
-            if (bytes == null || !bytes.TryGetValue(key, out var item)) 
+            if (items == null || !items.TryGetValue(key, out var item)) 
                 return false;
 
             // ok to be null. if we're not, verify parent data
@@ -158,12 +158,12 @@ namespace Diz.Core.model.byteSources
                 return true;
             
             // otherwise, remove via key. works OK if item is null 
-            return bytes.Remove(key);
+            return items.Remove(key);
         }
 
         private bool _RemoveValue(T item)
         {
-            if (item == null || bytes == null)
+            if (item == null || items == null)
                 return false;
 
             Debug.Assert(item.Parent != null);
@@ -172,13 +172,13 @@ namespace Diz.Core.model.byteSources
             #if !DONT_CHECK_KEYS
             {
                 // this isn't necessary, just an extra safety check. it could slow things down, disable if it matters.
-                var (key, value) = bytes.FirstOrDefault(x => ReferenceEquals(x.Value, item));
+                var (key, value) = items.FirstOrDefault(x => ReferenceEquals(x.Value, item));
                 Debug.Assert(value != null);
                 Debug.Assert(key == item.ParentIndex);
             }
             #endif
 
-            if (!bytes.Remove(item.ParentIndex))
+            if (!items.Remove(item.ParentIndex))
                 return false;
 
             OnRemoved(item);
@@ -192,11 +192,11 @@ namespace Diz.Core.model.byteSources
         {
             ValidateIndex(index);
 
-            var existing = index < bytes.Count ? bytes[index] : default;
+            var existing = index < items.Count ? items[index] : default;
             SetParentInfoFor(value, index);
             
             // will replace if it exists
-            bytes[index] = value;
+            items[index] = value;
             
             if (existing != null)
                 OnRemoved(existing);
@@ -216,12 +216,12 @@ namespace Diz.Core.model.byteSources
         protected T GetValue(int index)
         {
             ValidateIndex(index);
-            return bytes.GetValueOrDefault(index);
+            return items.GetValueOrDefault(index);
         }
 
         protected override void InitEmptyContainer(int emptyCreateSize)
         {
-            bytes = new SortedDictionary<int, T>();
+            items = new SortedDictionary<int, T>();
             count = emptyCreateSize;
         }
         
@@ -247,7 +247,7 @@ namespace Diz.Core.model.byteSources
             if (inBytes.Count > count)
                 throw new InvalidDataException("Asked to add a list bigger than our current capacity");
             
-            Debug.Assert(bytes?.Count == 0);
+            Debug.Assert(items?.Count == 0);
             
             foreach (var b in inBytes)
             {
@@ -281,7 +281,7 @@ namespace Diz.Core.model.byteSources
             if (byteOffset != null)
             {
                 SetParentInfoFor(byteOffset, indexThisWillBeAddedTo);
-                bytes[indexThisWillBeAddedTo] = byteOffset;
+                items[indexThisWillBeAddedTo] = byteOffset;
             }
             
             count++;
@@ -321,12 +321,12 @@ namespace Diz.Core.model.byteSources
         // *** USE THIS WHENEVER POSSIBLE instead of GetGaplessEnumerator() *** 
         public override IEnumerator<T> GetNativeEnumerator()
         {
-            return bytes.Select(pair => pair.Value).GetEnumerator();
+            return items.Select(pair => pair.Value).GetEnumerator();
         }
 
         protected override void UpdateAllParentInfo(bool shouldUnsetAll = false)
         {
-            bytes.ForEach(pair => this.UpdateParentInfoFor(pair.Value, shouldUnsetAll, pair.Key));
+            items.ForEach(pair => this.UpdateParentInfoFor(pair.Value, shouldUnsetAll, pair.Key));
         }
 
         public override IDisposable Subscribe(IObserver<T> observer)
@@ -343,22 +343,22 @@ namespace Diz.Core.model.byteSources
         // caller should be prepared to handle this. 
         public SortedDictionary<int, T>.Enumerator GetRealEnumerator()
         {
-            return bytes.GetEnumerator();
+            return items.GetEnumerator();
         }
 
         public new IEnumerator<KeyValuePair<int, T>> GetEnumerator()
         {
-            return bytes.GetEnumerator();
+            return items.GetEnumerator();
         }
 
         private bool Equals(StorageSparse<T> other)
         {
-            if (count != other.count || bytes.Count != other.bytes.Count)
+            if (count != other.count || items.Count != other.items.Count)
                 return false;
             
-            foreach(var (key, value) in other.bytes)
+            foreach(var (key, value) in other.items)
             {
-                if(!bytes.TryGetValue(key, out var cmpValue) || !value.Equals(cmpValue))
+                if(!items.TryGetValue(key, out var cmpValue) || !value.Equals(cmpValue))
                     return false;
             }
 
@@ -377,7 +377,7 @@ namespace Diz.Core.model.byteSources
         {
             unchecked
             {
-                return (bytes.GetHashCode() * 397) ^ count;
+                return (items.GetHashCode() * 397) ^ count;
             }
         }
 

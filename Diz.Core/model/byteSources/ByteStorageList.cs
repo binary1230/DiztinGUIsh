@@ -41,7 +41,7 @@ namespace Diz.Core.model.byteSources
         
         public StorageList(int emptyCreateSize) : base(emptyCreateSize) { }
         
-        public StorageList(IReadOnlyCollection<T> inBytes) : base(inBytes) { }
+        public StorageList(IReadOnlyCollection<T> inData) : base(inData) { }
         
         public override IDisposable Subscribe(IObserver<T> observer) => 
             Items.Subscribe(observer);

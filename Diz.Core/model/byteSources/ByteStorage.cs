@@ -55,9 +55,9 @@ namespace Diz.Core.model.byteSources
             InitFromEmpty(0);
         }
         
-        protected Storage(IReadOnlyCollection<T> inBytes)
+        protected Storage(IReadOnlyCollection<T> inData)
         {
-            InitFrom(inBytes);
+            InitFrom(inData);
         }
 
         protected Storage(int emptyCreateSize)
