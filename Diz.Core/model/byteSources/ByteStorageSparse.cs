@@ -2,12 +2,17 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reactive.Linq;
 using System.Xml.Serialization;
+using Diz.Core.util;
 using DynamicData;
+using DynamicData.Binding;
 using JetBrains.Annotations;
+using EnumerableEx = System.Linq.EnumerableEx;
 
 namespace Diz.Core.model.byteSources
 {
@@ -17,20 +22,81 @@ namespace Diz.Core.model.byteSources
     /// i.e. great for stuff like emulator address spaces which are huge and basically empty except
     /// for a few key areas.
     /// </summary>
-    public class StorageSparse<T> : Storage<T>, IDictionary<int, T>, IDictionary
+    public class StorageSparse<T> : Storage<T> // , IDictionary<int, T>, IDictionary
         where T : IParentReferenceTo<Storage<T>>
     {
-        public override int Count => count;
-        
-        [XmlIgnore] public int ActualCount => items.Count;
-        
         // keeps the keys sorted, which is important for us since we're
         // 1) (probably) iterating in order a lot
         // 2) need to compute the value of the largest key pretty often
-        private SortedDictionary<int, T> items;
         
-        // we need to maintain this. it's not the # of bytes we're storing,
-        // it's the max size of the sparse container. i.e. this will never change.
+        // private ConcurrentObservableSortedDictionary<int, T> items;
+        // private SourceCache<T, int> items = new(x => x.ParentIndex);
+        
+        public override int Count => count;
+        
+        // private SortedDictionary<int, T> items;
+        private ObservableCollection<KeyValuePair<int, T>> items;
+        
+        private ObservableCollection<KeyValuePair<int, T>> Items
+        {
+            get
+            {
+                if (items != null)
+                    return items;
+                
+                items = new ObservableCollection<KeyValuePair<int, T>>();
+                items.CollectionChanged += BytesOnCollectionChanged;
+
+                return items;
+            }
+        }
+
+        private void BytesOnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            static List<T> Convert([CanBeNull] IEnumerable items)
+            {
+                return (items as IList<KeyValuePair<int, T>>)?
+                    .Select(item => item.Value)
+                    .ToList();
+            }
+
+            var newItems = Convert(e.NewItems);
+            var oldItems = Convert(e.OldItems);
+
+            NotifyCollectionChangedEventArgs e1 = null;
+            switch (e.Action)
+            {
+                case NotifyCollectionChangedAction.Add:
+                    e1 = new NotifyCollectionChangedEventArgs(e.Action, newItems, e.NewStartingIndex);
+                    break;
+                case NotifyCollectionChangedAction.Remove:
+                    e1 = new NotifyCollectionChangedEventArgs(e.Action, newItems, e.NewStartingIndex);
+                    break;
+                case NotifyCollectionChangedAction.Replace:
+                    break;
+                case NotifyCollectionChangedAction.Move:
+                    break;
+                case NotifyCollectionChangedAction.Reset:
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+
+            var newNotification = new NotifyCollectionChangedEventArgs(e.Action);
+            
+            newNotification.
+            
+                e.Action, newItems, oldItems, 
+                e.NewStartingIndex, e.OldStartingIndex
+                );
+
+            OnCollectionChanged(newNotification);
+        }
+
+        [XmlIgnore] public int ActualCount => Items.Count;
+        
+        // we need to maintain this. it's not the # of items we're actually storing,
+        // it's the max size of the sparse container.this won't change even as we add/remove items.
         private int count;
 
         [UsedImplicitly] public StorageSparse() : this(0) { }
@@ -48,15 +114,38 @@ namespace Diz.Core.model.byteSources
 
         private int GetLargestKey()
         {
-            if (items == null || items.Count == 0)
+            if (Items == null || Items.Count == 0)
                 return -1;
-            
-            return items.Keys.Last();
+
+            return Items
+                .Select(item => item.Key)
+                .Max();
         }
 
-        public bool ContainsKey(int key) => items.ContainsKey(key);
-        public bool TryGetValue(int key, out T value) => items.TryGetValue(key, out value);
-        public override int IndexOf(T item) => items.Values.IndexOf(item);
+        // public bool ContainsKey(int key) => items.ContainsKey(key);
+        // public bool TryGetValue(int key, out T value) => items.TryGetValue(key, out value);
+        public override int IndexOf(T item)
+        {
+            for (var i = 0; i < Items.Count; ++i)
+            {
+                if (ReferenceEquals(item, Items[i].Value))
+                    return i;
+            }
+
+            return -1;
+        }
+        
+        public int IndexOfKey(int key)
+        {
+            for (var i = 0; i < Items.Count; ++i)
+            {
+                if (Items[i].Key == key)
+                    return i;
+            }
+
+            return -1;
+        }
+        
         public override void Insert(int index, T item) => SetValue(index, item);
         public override void RemoveAt(int index)
         {
@@ -75,39 +164,44 @@ namespace Diz.Core.model.byteSources
             set => SetValue((int)key, (T)value);
         }
 
-        public ICollection<int> Keys => items.Keys;
-        ICollection IDictionary.Values => ((IDictionary) items).Values;
-
-        ICollection IDictionary.Keys => ((IDictionary) items).Keys;
-
-        public ICollection<T> Values => items.Values;
+        // public ICollection<int> Keys => items.Keys;
+        // // ICollection IDictionary.Values => ((IDictionary) items).Values;
+        // //
+        // // ICollection IDictionary.Keys => ((IDictionary) items).Keys;
+        //
+        // public ICollection<T> Values => items.Values; 
 
         public override void Clear()
         {
             OnPreClear();
-            items.Clear();
+            Items.Clear();
         }
 
-        public bool Contains(object key)
-        {
-            return ((IDictionary) items).Contains(key);
-        }
+        // public bool Contains(object key)
+        // {
+        //     return ((IDictionary) items).Contains(key);
+        // }
 
-        IDictionaryEnumerator IDictionary.GetEnumerator()
-        {
-            return ((IDictionary) items).GetEnumerator();
-        }
+        // IDictionaryEnumerator IDictionary.GetEnumerator()
+        // {
+        //     return (IDictionaryEnumerator) items.GetEnumerator();
+        // }
 
-        public bool IsFixedSize => ((IDictionary) items).IsFixedSize;
+        // public bool IsFixedSize => false;
 
-        public bool Contains(KeyValuePair<int, T> item) => 
-            items.Contains(item);
+        // public bool Contains(KeyValuePair<int, T> item) => 
+        //     items.Contains(item);
+        //
+        // public void CopyTo(KeyValuePair<int, T>[] array, int arrayIndex) => 
+        //     items.CopyTo(array, arrayIndex);
 
-        public void CopyTo(KeyValuePair<int, T>[] array, int arrayIndex) => 
-            items.CopyTo(array, arrayIndex);
-
-        public override bool Contains(T item) => 
-            item != null && items.Keys.Contains(item.ParentIndex);
+        public override bool Contains(T item) =>
+            item != null &&
+            Items.Any(x => Equals(x.Value, item));
+        
+                //.Select(x => x.Key)
+                // .Contains(item.ParentIndex);
+        // Keys.Contains(item.ParentIndex);
 
         public override void CopyTo(T[] array, int arrayIndex)
         {
@@ -124,26 +218,28 @@ namespace Diz.Core.model.byteSources
         }
         
         // TODO: write tests for these Remove()
-        public bool Remove(KeyValuePair<int, T> kvp) => _RemoveKvp(kvp);
+        // public bool Remove(KeyValuePair<int, T> kvp) => _RemoveKvp(kvp);
         public override bool Remove(T val) => _RemoveValue(val);
-        public void Remove(object key) => _RemoveKey((int)key);
-        public bool Remove(int key) => _RemoveKey(key);
+        // public void Remove(object key) => _RemoveKey((int)key);
+        // public bool Remove(int key) => _RemoveKey(key);
         
-        private bool _RemoveKvp(KeyValuePair<int, T> kvp)
-        {
-            var (key, value) = kvp;
-            
-            Debug.Assert(value.Parent != null);
-            Debug.Assert(key == value.ParentIndex);
-            
-            return _RemoveKey(key);
-        }
+        // private bool _RemoveKvp(KeyValuePair<int, T> kvp)
+        // {
+        //     var (key, value) = kvp;
+        //     
+        //     Debug.Assert(value.Parent != null);
+        //     Debug.Assert(key == value.ParentIndex);
+        //     
+        //     return _RemoveKey(key);
+        // }
         
         private bool _RemoveKey(int key)
         {
             // we have to get the item so that we can adjust its parent data
-            if (items == null || !items.TryGetValue(key, out var item)) 
+            if (Items == null)// || !items.TryGetValue(key, out var item)) 
                 return false;
+
+            var item = GetValue(key);
 
             // ok to be null. if we're not, verify parent data
             if (item != null)
@@ -157,13 +253,30 @@ namespace Diz.Core.model.byteSources
             if (_RemoveValue(item))
                 return true;
             
-            // otherwise, remove via key. works OK if item is null 
-            return items.Remove(key);
+            // otherwise, remove via key. works OK if item is null
+            return RemoveKey(key);
+        }
+
+        private bool RemoveKey(int key)
+        {
+            for (var i = 0; i < Items.Count;)
+            {
+                if (Items[i].Key != key)
+                {
+                    ++i;
+                    continue;
+                }
+
+                Items.RemoveAt(i);
+                return true;
+            }
+
+            return false;
         }
 
         private bool _RemoveValue(T item)
         {
-            if (item == null || items == null)
+            if (item == null || Items == null)
                 return false;
 
             Debug.Assert(item.Parent != null);
@@ -172,13 +285,13 @@ namespace Diz.Core.model.byteSources
             #if !DONT_CHECK_KEYS
             {
                 // this isn't necessary, just an extra safety check. it could slow things down, disable if it matters.
-                var (key, value) = items.FirstOrDefault(x => ReferenceEquals(x.Value, item));
+                var (key, value) = Items.FirstOrDefault(x => ReferenceEquals(x.Value, item));
                 Debug.Assert(value != null);
                 Debug.Assert(key == item.ParentIndex);
             }
             #endif
 
-            if (!items.Remove(item.ParentIndex))
+            if (!RemoveKey(item.ParentIndex))
                 return false;
 
             OnRemoved(item);
@@ -191,15 +304,24 @@ namespace Diz.Core.model.byteSources
         private void SetValue(int index, T value)
         {
             ValidateIndex(index);
-
-            var existing = index < items.Count ? items[index] : default;
             SetParentInfoFor(value, index);
             
-            // will replace if it exists
-            items[index] = value;
-            
-            if (existing != null)
-                OnRemoved(existing);
+            var updatedKvp = new KeyValuePair<int, T>(index, value);
+
+            // this is NOT an index into the array, it's really one of our keys.
+            var existingKvp = TryGetValueKvp(index);
+
+            if (existingKvp != null)
+            {
+                var (existingKey, existingValue) = existingKvp.Value;
+                var kvpIndex = IndexOfKey(existingKey);
+                Items[kvpIndex] = updatedKvp;
+                OnRemoved(existingValue);
+            }
+            else
+            {
+                Items.Add(updatedKvp);
+            }
         }
 
         // NOTE: "valid index" means is it in range of [0....Count-1]
@@ -213,33 +335,47 @@ namespace Diz.Core.model.byteSources
                 throw new ArgumentOutOfRangeException($"Index {index} out of range in SparseByteStorage");   
         }
 
-        protected T GetValue(int index)
+        private T GetValue(int index)
         {
             ValidateIndex(index);
-            return items.GetValueOrDefault(index);
+            var kvp = TryGetValueKvp(index);
+            return kvp.HasValue ? kvp.Value.Value : default;
+        }
+
+        private KeyValuePair<int, T>? TryGetValueKvp(int keyToFind)
+        {
+            foreach (var candidateItem in Items)
+            {
+                if (candidateItem.Key == keyToFind)
+                    return candidateItem;
+            }
+
+            return null;
         }
 
         protected override void InitEmptyContainer(int emptyCreateSize)
         {
-            items = new SortedDictionary<int, T>();
+            // items = new ConcurrentObservableSortedDictionary<int, T>();
+            // items = new SortedDictionary<int, T>();
+            Items = new ObservableCollection<KeyValuePair<int, T>>();
             count = emptyCreateSize;
         }
         
-        public void Add(int key, T value)
-        {
-            this[key] = value;
-        }
-        
-        public void Add(KeyValuePair<int, T> item)
-        {
-            var (key, value) = item;
-            this[key] = value;
-        }
-
-        public void Add(object key, object value)
-        {
-            this[key] = value;
-        }
+        // public void Add(int key, T value)
+        // {
+        //     this[key] = value;
+        // }
+        //
+        // public void Add(KeyValuePair<int, T> item)
+        // {
+        //     var (key, value) = item;
+        //     this[key] = value;
+        // }
+        //
+        // public void Add(object key, object value)
+        // {
+        //     this[key] = value;
+        // }
 
         protected override void FillEmptyContainerWithBytesFrom(IReadOnlyCollection<T> inBytes)
         {
@@ -247,7 +383,7 @@ namespace Diz.Core.model.byteSources
             if (inBytes.Count > count)
                 throw new InvalidDataException("Asked to add a list bigger than our current capacity");
             
-            Debug.Assert(items?.Count == 0);
+            Debug.Assert(Items?.Count == 0);
             
             foreach (var b in inBytes)
             {
@@ -269,7 +405,7 @@ namespace Diz.Core.model.byteSources
             count = numEntries;
         }
 
-        public override void Add(T byteOffset)
+        public override void Add(T val)
         {
             // going to be a little weird. this would normally be "append" however it's
             // arbitrary where to do that with a dictionary. we wil interpret this as taking the highest
@@ -278,10 +414,10 @@ namespace Diz.Core.model.byteSources
             var indexThisWillBeAddedTo = ComputeNewIndexForAdd();
 
             // can happen during serialization, gracefully handle
-            if (byteOffset != null)
+            if (val != null)
             {
-                SetParentInfoFor(byteOffset, indexThisWillBeAddedTo);
-                items[indexThisWillBeAddedTo] = byteOffset;
+                SetParentInfoFor(val, indexThisWillBeAddedTo);
+                Items.Add(new KeyValuePair<int, T>(indexThisWillBeAddedTo, val));
             }
             
             count++;
@@ -321,46 +457,104 @@ namespace Diz.Core.model.byteSources
         // *** USE THIS WHENEVER POSSIBLE instead of GetGaplessEnumerator() *** 
         public override IEnumerator<T> GetNativeEnumerator()
         {
-            return items.Select(pair => pair.Value).GetEnumerator();
+            return Items.Select(pair => pair.Value).GetEnumerator();
         }
 
         protected override void UpdateAllParentInfo(bool shouldUnsetAll = false)
         {
-            items.ForEach(pair => this.UpdateParentInfoFor(pair.Value, shouldUnsetAll, pair.Key));
+            Items.ForEach(pair => this.UpdateParentInfoFor(pair.Value, shouldUnsetAll, pair.Key));
         }
 
         public override IDisposable Subscribe(IObserver<T> observer)
         {
-            throw new NotImplementedException();
+            // var disposable = mySource
+            //     .Connect() // make the source an observable change set
+            //     // .Sort(SortExpressionComparer<T>.Ascending(t => t.DateTime))
+            //     // .ObserveOn(RxApp.MainThreadScheduler) 
+            //     // Make sure this line^^ is only right before the Bind()
+            //     // This may be important to avoid threading issues if
+            //     // 'mySource' is updated on a different thread.
+            //     .Bind(out items)
+            //     .Subscribe(); 
+
+            var observable = Items
+                .ToObservableChangeSet()
+                .Transform(x=>x.Value)
+                .AsObservable().Subscribe();
+
+            return observable;
+            
+            // return Observable.Select<KeyValuePair<int, T>, T>(items, Select);
+            //
+            // return items.Select<KeyValuePair<int, T>, T>(pair => pair.Value);
+            
+            // return items.Select(x=>x.)
+            //
+            // return items.Subscribe(observer);
         }
+
+        // GARBAGE.
+        // where I left off:
+        // we need a way (and there may not be one) to get from  ObservableDictionary (WHICH ISNT, it's just  
+        // public class ObservableDicktionary : ConcurrentObservableSortedDictionary<int, T>, IObservable<KeyValuePair<int, T>>
+        // {
+        //     public IDisposable Subscribe(IObserver<KeyValuePair<int, T>> observer)
+        //     {
+        //         var cache = new SourceCache<T, int>(t => t.ParentIndex);
+        //
+        //         return cache
+        //             .Connect()
+        //             .ToO
+        //             .Subscribe();
+        //     }
+        // } 
         
-        public override ReadOnlyObservableCollection<T> ToObservable()
-        {
-            throw new NotImplementedException();
-        }
+        // public override ReadOnlyObservableCollection<T> ToObservable()
+        // {
+        //     // var x = items.ToObservableChangeSet(t=>t.);
+        //
+        //     // 1. THING WE ARE OBSERVING: we have KVP<int, T>
+        //     // 2. 
+        //     
+        //     //   
+        //     //
+        //     // var observable = new ReadOnlyObservableCollection<KeyValuePair<int, T>(items);
+        //     //
+        //     // //  public static IObservable<IChangeSet<T>> ToObservableChangeSet<T>(this ObservableCollection<T> source)
+        //     // var z = items.ToObservableChangeSet
+        //     //
+        //     // items.ToObservableChangeSet();
+        //     //
+        //     // var x = items.ToObservableChangeSet(t => t.Key).AsObservableCache();
+        //
+        //     // return new ReadOnlyObservableCollection<T>(items.Select(x=>x.Value));
+        // }
 
         // note: indices are going to be ordered, BUT there can be gaps.
         // caller should be prepared to handle this. 
-        public SortedDictionary<int, T>.Enumerator GetRealEnumerator()
+        public IEnumerator<KeyValuePair<int, T>> GetRealEnumerator()
         {
-            return items.GetEnumerator();
+            return Items.GetEnumerator();
         }
 
-        public new IEnumerator<KeyValuePair<int, T>> GetEnumerator()
-        {
-            return items.GetEnumerator();
-        }
+        // public new IEnumerator<KeyValuePair<int, T>> GetEnumerator()
+        // {
+        //     return items.GetEnumerator();
+        // }
 
         private bool Equals(StorageSparse<T> other)
         {
-            if (count != other.count || items.Count != other.items.Count)
+            if (count != other.count || Items.Count != other.Items.Count)
                 return false;
+
+            return Items.SequenceEqual(other.Items);
             
-            foreach(var (key, value) in other.items)
-            {
-                if(!items.TryGetValue(key, out var cmpValue) || !value.Equals(cmpValue))
-                    return false;
-            }
+            // foreach(var (key, value) in other.items)
+            // {
+            //     
+            //     //if(!items.TryGetValue(key, out var cmpValue) || !value.Equals(cmpValue))
+            //     //    return false;
+            // }
 
             return true;
         }
@@ -377,7 +571,7 @@ namespace Diz.Core.model.byteSources
         {
             unchecked
             {
-                return (items.GetHashCode() * 397) ^ count;
+                return (Items.GetHashCode() * 397) ^ count;
             }
         }
 

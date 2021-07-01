@@ -5,7 +5,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Xml.Serialization;
-using ExtendedXmlSerializer.Core.Sources;
+using DynamicData.Binding;
 using JetBrains.Annotations;
 
 // TODO: we can probably simplify most of this by replacing the parent class with ParentAwareCollection<ByteSource, ByteEntry>
@@ -105,7 +105,7 @@ namespace Diz.Core.model.byteSources
 
         public abstract IEnumerator<T> GetNativeEnumerator();
         
-        public abstract ReadOnlyObservableCollection<T> ToObservable();
+        // public abstract ReadOnlyObservableCollection<T> ToObservable();
 
         protected void ImportBytes(IReadOnlyCollection<T> inBytes)
         {

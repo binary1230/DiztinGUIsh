@@ -2,10 +2,9 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Reactive.Linq;
-using System.Xml.Serialization;
+using DynamicData.Binding;
 using JetBrains.Annotations;
 
 namespace Diz.Core.model.byteSources
@@ -139,6 +138,6 @@ namespace Diz.Core.model.byteSources
         //
         // other implementations can differ.
         public override IEnumerator<T> GetNativeEnumerator() => GetGaplessEnumerator();
-        public override ReadOnlyObservableCollection<T> ToObservable() => new(Items);
+        // public override ReadOnlyObservableCollection<T> ToObservable() => new(Items);
     }
 }

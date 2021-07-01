@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Reactive.Linq;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
@@ -183,11 +184,19 @@ namespace Diz.Test.Tests.ViewModels
                 new() {Annotations = MakeAnnotations()}, CreateSampleEntry()
             };
 
-            var observable = underlyingByteStorage
-                .ToObservable()
+            // var observable = underlyingByteStorage
+            //     .ToObservable()
+            //     .ToObservableChangeSet()
+            //     .AsObservableList();
+
+            ReadOnlyObservableCollection<ByteEntry> blist =
+                new ReadOnlyObservableCollection<ByteEntry>(underlyingByteStorage);
+
+            var observable = 
+                underlyingByteStorage
                 .ToObservableChangeSet()
                 .AsObservableList();
-            
+
             observable.Connect()
                 // Transform in DynamicData works like Select in
                 // LINQ, it observes changes in one collection, and
