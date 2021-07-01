@@ -65,14 +65,11 @@ namespace Diz.Test.Tests.ByteGraphTests
 
             Assert.Null(snesByte);
             Assert.NotNull(romByte);
-
-            Assert.NotNull(romByte.Annotations.Parent);
+            
             Assert.Equal(3, romByte.Annotations.Count);
             var opcodeAnnotation = romByte.GetOneAnnotation<OpcodeAnnotation>();
             Assert.NotNull(opcodeAnnotation);
-            Assert.NotNull(opcodeAnnotation.Parent);
-            Assert.Equal(opcodeAnnotation.Parent, romByte);
-
+            
             var graph = ByteGraphUtil.BuildFullGraph(data.SnesAddressSpace, snesAddress);
 
             var flattenedNode = ByteGraphUtil.BuildFlatDataFrom(graph);
@@ -81,9 +78,6 @@ namespace Diz.Test.Tests.ByteGraphTests
             Assert.NotNull(flattenedNode.Byte);
             Assert.Equal(0x8D, flattenedNode.Byte.Value);
             Assert.Equal(3, flattenedNode.Annotations.Count);
-
-            // make sure the parent hasn't changed after we built our flattened node
-            Assert.Equal(opcodeAnnotation.Parent, romByte);
         }
 
         [Fact]

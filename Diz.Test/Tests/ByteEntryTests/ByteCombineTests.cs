@@ -14,7 +14,6 @@ namespace Diz.Test.Tests.ByteEntryTests
         public static void TestCombining()
         {
             var byteEntry1 = CreateByteOneLabel("test1111");
-            Assert.False(byteEntry1.DontSetParentOnCollectionItems);
 
             Assert.Throws<InvalidDataException>(() => byteEntry1.Annotations.VerifyAllowedToAppend(new Label()));
             Assert.True(byteEntry1.Annotations.VerifyAllowedToAppend(new Comment()));
@@ -27,9 +26,8 @@ namespace Diz.Test.Tests.ByteEntryTests
         {
             var byteEntry1 = CreateByteOneLabel("test1111");
             var byteEntry2 = CreateByteOneLabel("test2222");
-            Assert.False(byteEntry1.DontSetParentOnCollectionItems);
-            var ex = Assert.Throws<InvalidOperationException>(() => byteEntry1.AppendAnnotationsFrom(byteEntry2));
-            Assert.Contains("DontSetParentOnCollectionItems", ex.Message);
+            var ex = Assert.Throws<InvalidDataException>(() => byteEntry1.AppendAnnotationsFrom(byteEntry2));
+            Assert.Contains("multiple annotations of same type", ex.Message);
 
             Assert.Single(byteEntry1.Annotations);
             Assert.Single(byteEntry2.Annotations);
@@ -40,7 +38,6 @@ namespace Diz.Test.Tests.ByteEntryTests
         {
             var byteEntry1 = CreateByteOneLabel("test1111", true);
             var byteEntry2 = CreateByteOneLabel("test2222");
-            Assert.True(byteEntry1.DontSetParentOnCollectionItems);
 
             var ex = Assert.Throws<InvalidDataException>(() => byteEntry1.AppendAnnotationsFrom(byteEntry2));
             Assert.Contains("Found multiple annotations", ex.Message);
@@ -54,7 +51,6 @@ namespace Diz.Test.Tests.ByteEntryTests
         {
             var byteEntry1 = CreateByteOneLabel("test1111", true);
             var byteEntry2 = CreateByteOneAnnotation(new Comment {Text = "9999"});
-            Assert.True(byteEntry1.DontSetParentOnCollectionItems);
 
             Assert.Null(Record.Exception(() => byteEntry1.AppendAnnotationsFrom(byteEntry2)));
             Assert.Equal(2, byteEntry1.Annotations.Count);
@@ -68,7 +64,6 @@ namespace Diz.Test.Tests.ByteEntryTests
         {
             var byteEntry1 = CreateByteOneAnnotation(new ByteAnnotation {Val = 0xEE}, true);
             var byteEntry2 = CreateByteOneAnnotation(new ByteAnnotation {Val = 0xFF});
-            Assert.True(byteEntry1.DontSetParentOnCollectionItems);
             Assert.Single(byteEntry1.Annotations);
 
             Assert.Null(Record.Exception(() => byteEntry1.AppendAnnotationsFrom(byteEntry2)));
@@ -86,14 +81,13 @@ namespace Diz.Test.Tests.ByteEntryTests
             var entry1 = new ByteEntry(new AnnotationCollection
             {
                 new Label {Name = "test1111"}, new ByteAnnotation(), new Comment()
-            }) {DontSetParentOnCollectionItems = true};
+            });
 
             var entry2 = new ByteEntry(new AnnotationCollection
             {
                 new OpcodeAnnotation(), new ByteAnnotation(), new MarkAnnotation()
             });
-
-            Assert.True(entry1.DontSetParentOnCollectionItems);
+            
             Assert.Null(Record.Exception(() => entry1.AppendAnnotationsFrom(entry2)));
 
             Assert.Equal(5, entry1.Annotations.Count);
@@ -122,10 +116,7 @@ namespace Diz.Test.Tests.ByteEntryTests
         private static ByteEntry CreateByteOneAnnotation(Annotation annotation,
             bool dontSetParentOnCollectionItems = false)
         {
-            var entry = new ByteEntry(new AnnotationCollection {annotation})
-            {
-                DontSetParentOnCollectionItems = dontSetParentOnCollectionItems,
-            };
+            var entry = new ByteEntry(new AnnotationCollection {annotation});
             Assert.Single(entry.Annotations);
             Assert.Equal(dontSetParentOnCollectionItems, dontSetParentOnCollectionItems);
             return entry;

@@ -134,13 +134,12 @@ namespace Diz.Core.model.byteSources
                     yield return new KeyValuePair<int, T>(ourIndex, childAnnotation);
                 }
             }
-
-            foreach (var annotation in GetOnlyOwnAnnotations<T>())
-                yield return new KeyValuePair<int, T>(annotation.Parent.ParentIndex, annotation);
+            
+            foreach (var kvp in GetOnlyOwnAnnotationsKvp<T>())
+                yield return kvp;
         }
 
-        // return a list of annotations attached to our Storage<ByteEntry> (and nothing from our children)
-        public IEnumerable<T> GetOnlyOwnAnnotations<T>(int startIndex = 0, int count = -1) where T : Annotation
+        public IEnumerable<KeyValuePair<int, T>> GetOnlyOwnAnnotationsKvp<T>(int startIndex = 0, int count = -1) where T : Annotation
         {
             var endingIndex = GetEndingIndexForRange(startIndex, count);
             
@@ -161,10 +160,13 @@ namespace Diz.Core.model.byteSources
                 if (annotation == null) 
                     continue;
                 
-                Debug.Assert(ReferenceEquals(annotation.Parent, byteEntry));
-                yield return annotation;
+                yield return new KeyValuePair<int, T>(byteEntry.ParentIndex, annotation);
             }
         }
+
+        // return a list of annotations attached to our Storage<ByteEntry> (and nothing from our children)
+        public IEnumerable<T> GetOnlyOwnAnnotations<T>(int startIndex = 0, int count = -1) where T : Annotation => 
+            GetOnlyOwnAnnotationsKvp<T>().Select(kvp => kvp.Value);
 
         private int GetEndingIndexForRange(int startIndex, int count)
         {

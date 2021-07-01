@@ -8,20 +8,14 @@ using System.Reactive;
 
 namespace Diz.Core.model
 {
-    public abstract class Annotation : IParentAware<ByteEntry>, INotifyPropertyChangedExt
+    public abstract class Annotation : INotifyPropertyChangedExt
     {
-        public ByteEntry Parent { get; protected set; }
         public event PropertyChangedEventHandler PropertyChanged;
 
         [NotifyPropertyChangedInvocator]
         public virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-
-        public void OnParentChanged(ByteEntry parent)
-        {
-            Parent = parent;
         }
     }
 

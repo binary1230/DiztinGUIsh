@@ -50,13 +50,6 @@
                 {
                     Parent = byteGraphNode.ByteSource.Bytes,
                     ParentIndex = byteGraphNode.ByteEntry?.ParentIndex ?? byteGraphNode.SourceIndex,
-                    
-                    // several of our collection items (bytes, annotations, etc) will store
-                    // a reference to their parent container. since this new ByteEntry object we're making
-                    // is more of an aggregator, we don't want to modify the parents of the things we're storing.
-                    // we just store a reference, they really live elsewhere and hence, we're not their 'real' parent.
-                    // "YOU'RE NOT MY REAL DAD"
-                    DontSetParentOnCollectionItems = true,
                 };
             }
 

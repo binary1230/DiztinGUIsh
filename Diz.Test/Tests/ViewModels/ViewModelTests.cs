@@ -175,6 +175,7 @@ namespace Diz.Test.Tests.ViewModels
             return new() {new BranchAnnotation {Point = InOutPoint.OutPoint}, new MarkAnnotation {TypeFlag = FlagType.Opcode},};
         }
 
+        /*
         [Theory]
         [MemberData(nameof(Storages))]
         void Test5(Storage<ByteEntry> underlyingByteStorage)
@@ -228,6 +229,6 @@ namespace Diz.Test.Tests.ViewModels
             underlyingByteStorage.Add(new ByteEntry());
             called.Should().Be(true);
             observedItems.Should().Equal(expectedByteStorage);
-        }
+        }*/
     }
 }

@@ -39,9 +39,6 @@ namespace Diz.Test.Tests.LogCreatorTests
 
                 // TODO // Assert.Equal("Space Cats 2: Rise of Lopsy Dumpwell", test22Label.Parent.ParentByteSource.Name);
                 // TODO // Assert.Equal("SNES Main Cpu BUS", testDataLabel.Parent.ParentByteSource.Name);
-                
-                Assert.Equal(6, test22Label.Parent.ParentIndex);
-                Assert.Equal(0x808000 + 0x5B, testDataLabel.Parent.ParentIndex);
             }
 
             TestIt();
@@ -51,7 +48,6 @@ namespace Diz.Test.Tests.LogCreatorTests
             var codeLabel = data.Labels.GetLabel(0x808000);
             Assert.NotNull(codeLabel);
             Assert.Equal("CODE_808000", codeLabel.Name);
-            Assert.Null(codeLabel.Parent);
         }
 
         [Fact]
@@ -62,15 +58,7 @@ namespace Diz.Test.Tests.LogCreatorTests
                 var by1 = byteEntry9.Byte;
                 Assert.NotNull(by1);
                 Assert.Equal(0xCA, by1.Value);
-                // TODO // Assert.NotNull(byteEntry9.ParentByteSource);
-
                 Assert.Single(byteEntry9.Annotations);
-
-                foreach (var annotation in byteEntry9.Annotations)
-                {
-                    Assert.NotNull(annotation.Parent);
-                    Assert.True(ReferenceEquals(byteEntry9, annotation.Parent));
-                }
             }
 
             var actualRomBytes = new ByteSource
@@ -174,7 +162,7 @@ namespace Diz.Test.Tests.LogCreatorTests
             foreach (var item in annotations)
             {
                 Assert.NotNull(item);
-                Assert.NotNull(item.Parent);
+                // Assert.NotNull(item.Parent);
             }
         }
 
@@ -251,7 +239,8 @@ namespace Diz.Test.Tests.LogCreatorTests
                 return;
             
             parentIndex = parentIndex == -1 ? snesAddress : parentIndex;
-            Assert.Equal(parentIndex, label.Parent.ParentIndex);
+            
+            // TODO: this is now a broken test, parent stuff is gone away.
         }
 
         [Theory]

@@ -17,21 +17,8 @@ namespace Diz.Core.model.byteSources
         {
             // during initialization, append in case other object initializers have added annotations
             // via the other properties
-            AppendAnnotationsFrom(annotationsToAppend, true);
+            AppendAnnotationsFrom(annotationsToAppend);
         }
-
-        [XmlIgnore]
-        public bool DontSetParentOnCollectionItems
-        {
-            get => dontSetParentOnCollectionItems;
-            init
-            {
-                this.SetField(ref dontSetParentOnCollectionItems, value);
-                if (Annotations != null)
-                    Annotations.DontSetParentOnCollectionItems = dontSetParentOnCollectionItems;
-            }
-        }
-        private readonly bool dontSetParentOnCollectionItems;
 
         // future optimization: since we might have a lot of empty ByteEntry hanging around,
         // don't allocate this immediately,instead do it on-demand.
@@ -43,17 +30,9 @@ namespace Diz.Core.model.byteSources
             set
             {
                 this.SetField(ref annotations, value);
-                FixupAnnotationItems();
             }
         }
         private AnnotationCollection annotations;
-
-        private void FixupAnnotationItems()
-        {
-            Annotations.DontSetParentOnCollectionItems = DontSetParentOnCollectionItems;
-            if (!DontSetParentOnCollectionItems)
-                Annotations.Parent = this;
-        }
 
         // note: our thread safety isn't comprehensive in this project yet.
         // be careful with this if you're doing anything clever, especially writing.
@@ -86,14 +65,8 @@ namespace Diz.Core.model.byteSources
 
         #endregion
 
-        public AnnotationCollection GetOrCreateAnnotationsList()
-        {
-            return annotations ??= new AnnotationCollection
-            {
-                DontSetParentOnCollectionItems = DontSetParentOnCollectionItems,
-                Parent = this
-            };
-        }
+        public AnnotationCollection GetOrCreateAnnotationsList() => 
+            annotations ??= new AnnotationCollection();
 
         protected bool AnnotationsEffectivelyEqual(ByteEntry other) => 
             AnnotationCollection.EffectivelyEqual(Annotations, other?.Annotations);
@@ -110,20 +83,13 @@ namespace Diz.Core.model.byteSources
             AppendAnnotationsFrom(itemsToReplaceWith);
         }
         
-        private void AppendAnnotationsFrom(IReadOnlyList<Annotation> itemsToAppend, bool overrideParentCheck = false)
+        private void AppendAnnotationsFrom(IReadOnlyList<Annotation> itemsToAppend/*,bool overrideParentCheck = false*/)
         {
-            // this must be set so that any Annotation references we pick up here retain their original .Parent
-            if (!DontSetParentOnCollectionItems && !overrideParentCheck)
-                throw new InvalidOperationException("DontSetParentOnCollectionItems must be true to aggregate annotations");
-            
             if (itemsToAppend == null)
                 return;
 
             GetOrCreateAnnotationsList();
-            Annotations.DontSetParentOnCollectionItems = overrideParentCheck || DontSetParentOnCollectionItems;
             Annotations.CombineWith(itemsToAppend);
-            Annotations.DontSetParentOnCollectionItems = DontSetParentOnCollectionItems;
-            Annotations.Parent = this;
         }
 
         // really, use this only when doing graph building stuff.  
@@ -135,9 +101,7 @@ namespace Diz.Core.model.byteSources
         protected bool Equals(ByteEntry other)
         {
             // customized code, not auto-generated.
-            // we specifically ignore ParentIndex and Parent, as comparing those could get us in recursive trouble
-            return AnnotationsEffectivelyEqual(other) &&
-                   DontSetParentOnCollectionItems == other.DontSetParentOnCollectionItems;
+            return AnnotationsEffectivelyEqual(other);
         }
 
         public override bool Equals(object obj)
@@ -150,7 +114,7 @@ namespace Diz.Core.model.byteSources
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Annotations, DontSetParentOnCollectionItems);
+            return HashCode.Combine(Annotations);
         }
 
         #endregion

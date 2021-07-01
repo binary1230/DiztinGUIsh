@@ -5,6 +5,7 @@ using Diz.Core.arch;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.util;
+using FluentAssertions;
 using Xunit;
 
 namespace Diz.Test.Tests.ByteEntryTests
@@ -116,6 +117,8 @@ namespace Diz.Test.Tests.ByteEntryTests
             Assert.Throws<InvalidDataException>(()=>rb3.Annotations.Add(new Comment {Text="2"}));
         }
 
+        /* concept of parent-aware stuff is now gone.
+         remove these tests if there's no new implementation of something similar.
         [Fact]
         public void TestMoreParentFixing()
         {
@@ -169,7 +172,7 @@ namespace Diz.Test.Tests.ByteEntryTests
             b2.Annotations.Clear();
             Assert.Null(mark1.Parent);
             Assert.Null(label1.Parent);
-        }
+        }*/
 
         [Fact]
         public void TestNoAnnotation()
@@ -187,8 +190,13 @@ namespace Diz.Test.Tests.ByteEntryTests
             var nothing = entry.GetOneAnnotation<Comment>();
             Assert.Null(nothing);
             TestNullAnnotations(entry); // looking up something that doesn't exist should NOT auto-recreate this. save memory.
-            Assert.Throws<InvalidOperationException>(() => entry.AppendAnnotationsFrom(null));
-            Assert.Throws<InvalidOperationException>(() => entry.ReplaceAnnotationsWith(null));
+            
+            entry.AppendAnnotationsFrom(null);
+            entry.Annotations.Count.Should().Be(0);
+            entry.Annotations.Add(new Label {Comment = "x"});
+            entry.ReplaceAnnotationsWith(null);
+            entry.Annotations.Count.Should().Be(0);
+
             TestNullAnnotations(entry);
         }
 

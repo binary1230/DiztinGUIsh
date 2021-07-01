@@ -70,8 +70,7 @@ namespace Diz.Core.serialization.xml_serializer
             public IConfigurationContainer Get(IConfigurationContainer parameter)
                 => parameter
                     .Type<Annotation>()
-                    .Member(x=>x.Parent)
-                    .EnableReferences()
+                    // .Member(x=>x.Parent).EnableReferences()
                     .UseOptimizedNamespaces()
                     .UseAutoFormatting();
         }

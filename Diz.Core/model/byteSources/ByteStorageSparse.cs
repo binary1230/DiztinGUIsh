@@ -45,53 +45,54 @@ namespace Diz.Core.model.byteSources
                     return items;
                 
                 items = new ObservableCollection<KeyValuePair<int, T>>();
-                items.CollectionChanged += BytesOnCollectionChanged;
+                // items.CollectionChanged += BytesOnCollectionChanged;
 
                 return items;
             }
+            set => items = value;
         }
-
-        private void BytesOnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-        {
-            static List<T> Convert([CanBeNull] IEnumerable items)
-            {
-                return (items as IList<KeyValuePair<int, T>>)?
-                    .Select(item => item.Value)
-                    .ToList();
-            }
-
-            var newItems = Convert(e.NewItems);
-            var oldItems = Convert(e.OldItems);
-
-            NotifyCollectionChangedEventArgs e1 = null;
-            switch (e.Action)
-            {
-                case NotifyCollectionChangedAction.Add:
-                    e1 = new NotifyCollectionChangedEventArgs(e.Action, newItems, e.NewStartingIndex);
-                    break;
-                case NotifyCollectionChangedAction.Remove:
-                    e1 = new NotifyCollectionChangedEventArgs(e.Action, newItems, e.NewStartingIndex);
-                    break;
-                case NotifyCollectionChangedAction.Replace:
-                    break;
-                case NotifyCollectionChangedAction.Move:
-                    break;
-                case NotifyCollectionChangedAction.Reset:
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
-
-            var newNotification = new NotifyCollectionChangedEventArgs(e.Action);
-            
-            newNotification.
-            
-                e.Action, newItems, oldItems, 
-                e.NewStartingIndex, e.OldStartingIndex
-                );
-
-            OnCollectionChanged(newNotification);
-        }
+        //
+        // private void BytesOnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        // {
+        //     static List<T> Convert([CanBeNull] IEnumerable items)
+        //     {
+        //         return (items as IList<KeyValuePair<int, T>>)?
+        //             .Select(item => item.Value)
+        //             .ToList();
+        //     }
+        //
+        //     var newItems = Convert(e.NewItems);
+        //     var oldItems = Convert(e.OldItems);
+        //
+        //     NotifyCollectionChangedEventArgs e1 = null;
+        //     switch (e.Action)
+        //     {
+        //         case NotifyCollectionChangedAction.Add:
+        //             e1 = new NotifyCollectionChangedEventArgs(e.Action, newItems, e.NewStartingIndex);
+        //             break;
+        //         case NotifyCollectionChangedAction.Remove:
+        //             e1 = new NotifyCollectionChangedEventArgs(e.Action, newItems, e.NewStartingIndex);
+        //             break;
+        //         case NotifyCollectionChangedAction.Replace:
+        //             break;
+        //         case NotifyCollectionChangedAction.Move:
+        //             break;
+        //         case NotifyCollectionChangedAction.Reset:
+        //             break;
+        //         default:
+        //             throw new ArgumentOutOfRangeException();
+        //     }
+        //
+        //     var newNotification = new NotifyCollectionChangedEventArgs(e.Action);
+        //     
+        //     newNotification.
+        //     
+        //         e.Action, newItems, oldItems, 
+        //         e.NewStartingIndex, e.OldStartingIndex
+        //         );
+        //
+        //     OnCollectionChanged(newNotification);
+        // }
 
         [XmlIgnore] public int ActualCount => Items.Count;
         

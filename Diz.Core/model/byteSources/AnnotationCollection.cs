@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -8,7 +9,7 @@ using Diz.Core.util;
 
 namespace Diz.Core.model.byteSources
 {
-    public class AnnotationCollection : ParentAwareObservableCollection<ByteEntry, Annotation>
+    public class AnnotationCollection : ObservableCollection<Annotation>
     {
         [XmlIgnore] public bool EnforcePolicy { get; set; } = true;
         
@@ -85,9 +86,6 @@ namespace Diz.Core.model.byteSources
 
         private void AppendIfPolicyAllows(ICollection<Annotation> copyOfExistingToAddTo, Annotation newItem)
         {
-            if (!DontSetParentOnCollectionItems)
-                throw new InvalidOperationException("DontSetParentOnCollectionItems must be true to aggregate annotations");
-            
             if (VerifyAllowedToAppend(copyOfExistingToAddTo, newItem))
                 copyOfExistingToAddTo.Add(newItem);
         }
