@@ -90,7 +90,7 @@ namespace Diz.ViewModels
             return project?.Data?.RomByteSource.Bytes
                 //.Skip(startRomOffset)
                 //.Take(1)
-                .Select(x => new RomByteRowBase {ParentView = this, Data=project.Data, ByteEntry = x})
+                .Select(x => new RomByteRowBase {ParentView = this, Data=project.Data, ByteEntry = x, Offset = //todo})
                 .Select(x => new ByteEntryDetailsViewModel {ByteEntry = x});
         }*/
 
@@ -101,18 +101,45 @@ namespace Diz.ViewModels
             // this interface access code is a little screwed up with Diz here, it's just a starting point.
             
             var project = loader?.GetSampleProject();
+            
+            var dataSource = project?.Data?.RomByteSource?.Bytes;
+            if (dataSource == null)
+                yield break;
 
-            return project?.Data?.RomByteSource.Bytes?.Skip(0)
+            var rows = dataSource
+                .Skip(0)
                 .Take(20)
-                .Select(x => new ByteEntryDetailsViewModel
+                .Select((entry, offset) => new ByteEntryDetailsViewModel
                 {
                     ByteEntry = new RomByteRowBase
                     {
-                        ByteEntry = x,
-                        Data = project.Data,
+                        Offset = offset,
+                        ByteEntry = entry,
+                        Data = project?.Data,
                         ParentView = this,
                     }
                 });
+
+            foreach (var row in rows) 
+                yield return row;
+
+            // const int demoStart = 0;
+            // const int demoEnd = 20;
+            // var numTake = Util.ClampIndex(demoEnd, dataSource.Count);
+            //
+            // for (var i = demoStart; i < numTake; ++i)
+            // {
+            //     yield return new ByteEntryDetailsViewModel
+            //     {
+            //         ByteEntry = new RomByteRowBase
+            //         {
+            //             Offset = i,
+            //             ByteEntry = dataSource[i],
+            //             Data = project?.Data,
+            //             ParentView = this,
+            //         }
+            //     };
+            // }
         }
     }
 }

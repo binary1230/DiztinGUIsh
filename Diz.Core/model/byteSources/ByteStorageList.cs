@@ -14,9 +14,9 @@ namespace Diz.Core.model.byteSources
     /// Use for linear filled data (like Roms), don't use for mostly empty large storage (like SNES Address space)
     /// address spaces (24bits of addressable bytes x HUGE data = slowwwww) 
     /// </summary>
-    public class StorageList<T> : Storage<T>
-        where 
-        T : IParentReferenceTo<Storage<T>>, new()
+    public class StorageList<T> : Storage<T> where T : new()
+    // where 
+        // T : IParentReferenceTo<Storage<T>>, new()
     {
         public override int Count => Items.Count;
 
@@ -72,10 +72,10 @@ namespace Diz.Core.model.byteSources
             var existing = index < Items.Count ? Items[index] : default;
             
             Items[index] = item;
-            SetParentInfoFor(item, index);
-            
-            if (existing != null)
-                ClearParentInfoFor(item);
+            // SetParentInfoFor(item, index);
+            //
+            // if (existing != null)
+            //     ClearParentInfoFor(item);
         }
 
         public override void RemoveAt(int index)
@@ -96,7 +96,7 @@ namespace Diz.Core.model.byteSources
         
         public override void Clear()
         {
-            OnPreClear();
+            // OnPreClear();
             Items.Clear();
         }
 
@@ -111,13 +111,13 @@ namespace Diz.Core.model.byteSources
             return true;
         }
         
-        protected override void UpdateAllParentInfo(bool shouldUnsetAll = false)
-        {
-            for (var i = 0; i < Items.Count; ++i)
-            {
-                UpdateParentInfoFor(Items[i], shouldUnsetAll, i);
-            }
-        }
+        // protected override void UpdateAllParentInfo(bool shouldUnsetAll = false)
+        // {
+        //     for (var i = 0; i < Items.Count; ++i)
+        //     {
+        //         UpdateParentInfoFor(Items[i], shouldUnsetAll, i);
+        //     }
+        // }
 
         public override void CopyTo(Array array, int index) => Items.CopyTo((T[]) array, index);
 
@@ -126,7 +126,7 @@ namespace Diz.Core.model.byteSources
             Debug.Assert(Items != null);
             
             var newIndex = Count; // will be true once we add it 
-            SetParentInfoFor(byteOffset, newIndex);
+            // SetParentInfoFor(byteOffset, newIndex);
 
             Items.Add(byteOffset);
         }

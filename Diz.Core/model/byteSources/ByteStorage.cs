@@ -12,18 +12,11 @@ using JetBrains.Annotations;
 
 namespace Diz.Core.model.byteSources
 {
-    // a child who keeps track of their parent AND INDEX
-    public interface IParentReferenceTo<TParent>
-    {
-        int ParentIndex { get; set; }
-        TParent Parent { get; set; } // TODO: change to TParent later if we can
-    }
-    
     public abstract class Storage<T> : IList<T>, IObservable<T>, INotifyCollectionChanged
         // // we are a class that stores TItems, and OUR parent is TOurParent
         // IStorageWithParent<TItemWeStore, TOurParent> 
-        where 
-        T : IParentReferenceTo<Storage<T>>
+        // where 
+        // T : IParentReferenceTo<Storage<T>>
     {
         // don't get confused: this is the Parent holding THIS class.
         // it is unrelated to the items that WE hold, nor the fact that THEY also track
@@ -117,32 +110,32 @@ namespace Diz.Core.model.byteSources
         }
         protected void OnRemoved(T item)
         {
-            ClearParentInfoFor(item);
-            UpdateAllParentInfo();
+            // ClearParentInfoFor(item);
+            // UpdateAllParentInfo();
         }
 
-        // refresh/rebuild parent info in each item.
-        // update (or remove) all parent info when the collection has changed
-        protected abstract void UpdateAllParentInfo(bool shouldUnsetAll = false);
+        // // refresh/rebuild parent info in each item.
+        // // update (or remove) all parent info when the collection has changed
+        // protected abstract void UpdateAllParentInfo(bool shouldUnsetAll = false);
+        //
+        // protected static void ClearParentInfoFor(T b) => SetParentInfoFor(b, -1, null);
+        // protected void SetParentInfoFor(T b, int index) => SetParentInfoFor(b, index, this);
+        //
+        // protected static void SetParentInfoFor(T b, int index, Storage<T> parent)
+        // {
+        //     b.ParentIndex = index;
+        //     b.Parent = parent;
+        // }
 
-        protected static void ClearParentInfoFor(T b) => SetParentInfoFor(b, -1, null);
-        protected void SetParentInfoFor(T b, int index) => SetParentInfoFor(b, index, this);
-        
-        protected static void SetParentInfoFor(T b, int index, Storage<T> parent)
-        {
-            b.ParentIndex = index;
-            b.Parent = parent;
-        }
+        // protected void UpdateParentInfoFor(T byteEntry, bool shouldUnsetAll, int newIndex)
+        // {
+        //     if (shouldUnsetAll)
+        //         ClearParentInfoFor(byteEntry);
+        //     else
+        //         SetParentInfoFor(byteEntry, newIndex);
+        // }
 
-        protected void UpdateParentInfoFor(T byteEntry, bool shouldUnsetAll, int newIndex)
-        {
-            if (shouldUnsetAll)
-                ClearParentInfoFor(byteEntry);
-            else
-                SetParentInfoFor(byteEntry, newIndex);
-        }
-
-        protected void OnPreClear() => UpdateAllParentInfo(shouldUnsetAll: true);
+        // protected void OnPreClear() => UpdateAllParentInfo(shouldUnsetAll: true);
         public abstract IDisposable Subscribe(IObserver<T> observer);
         public event NotifyCollectionChangedEventHandler? CollectionChanged;
         

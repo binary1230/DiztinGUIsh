@@ -15,19 +15,22 @@ namespace Diz.Controllers.util
 {
     public class RomByteRowBase : INotifyPropertyChangedExt
     {
+        [Browsable(false)] 
+        public int Offset { get; set; }
+        
         [DisplayName("Label")]
         [Editable(true)]
         // [CellStyleFormatter(GetBackColorInOut)]
         public string Label
         {
-            get => Data.Labels.GetLabelName(Data.ConvertPCtoSnes(ByteEntry.ParentIndex));
+            get => Data.Labels.GetLabelName(Data.ConvertPCtoSnes(Offset));
 
             // todo (validate for valid label characters)
             // (note: validation implemented in Furious's branch, integrate here)
             set
             {
                 Data.Labels.AddLabel(
-                    Data.ConvertPCtoSnes(ByteEntry.ParentIndex),
+                    Data.ConvertPCtoSnes(Offset),
                     new Label {Name = value},
                     true);
                 OnPropertyChanged();
@@ -36,7 +39,7 @@ namespace Diz.Controllers.util
 
         [DisplayName("PC")]
         [ReadOnly(true)]
-        public string Offset => Util.ToHexString6(Data.ConvertPCtoSnes(ByteEntry.ParentIndex));
+        public string Pc => Util.ToHexString6(Data.ConvertPCtoSnes(Offset));
 
         // show the byte two different ways: ascii and numeric
         [DisplayName("@")]
@@ -47,7 +50,7 @@ namespace Diz.Controllers.util
         [DisplayName("#")]
         [ReadOnly(true)]
         public string NumericRep =>
-            Util.NumberToBaseString(ByteEntry.ParentIndex, NumberBase);
+            Util.NumberToBaseString(Offset, NumberBase);
 
         [DisplayName("<*>")]
         [ReadOnly(true)]
@@ -62,7 +65,7 @@ namespace Diz.Controllers.util
             {
                 // NOTE: this does not handle instructions whose opcodes cross banks correctly.
                 // if we hit this situation, just return empty for the grid, it's likely real instruction won't do this?
-                var romOffset = ByteEntry.ParentIndex;
+                var romOffset = Offset;
                 var len = Data.GetInstructionLength(romOffset);
                 return romOffset + len <= Data.GetRomSize() ? Data.GetInstruction(romOffset) : "";
             }
@@ -75,7 +78,7 @@ namespace Diz.Controllers.util
         {
             get
             {
-                var ia = Data.GetIntermediateAddressOrPointer(ByteEntry.ParentIndex);
+                var ia = Data.GetIntermediateAddressOrPointer(Offset);
                 return ia >= 0 ? Util.ToHexString6(ia) : "";
             }
         }
@@ -83,19 +86,19 @@ namespace Diz.Controllers.util
         [DisplayName("Flag")]
         [ReadOnly(true)]
         public string TypeFlag =>
-            Util.GetEnumDescription(Data.GetFlag(ByteEntry.ParentIndex));
+            Util.GetEnumDescription(Data.GetFlag(Offset));
 
         [DisplayName("B")]
         [Editable(true)]
         public string DataBank
         {
-            get => Util.NumberToBaseString(Data.GetDataBank(ByteEntry.ParentIndex), Util.NumberBase.Hexadecimal, 2);
+            get => Util.NumberToBaseString(Data.GetDataBank(Offset), Util.NumberBase.Hexadecimal, 2);
             set
             {
                 if (!int.TryParse(value, NumberStyles.HexNumber, null, out var parsed))
                     return;
 
-                Data.SetDataBank(ByteEntry.ParentIndex, parsed);
+                Data.SetDataBank(Offset, parsed);
                 OnPropertyChanged();
             }
         }
@@ -104,13 +107,13 @@ namespace Diz.Controllers.util
         [Editable(true)]
         public string DirectPage
         {
-            get => Util.NumberToBaseString(Data.GetDirectPage(ByteEntry.ParentIndex), Util.NumberBase.Hexadecimal, 4);
+            get => Util.NumberToBaseString(Data.GetDirectPage(Offset), Util.NumberBase.Hexadecimal, 4);
             set
             {
                 if (!int.TryParse(value, NumberStyles.HexNumber, null, out var parsed))
                     return;
 
-                Data.SetDirectPage(ByteEntry.ParentIndex, parsed);
+                Data.SetDirectPage(Offset, parsed);
                 OnPropertyChanged();
             }
         }
@@ -119,10 +122,10 @@ namespace Diz.Controllers.util
         [Editable(true)]
         public string MFlag
         {
-            get => RomUtil.BoolToSize(Data.GetMFlag(ByteEntry.ParentIndex));
+            get => RomUtil.BoolToSize(Data.GetMFlag(Offset));
             set
             {
-                Data.SetMFlag(ByteEntry.ParentIndex, value is "8" or "M");
+                Data.SetMFlag(Offset, value is "8" or "M");
                 OnPropertyChanged();
             }
         }
@@ -131,10 +134,10 @@ namespace Diz.Controllers.util
         [Editable(true)]
         public string XFlag
         {
-            get => RomUtil.BoolToSize(Data.GetXFlag(ByteEntry.ParentIndex));
+            get => RomUtil.BoolToSize(Data.GetXFlag(Offset));
             set
             {
-                Data.SetXFlag(ByteEntry.ParentIndex, value is "8" or "X");
+                Data.SetXFlag(Offset, value is "8" or "X");
                 OnPropertyChanged();
             }
         }
@@ -143,10 +146,10 @@ namespace Diz.Controllers.util
         [Editable(true)]
         public string Comment
         {
-            get => Data.GetCommentText(Data.ConvertPCtoSnes(ByteEntry.ParentIndex));
+            get => Data.GetCommentText(Data.ConvertPCtoSnes(Offset));
             set
             {
-                Data.AddComment(Data.ConvertPCtoSnes(ByteEntry.ParentIndex), value, true);
+                Data.AddComment(Data.ConvertPCtoSnes(Offset), value, true);
                 OnPropertyChanged();
             }
         }
@@ -165,12 +168,16 @@ namespace Diz.Controllers.util
             }
         }
 
-        [Browsable(false)] public Data Data { get; init; }
-        [Browsable(false)] public IRowBaseViewer<ByteEntry> ParentView { get; init; }
-        [Browsable(false)] private Util.NumberBase NumberBase => 
+        [Browsable(false)] 
+        public Data Data { get; init; }
+        [Browsable(false)] 
+        public IRowBaseViewer<ByteEntry> ParentView { get; init; }
+        [Browsable(false)] 
+        private Util.NumberBase NumberBase => 
             ParentView?.NumberBaseToShow ?? Util.NumberBase.Hexadecimal;
 
-        [Browsable(false)] public event PropertyChangedEventHandler PropertyChanged;
+        [Browsable(false)] 
+        public event PropertyChangedEventHandler PropertyChanged;
 
         private void OnRomBytePropertyChanged(object sender, PropertyChangedEventArgs e)
         {
@@ -284,7 +291,7 @@ namespace Diz.Controllers.util
 
         private Color? GetMxFlagColor(int nextByteMask)
         {
-            var nextByte = Data.GetNextRomByte(ByteEntry.ParentIndex) ?? 0;
+            var nextByte = Data.GetNextRomByte(Offset) ?? 0;
             switch (ByteEntry.Byte)
             {
                 // PLP

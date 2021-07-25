@@ -31,7 +31,7 @@ namespace Diz.Gui.Avalonia.Views.UserControls
                 //     view => view.MainGrid.Items
                 // ).DisposeWith(disposables);
 
-                this.WhenAnyValue(x => x.MainGrid.SelectedItem)
+                this.WhenAnyVeveralue(x => x.MainGrid.SelectedItem)
                     .BindTo(this, x => x.ViewModel.SelectedItem);
 
                 this.Bind(ViewModel, 

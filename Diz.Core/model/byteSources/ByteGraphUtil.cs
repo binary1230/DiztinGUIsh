@@ -1,7 +1,19 @@
 ﻿namespace Diz.Core.model.byteSources
 {
-    public static class ByteGraphUtil
+    // this is basically a byte entry view model
+    public class ByteEntryGraph
     {
+        public int ParentIndex { get; }
+        public ByteSource ByteSource { get; }
+
+        public ByteEntryGraph(ByteSource byteSource, int index)
+        {
+            ParentIndex = index;
+            ByteSource = byteSource;
+        }
+        
+        // TODO: move all the helper stuff like .DataBank .Pc etc in here.
+        
         // special function. attempts to recurse the graph and collapse all the nodes into
         // one ByteEntry which represents all of the information about our offset.
         //
@@ -9,7 +21,7 @@
         // to be overwritten.  This doesn't work for more complex stuff like mirrored offsets/etc.
         // In those cases, you should more manually walk the graph node yourself in whatever manner
         // is appropriate for the calling code.
-        public static ByteEntry BuildFlatDataFrom(ByteSource byteSource, int index)
+        public static ByteEntryGraph BuildFlatDataFrom(ByteSource byteSource, int index)
         {
             if (!byteSource.IsValidIndex(index))
                 return null;
@@ -19,6 +31,11 @@
 
             return finalData;
         }
+    }
+    
+    public static class ByteGraphUtil
+    {
+        
 
         // Simplified graph traversal utility.
         //
@@ -48,7 +65,7 @@
             {
                 rootEntryToPopulate ??= new ByteEntry
                 {
-                    Parent = byteGraphNode.ByteSource.Bytes,
+                    // Parent = byteGraphNode.ByteSource.Bytes,
                     ParentIndex = byteGraphNode.ByteEntry?.ParentIndex ?? byteGraphNode.SourceIndex,
                 };
             }

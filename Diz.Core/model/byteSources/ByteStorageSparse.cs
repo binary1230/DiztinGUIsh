@@ -16,6 +16,11 @@ using EnumerableEx = System.Linq.EnumerableEx;
 
 namespace Diz.Core.model.byteSources
 {
+    public class Storage2
+    {
+        SourceCache<ByteEntry, int> data = new SourceCache<ByteEntry, int>(t=>t)
+    }
+    
     /// <summary>
     /// Sparse version of Storage which only stores bytes as they are created.
     /// Slower for indexed access, but, much better when you have a huge and mostly empty list
@@ -23,7 +28,7 @@ namespace Diz.Core.model.byteSources
     /// for a few key areas.
     /// </summary>
     public class StorageSparse<T> : Storage<T> // , IDictionary<int, T>, IDictionary
-        where T : IParentReferenceTo<Storage<T>>
+        // where T : IParentReferenceTo<Storage<T>>
     {
         // keeps the keys sorted, which is important for us since we're
         // 1) (probably) iterating in order a lot
@@ -174,7 +179,7 @@ namespace Diz.Core.model.byteSources
 
         public override void Clear()
         {
-            OnPreClear();
+            // OnPreClear();
             Items.Clear();
         }
 
@@ -245,9 +250,9 @@ namespace Diz.Core.model.byteSources
             // ok to be null. if we're not, verify parent data
             if (item != null)
             {
-                Debug.Assert(item.ParentIndex == key);
-                Debug.Assert(ValidIndex(item.ParentIndex));
-                Debug.Assert(item.Parent != null);
+                // Debug.Assert(item.ParentIndex == key);
+                // Debug.Assert(ValidIndex(item.ParentIndex));
+                // Debug.Assert(item.Parent != null);
             }
 
             // attempt to remove via item reference (works if item is non-null and in the dict)
@@ -280,15 +285,15 @@ namespace Diz.Core.model.byteSources
             if (item == null || Items == null)
                 return false;
 
-            Debug.Assert(item.Parent != null);
-            Debug.Assert(ValidIndex(item.ParentIndex));
+            // Debug.Assert(item.Parent != null);
+            // Debug.Assert(ValidIndex(item.ParentIndex));
             
             #if !DONT_CHECK_KEYS
             {
                 // this isn't necessary, just an extra safety check. it could slow things down, disable if it matters.
                 var (key, value) = Items.FirstOrDefault(x => ReferenceEquals(x.Value, item));
                 Debug.Assert(value != null);
-                Debug.Assert(key == item.ParentIndex);
+                // Debug.Assert(key == item.ParentIndex);
             }
             #endif
 
@@ -305,7 +310,7 @@ namespace Diz.Core.model.byteSources
         private void SetValue(int index, T value)
         {
             ValidateIndex(index);
-            SetParentInfoFor(value, index);
+            // SetParentInfoFor(value, index);
             
             var updatedKvp = new KeyValuePair<int, T>(index, value);
 
@@ -417,7 +422,7 @@ namespace Diz.Core.model.byteSources
             // can happen during serialization, gracefully handle
             if (val != null)
             {
-                SetParentInfoFor(val, indexThisWillBeAddedTo);
+                // SetParentInfoFor(val, indexThisWillBeAddedTo);
                 Items.Add(new KeyValuePair<int, T>(indexThisWillBeAddedTo, val));
             }
             
@@ -461,10 +466,10 @@ namespace Diz.Core.model.byteSources
             return Items.Select(pair => pair.Value).GetEnumerator();
         }
 
-        protected override void UpdateAllParentInfo(bool shouldUnsetAll = false)
-        {
-            Items.ForEach(pair => this.UpdateParentInfoFor(pair.Value, shouldUnsetAll, pair.Key));
-        }
+        // protected override void UpdateAllParentInfo(bool shouldUnsetAll = false)
+        // {
+        //     Items.ForEach(pair => this.UpdateParentInfoFor(pair.Value, shouldUnsetAll, pair.Key));
+        // }
 
         public override IDisposable Subscribe(IObserver<T> observer)
         {

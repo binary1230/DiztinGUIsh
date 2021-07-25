@@ -9,7 +9,7 @@ using JetBrains.Annotations;
 namespace Diz.Core.model.byteSources
 {
     // JUST holds the data. no graph traversal.
-    public partial class ByteEntry : IParentReferenceTo<Storage<ByteEntry>>, INotifyPropertyChangedExt
+    public partial class ByteEntry : INotifyPropertyChangedExt
     {
         // TODO: without the memory optimization of on-demand Annotation creation on the fly,
         // this can be removed and regular object initialization handles this fine now.
@@ -39,8 +39,9 @@ namespace Diz.Core.model.byteSources
         // TODO: instead of doing this, see if ConcurrentBag or similar classes for the container itself would work?
         public ReaderWriterLockSlim Lock => @lock ??= new ReaderWriterLockSlim();
         private ReaderWriterLockSlim @lock;
-        private int parentIndex;
-        private Storage<ByteEntry> parent;
+        
+        // private int parentIndex;
+        // private Storage<ByteEntry> parent;
 
         #region References to parent enclosures
 
@@ -49,19 +50,19 @@ namespace Diz.Core.model.byteSources
         // [XmlIgnore] public ByteSource ParentByteSource => Parent?.Parent;
 
         // real stuff
-        [XmlIgnore]
-        public int ParentIndex
-        {
-            get => parentIndex;
-            set => this.SetField(ref parentIndex, value);
-        }
+        // [XmlIgnore]
+        // public int ParentIndex
+        // {
+        //     get => parentIndex;
+        //     set => this.SetField(ref parentIndex, value);
+        // }
 
-        [XmlIgnore]
-        public Storage<ByteEntry> Parent
-        {
-            get => parent;
-            set => this.SetField(ref parent, value);
-        }
+        // [XmlIgnore]
+        // public Storage<ByteEntry> Parent
+        // {
+        //     get => parent;
+        //     set => this.SetField(ref parent, value);
+        // }
 
         #endregion
 
