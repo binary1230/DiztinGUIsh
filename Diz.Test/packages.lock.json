@@ -1719,7 +1719,8 @@
       "diz.logwriter": {
         "type": "Project",
         "dependencies": {
-          "Diz.Core": "3.0.0"
+          "Diz.Core": "3.0.0",
+          "LightInject": "6.4.0"
         }
       },
       "diz.viewmodels": {
