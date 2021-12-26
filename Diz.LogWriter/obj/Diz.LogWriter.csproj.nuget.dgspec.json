@@ -1,0 +1,180 @@
+{
+  "format": 1,
+  "restore": {
+    "D:\\projects\\cthack\\src\\diztinguish\\Diz.LogWriter\\Diz.LogWriter.csproj": {}
+  },
+  "projects": {
+    "D:\\projects\\cthack\\src\\diztinguish\\Diz.Core\\Diz.Core.csproj": {
+      "version": "3.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\projects\\cthack\\src\\diztinguish\\Diz.Core\\Diz.Core.csproj",
+        "projectName": "Diz.Core",
+        "projectPath": "D:\\projects\\cthack\\src\\diztinguish\\Diz.Core\\Diz.Core.csproj",
+        "packagesPath": "C:\\Users\\Dominic Cerquetti\\.nuget\\packages\\",
+        "outputPath": "D:\\projects\\cthack\\src\\diztinguish\\Diz.Core\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\Dominic Cerquetti\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net6.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net6.0": {
+            "targetAlias": "net6.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreLockProperties": {
+          "restorePackagesWithLockFile": "true",
+          "nuGetLockFilePath": ""
+        }
+      },
+      "frameworks": {
+        "net6.0": {
+          "targetAlias": "net6.0",
+          "dependencies": {
+            "ExtendedXmlSerializer": {
+              "target": "Package",
+              "version": "[3.7.1, )"
+            },
+            "FluentValidation": {
+              "target": "Package",
+              "version": "[10.1.0, )"
+            },
+            "GitInfo": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[2.1.2, )"
+            },
+            "JetBrains.Annotations": {
+              "target": "Package",
+              "version": "[2021.1.0, )"
+            },
+            "JetBrains.Profiler.SelfApi": {
+              "target": "Package",
+              "version": "[2.1.1, )"
+            },
+            "SharpZipLib": {
+              "target": "Package",
+              "version": "[1.3.2, )"
+            },
+            "System.Diagnostics.Tracing": {
+              "target": "Package",
+              "version": "[4.3.0, )"
+            },
+            "System.Resources.Extensions": {
+              "target": "Package",
+              "version": "[5.0.0, )"
+            },
+            "System.Text.Encoding.CodePages": {
+              "target": "Package",
+              "version": "[5.0.0, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\6.0.101\\RuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\projects\\cthack\\src\\diztinguish\\Diz.LogWriter\\Diz.LogWriter.csproj": {
+      "version": "3.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\projects\\cthack\\src\\diztinguish\\Diz.LogWriter\\Diz.LogWriter.csproj",
+        "projectName": "Diz.LogWriter",
+        "projectPath": "D:\\projects\\cthack\\src\\diztinguish\\Diz.LogWriter\\Diz.LogWriter.csproj",
+        "packagesPath": "C:\\Users\\Dominic Cerquetti\\.nuget\\packages\\",
+        "outputPath": "D:\\projects\\cthack\\src\\diztinguish\\Diz.LogWriter\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\Dominic Cerquetti\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net6.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net6.0": {
+            "targetAlias": "net6.0",
+            "projectReferences": {
+              "D:\\projects\\cthack\\src\\diztinguish\\Diz.Core\\Diz.Core.csproj": {
+                "projectPath": "D:\\projects\\cthack\\src\\diztinguish\\Diz.Core\\Diz.Core.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreLockProperties": {
+          "restorePackagesWithLockFile": "true",
+          "nuGetLockFilePath": ""
+        }
+      },
+      "frameworks": {
+        "net6.0": {
+          "targetAlias": "net6.0",
+          "dependencies": {
+            "GitInfo": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[2.1.2, )"
+            },
+            "LightInject": {
+              "target": "Package",
+              "version": "[6.4.0, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\6.0.101\\RuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}
