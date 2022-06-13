@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.model.snes;
 
@@ -9,7 +10,7 @@ namespace Diz.Core.import
 {
     public class BizHawkCdlImporter
     {
-        private readonly Dictionary<string, IList<Flag>> cdl = new Dictionary<string, IList<Flag>>();
+        private readonly Dictionary<string, IList<Flag>> cdl = new();
         
         [Flags]
         public enum Flag : byte
@@ -63,7 +64,8 @@ namespace Diz.Core.import
                 cdl[key] = data;
             }
         }
-        private void CopyInto(Data data)
+        
+        private void CopyInto(ICpuOperableByteSource data)
         {
             if (!cdl.TryGetValue("CARTROM", out var cdlRomFlags))
             {
@@ -92,6 +94,7 @@ namespace Diz.Core.import
                     type = FlagType.Data8Bit;
                 else if ((cdlFlag & Flag.DmaData) != 0)
                     type = FlagType.Data8Bit;
+                
                 data.MarkTypeFlag(offset, type, 1);
 
                 if (type != FlagType.Opcode && type != FlagType.Operand) 

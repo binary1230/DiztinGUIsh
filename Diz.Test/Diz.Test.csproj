@@ -78,6 +78,14 @@
     <EmbeddedResource Include="Resources\emptyrom.asm" />
     <None Remove="Resources\test42.asm" />
     <EmbeddedResource Include="Resources\samplerom-a-few-lines.asm" />
+    <EmbeddedResource Remove="Tests\LogCreatorTests\**" />
+    <None Remove="Tests\LogCreatorTests\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaXaml Remove="Tests\LogCreatorTests\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Tests\LogCreatorTests\**" />
   </ItemGroup>
 
 </Project>

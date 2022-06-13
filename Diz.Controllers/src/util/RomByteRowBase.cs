@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Diz.Controllers.interfaces;
+using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.model.snes;

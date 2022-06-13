@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Xml.Serialization;
 using Diz.Core.export;
+using Diz.Core.Interfaces;
 using Diz.Core.model.snes;
 using Diz.Core.util;
 

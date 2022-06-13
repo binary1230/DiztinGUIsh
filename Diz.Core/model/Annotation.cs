@@ -1,6 +1,7 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Diz.Core.Interfaces;
 using Diz.Core.util;
 using JetBrains.Annotations;
 
@@ -10,21 +11,13 @@ using Diz.Core.model.byteSources;
 
 namespace Diz.Core.model
 {
-    public abstract class Annotation : AnnotationBase
+    public abstract class Annotation : IAnnotation
     #if !DIZ_3_BRANCH
-    {}
-    #else
-        , IParentAware<ByteEntry>
     {
-        public ByteEntry Parent { get; protected set; }
-        public void OnParentChanged(ByteEntry parent)
-        {
-            Parent = parent;
-        }
-    } 
-    #endif
-    
-    public abstract class AnnotationBase : INotifyPropertyChangedExt
+        
+    }
+    #else
+    , IParentAware<ByteEntry> // keep this here instead of at the Diz.Core.Interfaces level, I think.
     {
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -33,7 +26,14 @@ namespace Diz.Core.model
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
-    }
+        
+        public ByteEntry Parent { get; private set; }
+        public void OnParentChanged(ByteEntry parent)
+        {
+            Parent = parent;
+        }
+    } 
+    #endif
 
     public class MarkAnnotation : Annotation, IComparable<MarkAnnotation>, IComparable
     {
@@ -269,7 +269,7 @@ namespace Diz.Core.model
     // - address: 0x7E0020 (if HiRom, 0x7EXXXX means it's a RAM address)
     // - label:   "character_3_hp"
     // - comment: "this address is only used in RAM during battle sequences"
-    public class Label : Annotation, IReadOnlyLabel, IComparable<Label>, IComparable
+    public class Label : Annotation, IAnnotationLabel, IComparable<Label>, IComparable
     {
     
         private string comment = "";

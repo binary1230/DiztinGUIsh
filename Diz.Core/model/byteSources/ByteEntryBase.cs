@@ -2,12 +2,13 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Xml.Serialization;
+using Diz.Core.Interfaces;
 using JetBrains.Annotations;
 
 namespace Diz.Core.model.byteSources
 {
     // JUST holds the data. no graph traversal.
-    public partial class ByteEntry : IParentReferenceTo<Storage<ByteEntry>>
+    public partial class ByteEntry : IByteEntry, IParentReferenceTo<Storage<ByteEntry>>
     {
         // TODO: without the memory optimization of on-demand Annotation creation on the fly,
         // this can be removed and regular object initialization handles this fine now.
@@ -82,10 +83,12 @@ namespace Diz.Core.model.byteSources
         protected bool AnnotationsEffectivelyEqual(ByteEntry other) => 
             AnnotationCollection.EffectivelyEqual(Annotations, other?.Annotations);
 
-        public T GetOneAnnotation<T>() where T : Annotation => Annotations?.GetOne<T>();
-        public T GetOrCreateAnnotation<T>() where T : Annotation, new() => GetOrCreateAnnotationsList().GetOrCreateOne<T>();
-        public void AddAnnotation(Annotation newAnnotation) => GetOrCreateAnnotationsList().Add(newAnnotation);
-        public void RemoveOneAnnotationIfExists<T>() where T : Annotation => Annotations?.RemoveOneIfExists<T>();
+        public T GetOneAnnotation<T>() where T : IAnnotation, new() => 
+            Annotations.GetOne<T>();
+
+        public T GetOrCreateAnnotation<T>() where T : IAnnotation, new() => GetOrCreateAnnotationsList().GetOrCreateOne<T>();
+        public void AddAnnotation(IAnnotation newAnnotation) => GetOrCreateAnnotationsList().Add(newAnnotation);
+        public void RemoveOneAnnotationIfExists<T>() where T : IAnnotation, new() => Annotations?.RemoveOneIfExists<T>();
         
         public void ReplaceAnnotationsWith(AnnotationCollection itemsToReplaceWith)
         {
@@ -93,7 +96,7 @@ namespace Diz.Core.model.byteSources
             AppendAnnotationsFrom(itemsToReplaceWith);
         }
         
-        private void AppendAnnotationsFrom(IReadOnlyList<Annotation> itemsToAppend, bool overrideParentCheck = false)
+        private void AppendAnnotationsFrom(IReadOnlyList<IAnnotation> itemsToAppend, bool overrideParentCheck = false)
         {
             // this must be set so that any Annotation references we pick up here retain their original .Parent
             if (!DontSetParentOnCollectionItems && !overrideParentCheck)

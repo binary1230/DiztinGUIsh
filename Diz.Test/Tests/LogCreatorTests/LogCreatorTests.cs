@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.model.snes;
@@ -51,7 +52,9 @@ namespace Diz.Test.Tests.LogCreatorTests
             var codeLabel = data.Labels.GetLabel(0x808000);
             Assert.NotNull(codeLabel);
             Assert.Equal("CODE_808000", codeLabel.Name);
-            Assert.Null(codeLabel.Parent);
+
+            var asLabel = codeLabel as Label; // ehhhhhh, probably better ways
+            Assert.Null(asLabel.Parent);
         }
 
         [Fact]
@@ -91,33 +94,39 @@ namespace Diz.Test.Tests.LogCreatorTests
 
             var byteEntry2 = data.RomByteSource.Bytes[0];
             TestParents(byteEntry2);
-        } 
+        }
 
         [Theory]
         [EmbeddedResourceData("Diz.Test/Resources/samplerom-a-few-lines.asm")]
         public void TestAFewLines(string expectedAsm)
         {
+            Dictionary<int, KeyValuePair<int, Label>> GetLabels(ILogCreatorForGenerator logCreator)
+            {
+                return logCreator.Data.Labels.Labels
+                    .Select(pair => new KeyValuePair<int, Label>(pair.Key, pair.Value as Label))
+                    .ToDictionary(p => p.Key);
+            }
+
             var data = SpaceCatsRom.CreateInputRom();
             var assemblyOutput = LogWriterHelper.ExportAssembly(data, logCreator =>
             {
-                logCreator.Settings = logCreator.Settings with {OutputExtraWhitespace = false};
-                
+                logCreator.Settings = logCreator.Settings with { OutputExtraWhitespace = false };
+
                 logCreator.ProgressChanged += (_, progressEvent) =>
                 {
                     switch (progressEvent.State)
                     {
                         case LogCreator.ProgressEvent.Status.StartTemporaryLabelsGenerate:
-                            {
-                                var actualDict = logCreator.Data.Labels.Labels.ToDictionary(p => p.Key);
-                                TestOriginal2Labels(actualDict);
-                            }
+                        {
+                            TestOriginal2Labels(GetLabels(logCreator));
+                        }
                             break;
                         case LogCreator.ProgressEvent.Status.DoneTemporaryLabelsGenerate:
-                            {
-                                var actualDict = logCreator.Data.Labels.Labels.ToDictionary(p => p.Key);
-                                TestOriginal2Labels(actualDict);
-                                TestLabelInDict(actualDict, 0x808000, "CODE_808000", int.MinValue);
-                            }
+                        {
+                            var actualDict = GetLabels(logCreator);
+                            TestOriginal2Labels(actualDict);
+                            TestLabelInDict(actualDict, 0x808000, "CODE_808000", int.MinValue);
+                        }
                             break;
                     }
                 };

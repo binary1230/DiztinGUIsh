@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Diz.Core.datasubset;
+using Diz.Core.Interfaces;
 using Diz.Core.util;
 using Xunit;
 

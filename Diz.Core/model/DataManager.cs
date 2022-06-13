@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Diz.Core.Interfaces;
 using Diz.Core.util;
 using JetBrains.Annotations;
 
@@ -20,6 +21,11 @@ namespace Diz.Core.model
     public class DataManagerList<TItem, TObservableList> : DataManager<TItem, TObservableList>
         where TItem : INotifyPropertyChanged, new()
         where TObservableList : IDizObservableList<TItem>, new()
+    {
+        
+    }
+    
+    public interface IDataManager : INotifyPropertyChanged
     {
         
     }

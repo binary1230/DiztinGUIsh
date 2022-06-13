@@ -4,20 +4,21 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Xml.Serialization;
+using Diz.Core.Interfaces;
 using Diz.Core.util;
 
 namespace Diz.Core.model.byteSources
 {
-    public class AnnotationCollection : ParentAwareObservableCollection<ByteEntry, Annotation>
+    public class AnnotationCollection : ParentAwareObservableCollection<ByteEntry, IAnnotation>
     {
         [XmlIgnore] public bool EnforcePolicy { get; set; } = true;
         
-        public T GetOne<T>() where T : Annotation
+        public T GetOne<T>() where T : IAnnotation, new()
         {
-            return this.SingleOrDefaultOfType<T, Annotation>();
+            return this.SingleOrDefaultOfType<T, IAnnotation>();
         }
 
-        public T GetOrCreateOne<T>() where T : Annotation, new()
+        public T GetOrCreateOne<T>() where T : IAnnotation, new()
         {
             var existing = GetOne<T>();
             if (existing != null)
@@ -29,7 +30,7 @@ namespace Diz.Core.model.byteSources
             return newItem;
         }
         
-        public void RemoveOneIfExists<T>() where T : Annotation
+        public void RemoveOneIfExists<T>() where T : IAnnotation, new()
         {
             var existing = GetOne<T>();
             if (existing != null)
@@ -58,13 +59,13 @@ namespace Diz.Core.model.byteSources
             return item1?.EffectivelyEquals(item2) ?? false;
         }
 
-        public IEnumerable<Annotation> GetEnumeratorSortByAnnotationType()
+        public IEnumerable<IAnnotation> GetEnumeratorSortByAnnotationType()
         {
             return this.OrderBy(x => x.GetType().GUID).ThenBy(x => x);
         }
         #endregion
 
-        public void CombineWith(IReadOnlyList<Annotation> itemsToAddIn)
+        public void CombineWith(IReadOnlyList<IAnnotation> itemsToAddIn)
         {
             if (itemsToAddIn == null)
                 return;
@@ -83,7 +84,7 @@ namespace Diz.Core.model.byteSources
             this.AddRange(copyOfExistingToAddTo);
         }
 
-        private void AppendIfPolicyAllows(ICollection<Annotation> copyOfExistingToAddTo, Annotation newItem)
+        private void AppendIfPolicyAllows(ICollection<IAnnotation> copyOfExistingToAddTo, IAnnotation newItem)
         {
             if (!DontSetParentOnCollectionItems)
                 throw new InvalidOperationException("DontSetParentOnCollectionItems must be true to aggregate annotations");
@@ -92,7 +93,7 @@ namespace Diz.Core.model.byteSources
                 copyOfExistingToAddTo.Add(newItem);
         }
 
-        public bool VerifyAllowedToAppend(IEnumerable<Annotation> copyOfExistingToAddTo, Annotation newItem)
+        public bool VerifyAllowedToAppend(IEnumerable<IAnnotation> copyOfExistingToAddTo, IAnnotation newItem)
         {
             if (newItem == null) 
                 return false;
@@ -100,10 +101,10 @@ namespace Diz.Core.model.byteSources
             return !EnforcePolicy || AnnotationCollectionPolicy.IsAppendAllowed(copyOfExistingToAddTo, newItem);
         }
 
-        public bool VerifyAllowedToAppend(Annotation newItem) => 
+        public bool VerifyAllowedToAppend(IAnnotation newItem) => 
             AnnotationCollectionPolicy.IsAppendAllowed(this, newItem);
 
-        private void ThrowIfNotAllowedToAppend(IEnumerable<Annotation> copyOfExistingToAddTo, Annotation newItem)
+        private void ThrowIfNotAllowedToAppend(IEnumerable<IAnnotation> copyOfExistingToAddTo, IAnnotation newItem)
         {
             if (!VerifyAllowedToAppend(copyOfExistingToAddTo, newItem))
                 throw new InvalidDataException(
@@ -111,7 +112,7 @@ namespace Diz.Core.model.byteSources
         }
         
         // adds
-        protected override void InsertItem(int index, Annotation item)
+        protected override void InsertItem(int index, IAnnotation item)
         {
             var copy = Items.ToList();
             ThrowIfNotAllowedToAppend(copy, item);
@@ -119,13 +120,13 @@ namespace Diz.Core.model.byteSources
         }
 
         // replaces
-        protected override void SetItem(int index, Annotation item)
+        protected override void SetItem(int index, IAnnotation item)
         {
             ThrowIfNotAllowedToReplace(index, item);
             base.SetItem(index, item);
         }
 
-        private void ThrowIfNotAllowedToReplace(int index, Annotation item)
+        private void ThrowIfNotAllowedToReplace(int index, IAnnotation item)
         {
             Debug.Assert(index >= 0 && index < Items.Count);
             var itemsCopy = Items.ToList();
@@ -143,7 +144,7 @@ namespace Diz.Core.model.byteSources
             NotAllowed,
         }
 
-        public static bool IsAppendAllowed(IEnumerable<Annotation> copyOfExistingToAddTo, Annotation newItem)
+        public static bool IsAppendAllowed(IEnumerable<IAnnotation> copyOfExistingToAddTo, IAnnotation newItem)
         {
             // someday, this should go in an external class and be able to be messed with.
             
@@ -157,13 +158,13 @@ namespace Diz.Core.model.byteSources
             };
         }
 
-        private static AnnotationAppendPolicy ComputeAppendPolicyFor(IEnumerable<Annotation> copyOfExistingToAddTo, Annotation newAnnotation)
+        private static AnnotationAppendPolicy ComputeAppendPolicyFor(IEnumerable<IAnnotation> copyOfExistingToAddTo, IAnnotation newAnnotation)
         {
             var existing = (Annotation)copyOfExistingToAddTo?.SingleOrDefaultOfType(newAnnotation.GetType());
             return existing == null ? AnnotationAppendPolicy.Allowed : GetPolicyIfExisting(newAnnotation, existing);
         }
         
-        private static AnnotationAppendPolicy GetPolicyIfExisting(Annotation wantToAddAnnotation, Annotation alreadyExisting)
+        private static AnnotationAppendPolicy GetPolicyIfExisting(IAnnotation wantToAddAnnotation, IAnnotation alreadyExisting)
         {
             Debug.Assert(wantToAddAnnotation.GetType() == alreadyExisting.GetType());
             

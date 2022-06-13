@@ -2,15 +2,11 @@
 using System.ComponentModel;
 using System.Linq;
 using System.Xml.Serialization;
+using Diz.Core.Interfaces;
 using JetBrains.Annotations;
 
 namespace Diz.Core.util
 {
-    public interface IParentAware<in TParent>
-    {
-        public void OnParentChanged(TParent parent);
-    }
-
     public class ParentAwareObservableCollection<TParent, TItem> : ObservableCollection<TItem>
         where TParent : class
         where TItem : IParentAware<TParent>, INotifyPropertyChanged

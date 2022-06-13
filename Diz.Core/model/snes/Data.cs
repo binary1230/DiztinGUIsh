@@ -4,9 +4,11 @@ using System.Linq;
 using System.Xml.Serialization;
 using Diz.Core.arch;
 using Diz.Core.export;
+using Diz.Core.Interfaces;
 using Diz.Core.model.byteSources;
 using Diz.Core.util;
 using JetBrains.Annotations;
+using ICpuOperableByteSource = Diz.Core.arch.ICpuOperableByteSource;
 
 namespace Diz.Core.model.snes
 {
@@ -118,7 +120,7 @@ namespace Diz.Core.model.snes
         // probably can move some of this annotation stuff into ByteSource
         // -------------
         
-        public T GetOneAnnotationAtPc<T>(int pcOffset) where T : Annotation, new()
+        public T GetOneAnnotationAtPc<T>(int pcOffset) where T : IAnnotation, new()
         {
             var snesAddress = ConvertPCtoSnes(pcOffset);
             return SnesAddressSpace.GetOneAnnotation<T>(snesAddress);
@@ -187,7 +189,7 @@ namespace Diz.Core.model.snes
             opcodeAnnotation.XFlag = (mx & 0x10) != 0;
         }
         
-        private static bool IsComment(Annotation annotation) => annotation.GetType() == typeof(Comment);
+        private static bool IsComment(IAnnotation annotation) => annotation.GetType() == typeof(Comment);
         
         public string GetCommentText(int snesAddress)
         {
@@ -499,9 +501,17 @@ namespace Diz.Core.model.snes
         }
         #endregion
 
-        public int AutoStep(int offset, bool harsh, int count) => 
-            CpuAt(offset).AutoStep(this, offset, harsh, count);
+        // delete
+        // public int AutoStep(int offset, bool harsh, int count) => 
+        //     CpuAt(offset).AutoStep(this, offset, harsh, count);
+        // replaced with:
         
+        public int AutoStepSafe(int offset) => 
+            CpuAt(offset).AutoStepSafe(this, offset);
+
+        public int AutoStepHarsh(int offset, int count) => 
+            CpuAt(offset).AutoStepHarsh(this, offset, count);
+
         // TODO: this needs to go. used for tests to load in fake byte data
         // instead of reading from disk. we need to change this to just intercept somewhere
         // in the loading pipeline instead of here.

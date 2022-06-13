@@ -1,38 +1,52 @@
-﻿using System.Collections.Generic;
-using System.Collections.Specialized;
+﻿using System.Collections.Specialized;
 using System.ComponentModel;
-using Diz.Core.util;
-
+using Diz.Core.model;
 #if DIZ_3_BRANCH
-using Diz.Core.model.byteSources;
+// using Diz.Core.model.byteSources;
 #endif
 
-namespace Diz.Core.model
+namespace Diz.Core.Interfaces
 {
-    public interface IReadOnlyLabel
+    public interface IParentAware<in TParent>
+    {
+        public void OnParentChanged(TParent parent);
+    }
+
+    public interface IAnnotation : INotifyPropertyChangedExt
+    {
+        
+    }
+    
+    public interface IReadOnlyLabel : IAnnotation
     {
         string Name { get; }
         string Comment { get; }
     }
+
+    public interface IAnnotationLabel : IReadOnlyLabel
+    {
+        new string Name { get; set; }
+        new string Comment { get; set; }
+    }
     
     public interface IReadOnlyLabelProvider
     {
-        public IEnumerable<KeyValuePair<int, Label>> Labels { get; }
+        public IEnumerable<KeyValuePair<int, IAnnotationLabel>> Labels { get; }
 
-        Label GetLabel(int snesAddress);
+        IAnnotationLabel GetLabel(int snesAddress);
         string GetLabelName(int snesAddress);
         string GetLabelComment(int snesAddress);
     }
     
     public interface ILabelProvider
     {
-        void AddLabel(int snesAddress, Label label, bool overwrite = false);
+        void AddLabel(int snesAddress, IAnnotationLabel label, bool overwrite = false);
         void DeleteAllLabels();
         
         // if any labels exist at this address, remove them
         void RemoveLabel(int snesAddress);
-        
-        void SetAll(Dictionary<int, Label> newLabels);
+
+        void SetAll(Dictionary<int, IAnnotationLabel> newLabels);
     }
     
     public interface IReadOnlyByteSource
@@ -41,6 +55,7 @@ namespace Diz.Core.model
         int? GetRomWord(int offset);
         int? GetRomLong(int offset);
         int? GetRomDoubleWord(int offset);
+        int GetRomSize();
     }
 
     public interface IRomMapProvider
@@ -55,21 +70,23 @@ namespace Diz.Core.model
     }
 
     #if DIZ_3_BRANCH
-    public interface ICommentProvider
-    {
-        Comment GetComment(int offset);
-    }
+    
+    // unused. remove?
+    // public interface ICommentProvider
+    // {
+    //     Comment GetComment(int offset);
+    // }
 
     public interface IAnnotationProvider
     {
-        public T GetOneAnnotationAtPc<T>(int pcOffset) where T : Annotation, new();   
+        public T GetOneAnnotationAtPc<T>(int pcOffset) where T : IAnnotation, new();
     }
 
-    public interface IByteGraphProvider
-    {
-        ByteEntry BuildFlatByteEntryForSnes(int snesAddress);
-        ByteEntry BuildFlatByteEntryForRom(int snesAddress);
-    }
+    // public interface IByteGraphProvider
+    // {
+    //     ByteEntry BuildFlatByteEntryForSnes(int snesAddress);
+    //     ByteEntry BuildFlatByteEntryForRom(int snesAddress);
+    // }
     #endif
 
     public interface IReadOnlyLabels
@@ -79,13 +96,12 @@ namespace Diz.Core.model
 
     public interface IReadOnlySnesRom : 
         IReadOnlyByteSource,
-        ISnesAddressConverter,
         IRomMapProvider,
         ICommentTextProvider,
         #if DIZ_3_BRANCH
-        ICommentProvider,
+        // ICommentProvider, // remove? probably.
         IAnnotationProvider,
-        IByteGraphProvider,
+        // IByteGraphProvider, // remove? prob
         #endif
         IReadOnlyLabels,
         IReadOnlySnesRomBase
@@ -115,12 +131,7 @@ namespace Diz.Core.model
         int ConvertPCtoSnes(int offset);
         int ConvertSnesToPc(int offset);
     }
-
-    public interface IDataManager : INotifyPropertyChanged
-    {
-        
-    }
-
+    
     public interface IDizObservable<T> : ICollection<T>, INotifyCollectionChanged, INotifyPropertyChanged
     {
         

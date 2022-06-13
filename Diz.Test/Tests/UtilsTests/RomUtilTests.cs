@@ -1,4 +1,5 @@
-﻿using Diz.Core.util;
+﻿using Diz.Core.model;
+using Diz.Core.util;
 using Xunit;
 
 namespace Diz.Test.Tests.UtilsTests
