@@ -47,8 +47,8 @@
       },
       "LightInject": {
         "type": "Transitive",
-        "resolved": "6.4.0",
-        "contentHash": "WjrY67fnaUJzBSnb7wiaZUOSl7gmxjfg+xo+GrHI55jz0YZR2b5ZB+lDOM5XDu2+2+/OnVT3y4+6BOv6xTqo9w=="
+        "resolved": "6.3.5",
+        "contentHash": "ri0PjphQnzYeQIXbJj4dCe7wX6/3ZwcKlJO2uz5Y8MjoTAVkTx2V5gDLsVdc1a/6h2oQbapUVrJ74dtU9XsjPQ=="
       },
       "Microsoft.NETCore.Platforms": {
         "type": "Transitive",
@@ -272,21 +272,20 @@
       "diz.core": {
         "type": "Project",
         "dependencies": {
-          "ExtendedXmlSerializer": "3.7.1",
-          "FluentValidation": "10.1.0",
-          "JetBrains.Annotations": "2021.1.0",
-          "JetBrains.Profiler.SelfApi": "2.1.1",
-          "SharpZipLib": "1.3.2",
-          "System.Diagnostics.Tracing": "4.3.0",
-          "System.Resources.Extensions": "5.0.0",
-          "System.Text.Encoding.CodePages": "5.0.0"
+          "ExtendedXmlSerializer": "[3.7.1, )",
+          "FluentValidation": "[10.1.0, )",
+          "JetBrains.Annotations": "[2021.1.0, )",
+          "JetBrains.Profiler.SelfApi": "[2.1.1, )",
+          "SharpZipLib": "[1.3.2, )",
+          "System.Diagnostics.Tracing": "[4.3.0, )",
+          "System.Resources.Extensions": "[5.0.0, )",
+          "System.Text.Encoding.CodePages": "[5.0.0, )"
         }
       },
       "diz.logwriter": {
         "type": "Project",
         "dependencies": {
-          "Diz.Core": "3.0.0",
-          "LightInject": "6.4.0"
+          "Diz.Core": "[3.0.0, )"
         }
       }
     }
