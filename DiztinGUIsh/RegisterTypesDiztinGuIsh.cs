@@ -1,6 +1,8 @@
 using Diz.Controllers.interfaces;
 using Diz.Core;
+using Diz.Core.Interfaces;
 using Diz.Core.model.byteSources;
+using Diz.Cpu._65816;
 using DiztinGUIsh.util;
 using DiztinGUIsh.window;
 using DiztinGUIsh.window.dialog;
@@ -16,7 +18,7 @@ namespace DiztinGUIsh
         {
             serviceRegistry.RegisterSingleton<IDizApplication, DizApplication>();
             serviceRegistry.Register<IProgressView, ProgressDialog>();
-            serviceRegistry.Register<IMarkManyView, MarkManyView>();
+            serviceRegistry.Register<IMarkManyView<ISnesData>, MarkManyView<ISnesData>>();
             serviceRegistry.Register(
                 typeof(IDataSubsetRomByteDataGridLoader<,>), 
                 typeof(DataSubsetRomByteDataGridLoader<,>)

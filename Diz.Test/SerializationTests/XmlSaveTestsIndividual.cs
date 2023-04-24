@@ -5,6 +5,7 @@ using Diz.Core.export;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.util;
+using Diz.Cpu._65816;
 using Diz.Test.TestData;
 using Diz.Test.Utils;
 using FluentAssertions;
@@ -151,10 +152,11 @@ namespace Diz.Test.SerializationTests
                 LogWriterSettings = new LogWriterSettings(),
             };
 
-            project.Session = new ProjectSession(project)
+            const string filename = "sega_genesis___wait_hang_on.diz";
+            project.Session = new ProjectSession(project, filename)
             {
                 UnsavedChanges = true,
-                ProjectFileName = "sega_genesis___wait_hang_on.diz",
+                ProjectFileName = filename,
             };
             
             return project;

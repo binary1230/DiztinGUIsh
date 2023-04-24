@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Diz.Core.export;
+using Diz.Core.model.snes;
 using Diz.Core.util;
+using Diz.Cpu._65816;
 using Diz.LogWriter;
 using Diz.LogWriter.assemblyGenerators;
+using Diz.LogWriter.util;
 using Diz.Test.Utils;
 using Moq;
 using Xunit;
@@ -82,7 +85,7 @@ namespace Diz.Test.Tests.LogCreatorTests
         {
             var (expectedOffset, expectedStr) = expected;
 
-            var dataMock = new Mock<ILogCreatorDataSource>();
+            var dataMock = new Mock<ILogCreatorDataSource<Data>>();
             dataMock
                 .Setup(m => m.ConvertPCtoSnes(
                     It.IsAny<int>())).Returns(() =>

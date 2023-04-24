@@ -8,31 +8,8 @@ using Diz.Core.util;
 
 namespace Diz.Cpu._65816;
 
-// public class CpuDispatcher
-// {
-//     private Cpu cpuDefault;
-//     private Cpu65C816 cpu65C816;
-//     private CpuSpc700 cpuSpc700;
-//     private CpuSuperFx cpuSuperFx;
-//
-//     public Cpu Cpu(Data data, int offset)
-//     {
-//         var arch = data.GetArchitecture(offset);
-//
-//         return arch switch
-//         {
-//             Architecture.Cpu65C816 => cpu65C816 ??= new Cpu65C816(),
-//             Architecture.Apuspc700 => cpuSpc700 ??= new CpuSpc700(),
-//             Architecture.GpuSuperFx => cpuSuperFx ??= new CpuSuperFx(),
-//             _ => cpuDefault ??= new Cpu()
-//         };
-//     }
-// }
-
 public class Cpu65C816<TByteSource> : Cpu<TByteSource> 
-    where TByteSource : 
-    IReadOnlyCpuOperableByteSource,
-    ICpuOperableByteSource,
+    where TByteSource :  
     IRomByteFlagsGettable, 
     IRomByteFlagsSettable, 
     ISnesAddressConverter, 
@@ -396,7 +373,7 @@ public class Cpu65C816<TByteSource> : Cpu<TByteSource>
         return Util.NumberToBaseString(address, Util.NumberBase.Hexadecimal, 2 * count, true);
     }
 
-    private string GetMnemonic(IReadOnlyCpuOperableByteSource data, int offset, bool showHint = true)
+    private string GetMnemonic(TByteSource data, int offset, bool showHint = true)
     {
         var mn = Cpu65C816Constants.Mnemonics[data.GetRomByteUnsafe(offset)];
         if (!showHint) 
@@ -457,7 +434,7 @@ public class Cpu65C816<TByteSource> : Cpu<TByteSource>
     // {0} = mnemonic
     // {1} = intermediate address / label OR operand 1 for block move
     // {2} = operand 2 for block move
-    private string GetInstructionFormatString(IReadOnlyCpuOperableByteSource data, int offset)
+    private string GetInstructionFormatString(TByteSource data, int offset)
     {
         var mode = GetAddressMode(data, offset);
         switch (mode)
@@ -506,7 +483,7 @@ public class Cpu65C816<TByteSource> : Cpu<TByteSource>
         return "";
     }
         
-    public static Cpu65C816Constants.AddressMode? GetAddressMode(IReadOnlyCpuOperableByteSource data, int offset)
+    public static Cpu65C816Constants.AddressMode? GetAddressMode(TByteSource data, int offset)
     {
         var opcode = data.GetRomByte(offset);
         if (!opcode.HasValue)
@@ -533,8 +510,7 @@ public class Cpu65C816<TByteSource> : Cpu<TByteSource>
         };
     }
 }
-    
-    
+
 public static class Cpu65C816Constants
 {
     public enum AddressMode : byte

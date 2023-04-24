@@ -4,6 +4,8 @@ using System.Linq;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.util;
+using Diz.Cpu._65816;
+using ExtendedXmlSerializer;
 using Xunit;
 
 namespace Diz.Test.Tests.ByteEntryTests
@@ -241,11 +243,12 @@ namespace Diz.Test.Tests.ByteEntryTests
         {
             var sampleData = SampleRomData.CreateSampleData();
             const int romOffset1 = 0xEB;
-            var mode1 = Cpu65C816.GetAddressMode(sampleData.Data, romOffset1);
-            Assert.Equal(Cpu65C816.AddressMode.Constant8, mode1);
+            var snesData = sampleData.Data.GetSnesApi();
+            var mode1 = Cpu65C816<ISnesData>.GetAddressMode(snesData, romOffset1);
+            Assert.Equal(Cpu65C816Constants.AddressMode.Constant8, mode1);
             
-            var mode2 = Cpu65C816.GetAddressMode(sampleData.Data, 0x0A);
-            Assert.Equal(Cpu65C816.AddressMode.Constant8, mode2);
+            var mode2 = Cpu65C816<ISnesData>.GetAddressMode(sampleData.Data.GetSnesApi(), 0x0A);
+            Assert.Equal(Cpu65C816Constants.AddressMode.Constant8, mode2);
         }
 
 

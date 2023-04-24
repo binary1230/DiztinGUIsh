@@ -1,4 +1,4 @@
-﻿using Diz.Core.import;
+﻿using Diz.Import.bsnes.tracelog;
 using Xunit;
 
 namespace Diz.Test.Tests.TracelogTests
@@ -19,15 +19,15 @@ namespace Diz.Test.Tests.TracelogTests
             Assert.Equal(0, cache.Addr);
             Assert.Equal(60, cache.D);
             Assert.Equal(68, cache.Db);
-            Assert.Equal(71, cache.Fn);
-            Assert.Equal(72, cache.Fv);
-            Assert.Equal(73, cache.Fm);
-            Assert.Equal(74, cache.Fx);
-            Assert.Equal(75, cache.Fd);
-            Assert.Equal(76, cache.Fi);
-            Assert.Equal(77, cache.Fz);
-            Assert.Equal(78, cache.Fc);
-            Assert.Equal(cache.Flags, cache.Fn);
+            Assert.Equal(71, cache.FN);
+            Assert.Equal(72, cache.FV);
+            Assert.Equal(73, cache.FM);
+            Assert.Equal(74, cache.FX);
+            Assert.Equal(75, cache.FD);
+            Assert.Equal(76, cache.FI);
+            Assert.Equal(77, cache.FZ);
+            Assert.Equal(78, cache.FC);
+            Assert.Equal(cache.Flags, cache.FN);
             
             Assert.Equal(cache.LastLineLength, Example1.Length);
         }
@@ -42,15 +42,15 @@ namespace Diz.Test.Tests.TracelogTests
             Assert.Equal(0, cache.Addr);
             Assert.Equal(60, cache.D);
             Assert.Equal(68, cache.Db);
-            Assert.Equal(71, cache.Fn);
-            Assert.Equal(72, cache.Fv);
-            Assert.Equal(73, cache.Fm);
-            Assert.Equal(74, cache.Fx);
-            Assert.Equal(75, cache.Fd);
-            Assert.Equal(76, cache.Fi);
-            Assert.Equal(77, cache.Fz);
-            Assert.Equal(78, cache.Fc);
-            Assert.Equal(cache.Flags, cache.Fn);
+            Assert.Equal(71, cache.FN);
+            Assert.Equal(72, cache.FV);
+            Assert.Equal(73, cache.FM);
+            Assert.Equal(74, cache.FX);
+            Assert.Equal(75, cache.FD);
+            Assert.Equal(76, cache.FI);
+            Assert.Equal(77, cache.FZ);
+            Assert.Equal(78, cache.FC);
+            Assert.Equal(cache.Flags, cache.FN);
             
             Assert.Equal(cache.LastLineLength, Example2.Length);
             
@@ -69,15 +69,15 @@ namespace Diz.Test.Tests.TracelogTests
             Assert.Equal(0, cache.Addr);
             Assert.Equal(61, cache.D);
             Assert.Equal(69, cache.Db);
-            Assert.Equal(72, cache.Fn);
-            Assert.Equal(73, cache.Fv);
-            Assert.Equal(74, cache.Fm);
-            Assert.Equal(75, cache.Fx);
-            Assert.Equal(76, cache.Fd);
-            Assert.Equal(77, cache.Fi);
-            Assert.Equal(78, cache.Fz);
-            Assert.Equal(79, cache.Fc);
-            Assert.Equal(cache.Flags, cache.Fn);
+            Assert.Equal(72, cache.FN);
+            Assert.Equal(73, cache.FV);
+            Assert.Equal(74, cache.FM);
+            Assert.Equal(75, cache.FX);
+            Assert.Equal(76, cache.FD);
+            Assert.Equal(77, cache.FI);
+            Assert.Equal(78, cache.FZ);
+            Assert.Equal(79, cache.FC);
+            Assert.Equal(cache.Flags, cache.FN);
         }
         
         [Fact]

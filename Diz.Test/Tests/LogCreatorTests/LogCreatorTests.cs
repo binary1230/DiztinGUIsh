@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.model.snes;
@@ -51,7 +52,10 @@ namespace Diz.Test.Tests.LogCreatorTests
             var codeLabel = data.Labels.GetLabel(0x808000);
             Assert.NotNull(codeLabel);
             Assert.Equal("CODE_808000", codeLabel.Name);
-            Assert.Null(codeLabel.Parent);
+            
+            // FIX inheritance got messed up from backporting: this should work without the cast.
+            var annotation = codeLabel as Annotation;
+            Assert.Null(annotation.Parent);
         }
 
         [Fact]
@@ -107,14 +111,18 @@ namespace Diz.Test.Tests.LogCreatorTests
                     switch (progressEvent.State)
                     {
                         case LogCreator.ProgressEvent.Status.StartTemporaryLabelsGenerate:
-                            {
-                                var actualDict = logCreator.Data.Labels.Labels.ToDictionary(p => p.Key);
+                        {
+                            var actualDict = logCreator.Data.Labels.Labels
+                                .ToDictionary(p => p.Key);
+
                                 TestOriginal2Labels(actualDict);
                             }
                             break;
                         case LogCreator.ProgressEvent.Status.DoneTemporaryLabelsGenerate:
                             {
-                                var actualDict = logCreator.Data.Labels.Labels.ToDictionary(p => p.Key);
+                                var actualDict = logCreator.Data.Labels.Labels
+                                    .ToDictionary(p => p.Key);
+                                
                                 TestOriginal2Labels(actualDict);
                                 TestLabelInDict(actualDict, 0x808000, "CODE_808000", int.MinValue);
                             }
@@ -185,6 +193,7 @@ namespace Diz.Test.Tests.LogCreatorTests
             
             var actualDict = data.SnesAddressSpace
                 .GetAnnotationsIncludingChildrenEnumerator<Label>()
+                .Select(item => new KeyValuePair<int, IAnnotationLabel>(item.Key, item.Value))
                 .ToDictionary(pair => pair.Key);
 
             Assert.Equal(3, actualDict.Count);
@@ -225,14 +234,14 @@ namespace Diz.Test.Tests.LogCreatorTests
             data.GetCommentText(snesAddress).Should().Be("", "AddComment with an empty string should be null");
         }
 
-        private static void TestOriginal2Labels(IReadOnlyDictionary<int, KeyValuePair<int, Label>> actualDict)
+        private static void TestOriginal2Labels(IReadOnlyDictionary<int, KeyValuePair<int, IAnnotationLabel>> actualDict)
         {
             TestLabelInDict(actualDict, 0x808006, "Test22", 6);
             TestLabelInDict(actualDict, 0x80805B, "Test_Data");
         }
 
         // set parentIndex to int.MinValue to skip the parent check
-        private static void TestLabelInDict(IReadOnlyDictionary<int, KeyValuePair<int, Label>> actual, int snesAddress, string expectedName, int parentIndex = -1)
+        private static void TestLabelInDict(IReadOnlyDictionary<int, KeyValuePair<int, IAnnotationLabel>> actual, int snesAddress, string expectedName, int parentIndex = -1)
         {
             parentIndex = parentIndex == -1 ? snesAddress : parentIndex;
             
@@ -242,7 +251,7 @@ namespace Diz.Test.Tests.LogCreatorTests
             TestLabel(label.Value, snesAddress, expectedName, parentIndex);
         }
 
-        private static void TestLabel(Label label, int snesAddress, string expectedName, int parentIndex = -1)
+        private static void TestLabel(IAnnotationLabel label, int snesAddress, string expectedName, int parentIndex = -1)
         {
             Assert.NotNull(label);
             Assert.Equal(expectedName, label.Name);
@@ -251,7 +260,9 @@ namespace Diz.Test.Tests.LogCreatorTests
                 return;
             
             parentIndex = parentIndex == -1 ? snesAddress : parentIndex;
-            Assert.Equal(parentIndex, label.Parent.ParentIndex);
+
+            var hackycast = label as Label; // TODO: shouldn't need this but
+            Assert.Equal(parentIndex, hackycast.Parent.ParentIndex);
         }
 
         [Theory]

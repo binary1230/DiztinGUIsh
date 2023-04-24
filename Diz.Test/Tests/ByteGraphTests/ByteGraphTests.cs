@@ -1,6 +1,7 @@
 ﻿using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.util;
+using Diz.Cpu._65816;
 using Diz.Test.TestData;
 using Xunit;
 
