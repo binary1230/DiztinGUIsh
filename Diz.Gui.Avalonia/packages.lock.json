@@ -826,6 +826,9 @@
           "Avalonia.ReactiveUI": "[0.10.11, )",
           "Diz.Controllers": "[3.0.0, )"
         }
+      },
+      "diztinguish": {
+        "type": "Project"
       }
     }
   }

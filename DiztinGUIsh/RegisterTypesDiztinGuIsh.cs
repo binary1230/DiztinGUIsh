@@ -1,6 +1,7 @@
 using JetBrains.Annotations;
 using LightInject;
 using Diz.Controllers.interfaces;
+using Diz.Controllers.services;
 using Diz.Core.model.byteSources;
 using Diz.Cpu._65816;
 using DiztinGUIsh.util;
@@ -9,6 +10,8 @@ using DiztinGUIsh.window.dialog;
 using DiztinGUIsh.window.usercontrols;
 using Diz.Core.services;
 using Diz.Core.util;
+using Diz.LogWriter.services;
+using DizImportCompositionRoot = Diz.Import.ServiceRegistration;
 
 namespace DiztinGUIsh;
 
@@ -16,7 +19,7 @@ public static class DizAppServices
 {
     public static IServiceFactory CreateServiceFactoryAndRegisterTypes()
     {
-        var serviceProvider = DizServiceProvider.CreateServiceContainer();
+        var serviceProvider = Service.Container;
         RegisterDizUiServices(serviceProvider);
         
         return serviceProvider;
@@ -24,14 +27,20 @@ public static class DizAppServices
 
     public static void RegisterDizUiServices(IServiceRegistry serviceRegistry)
     {
-        // register services in any Diz*dll's present
+        // register services in any Diz*dll's present.
+        // seems to be a little unreliable at times
         DizCoreServicesDllRegistration.RegisterServicesInDizDlls(serviceRegistry);
 
         // alternatively, we can be explicit like below, no DLL scanning required
-        // serviceProvider.RegisterFrom<DizCoreServicesCompositionRoot>();
-        // serviceProvider.RegisterFrom<DizCpu65816ServiceRoot>();
-        // serviceProvider.RegisterFrom<DizControllersCompositionRoot>();
-        // serviceProvider.RegisterFrom<DizWinformsCompositionRoot>();
+        
+        // serviceRegistry.RegisterFrom<DizCoreServicesCompositionRoot>();
+        // serviceRegistry.RegisterFrom<DizCpu65816ServiceRoot>();
+        // serviceRegistry.RegisterFrom<DizControllersCompositionRoot>();
+        // serviceRegistry.RegisterFrom<DizImportCompositionRoot>();
+        // serviceRegistry.RegisterFrom<LogWriterServiceRegistration>();
+        
+        // serviceRegistry.RegisterFrom<DizWinformsCompositionRoot>(); // TODO
+        
 
         // scan ourselves last
         serviceRegistry.RegisterFrom<DizUiCompositionRoot>();

@@ -26,8 +26,9 @@ namespace Diz.Core.model.snes
 
         #region Helper Access (Don't serialize)
 
-        public IDataStoreProvider<IArchitectureApi> Apis { get; }
-        public IDataStoreProvider<IDataTag> Tags { get; }
+        public IDataStoreProvider<IArchitectureApi> Apis { get; } = new DataStoreProvider<IArchitectureApi>();
+        public IDataStoreProvider<IDataTag> Tags { get; } = new DataStoreProvider<IDataTag>();
+        
         [XmlIgnore] public ILabelServiceWithTempLabels Labels { get; protected init; }
         public Dictionary<int, IAnnotationLabel> LabelsSerialization { get; }
         public ObservableDictionary<int, string> Comments { get; }
@@ -390,6 +391,8 @@ namespace Diz.Core.model.snes
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
+        
+        // this should probably go away, redundant / old.
         public IRomBytes<IRomByte> RomBytes { get; }
     }
 }

@@ -1,10 +1,34 @@
 ﻿using System.Diagnostics;
+using Diz.Core;
 using Diz.Core.model;
 using Diz.Core.model.snes;
 using Diz.Core.serialization;
 using Diz.Core.util;
 
 namespace Diz.Cpu._65816;
+
+public class SnesSampleRomDataFactory : ISampleDataFactory
+{
+    //private readonly IDataFactory dataFactory;
+    // public SnesSampleRomDataFactory(IDataFactory dataFactory)
+    // {
+    //     this.dataFactory = dataFactory;
+    // }
+    //
+    // public Data Create()
+    // {
+    //     var data = dataFactory.Create();
+    //     return data;
+    // }
+    public SnesSampleRomDataFactory()
+    {
+    }
+
+    public Data Create()
+    {
+        return SampleRomData.CreateSampleData().Data;
+    }
+}
 
 // OLD
 // public class SampleData : Data

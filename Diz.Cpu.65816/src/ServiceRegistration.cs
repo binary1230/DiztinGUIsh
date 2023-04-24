@@ -55,8 +55,8 @@ public class DizCpu65816ServiceRoot : ICompositionRoot
     private static void RegisterSampleDataServices(IServiceRegistry serviceRegistry)
     {
         // TODO: diz3.0: fix this, these need to work:
-        // serviceRegistry.Register<ISampleDataFactory, SnesSampleRomDataFactory>();
-        // serviceRegistry.Register<IDataFactory, SnesSampleRomDataFactory>("SampleData");
+        serviceRegistry.Register<ISampleDataFactory, SnesSampleRomDataFactory>();
+        serviceRegistry.Register<IDataFactory, SnesSampleRomDataFactory>("SampleData");
         
         // TODO: does the below line work instead of the two above?
         // serviceRegistry.Register<ISampleDataFactory, SnesSampleRomDataFactory>("SampleData");

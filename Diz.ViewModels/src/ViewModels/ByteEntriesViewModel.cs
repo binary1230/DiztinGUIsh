@@ -5,10 +5,15 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive.Disposables;
+using Diz.Controllers.controllers;
 using Diz.Controllers.interfaces;
 using Diz.Controllers.util;
+using Diz.Core;
+using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.util;
+using Diz.Cpu._65816;
+using Diz.LogWriter.util;
 using LightInject;
 using ReactiveUI;
 
@@ -96,12 +101,21 @@ namespace Diz.ViewModels
 
         private IEnumerable<ByteEntryDetailsViewModel>? GetByteEntriesSync()
         {
-            var loader = Service.Container.GetInstance<ISampleProjectLoader>("SampleProjectLoader");
-
             // this interface access code is a little screwed up with Diz here, it's just a starting point.
-            
-            var project = loader?.GetSampleProject();
+            // the better way (though it's service locator pattern so, a little bad):
+//             var loader = Service.Container.GetInstance<IDataFactory>("SampleProject");
+            // var sampleData = Service.Container.GetInstance<ISampleAssemblyTextGenerator>();
+            var sampleData = Service.Container.GetInstance<ISnesSampleProjectFactory>();
 
+            var project = sampleData.Create() as Project;
+
+            // Project project = null; // loader?.GetSampleProject();
+
+            // the hacky way but it still doesnt work right
+            // var loader = new ProjectFileLoader();
+   //          var project = loader.GetSampleProject();
+            // var project = loader.LoadProject(ProjectLoaderWithSampleDataDecorator.MagicSampleProjectName);
+            
             return project?.Data?.RomByteSource.Bytes?.Skip(0)
                 .Take(20)
                 .Select(x => new ByteEntryDetailsViewModel

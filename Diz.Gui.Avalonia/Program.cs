@@ -18,6 +18,8 @@ namespace Diz.Gui.Avalonia
 
         private static void AppMain(Application app, string[] args)
         {
+            var unused = DizAppServices.CreateServiceFactoryAndRegisterTypes();
+            
             app.Run(new MainWindow());
         }
 

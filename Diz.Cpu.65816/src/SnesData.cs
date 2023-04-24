@@ -203,8 +203,8 @@ public class SnesApi : ISnesData
         return bankSnesNumber;
     }
 
-    private Cpu<SnesApi> GetCpu(int offset) => null; // TMP HACK
-        // new CpuDispatcher().Cpu(this, offset);
+    private Cpu<SnesApi> GetCpu(int offset) => 
+        new CpuDispatcher().Cpu(this, offset);
 
     public int GetInstructionLength(int offset) => 
         GetCpu(offset).GetInstructionLength(this, offset);

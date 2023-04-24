@@ -20,7 +20,8 @@ public class DataAddSnesApiDecorator : IDataFactory
     public Data Create()
     {
         var data = baseDataFactory.Create();
-        data.Apis.AddIfDoesntExist(createSnesApi(data));
+        var architectureApi = createSnesApi(data);
+        data.Apis.AddIfDoesntExist(architectureApi);
         return data;
     }
 }

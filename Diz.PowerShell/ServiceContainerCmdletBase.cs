@@ -1,4 +1,5 @@
-﻿using System.Management.Automation;
+﻿using System.ComponentModel;
+using System.Management.Automation;
 using Diz.Core.util;
 using LightInject;
 
@@ -10,7 +11,7 @@ public abstract class ServiceContainerCmdletBase : PSCmdlet
     
     protected override void BeginProcessing()
     {
-        ServiceContainer ??= DizServiceProvider.CreateServiceContainer();
+        ServiceContainer ??= Service.Container;
     }
 
     protected override void EndProcessing()
