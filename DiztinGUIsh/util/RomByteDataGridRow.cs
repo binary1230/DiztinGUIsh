@@ -14,6 +14,7 @@ using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.model.snes;
 using Diz.Core.util;
+using Diz.Cpu._65816;
 using JetBrains.Annotations;
 using Label = Diz.Core.model.Label;
 
@@ -96,9 +97,9 @@ namespace DiztinGUIsh.util
             var matchingIa = colPropName switch
             {
                 nameof(Offset) => 
-                    Data.IsMatchingIntermediateAddress(selectedRomByteRow.ParentIndex, ByteEntry.ParentIndex),
+                    Data.GetSnesApi().IsMatchingIntermediateAddress(selectedRomByteRow.ParentIndex, ByteEntry.ParentIndex),
                 nameof(IA) => 
-                    Data.IsMatchingIntermediateAddress(ByteEntry.ParentIndex, selectedRomByteRow.ParentIndex),
+                    Data.GetSnesApi().IsMatchingIntermediateAddress(ByteEntry.ParentIndex, selectedRomByteRow.ParentIndex),
                 _ => false
             };
 

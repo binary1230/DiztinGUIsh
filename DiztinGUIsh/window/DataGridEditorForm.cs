@@ -14,6 +14,7 @@ using Diz.Core.model.byteSources;
 using Diz.Core.util;
 using Diz.Cpu._65816;
 using Diz.LogWriter;
+using Diz.LogWriter.util;
 using DiztinGUIsh.Properties;
 using DiztinGUIsh.util;
 using DiztinGUIsh.window.dialog;
@@ -144,7 +145,11 @@ namespace DiztinGUIsh.window
             // might want to rethink the directory data being passed around, flow is kinda awkward,
             // can surely be simplified.
             var initialPath = Project?.Session?.ProjectDirectory ?? "";
-            var exportDialog = new ExportDisassembly(Project.LogWriterSettings)
+            
+            // TODO: must pass this in from somewhere like DI
+            const Func<LogWriterSettings, ISampleAssemblyTextGenerator> sampleDataFactory = null;
+            
+            var exportDialog = new ExportDisassembly(Project.LogWriterSettings, sampleDataFactory)
             {
                 InitialDirForOutput = initialPath,
                 KeepPathsRelativeToThisPath = initialPath,

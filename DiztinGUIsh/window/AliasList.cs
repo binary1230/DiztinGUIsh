@@ -79,7 +79,7 @@ namespace DiztinGUIsh.window
         {
             foreach (var (snesOffset, label) in Data.Labels.Labels)
             {
-                OutputCsvLine(sw, snesOffset, label);
+                OutputCsvLine(sw, snesOffset, label as Label);
             }
         }
 
@@ -266,7 +266,7 @@ namespace DiztinGUIsh.window
             // TODO: replace with winforms databinding eventually
             foreach (var item in Data.Labels.Labels)
             {
-                RawAdd(item.Key, item.Value);
+                RawAdd(item.Key, item.Value as Label);
             }
             
             dataGridView1.Invalidate();

@@ -1,8 +1,6 @@
 ﻿using System;
-using System.IO;
 using System.Windows.Forms;
 using Diz.Core.export;
-using Diz.Core.model;
 using Diz.LogWriter;
 using Diz.LogWriter.util;
 using JetBrains.Annotations;
@@ -31,18 +29,21 @@ namespace DiztinGUIsh.window.dialog
         private LogWriterSettings proposedSettings = new();
         #endregion
 
-        public ExportDisassembly([CanBeNull] LogWriterSettings startingSettings = null)
+        private readonly Func<LogWriterSettings, ISampleAssemblyTextGenerator> sampleAssemblyOutputFactory;
+        
+        public ExportDisassembly([CanBeNull] LogWriterSettings startingSettings, Func<LogWriterSettings, ISampleAssemblyTextGenerator> _sampleAssemblyOutputFactory)
         {
             ProposedSettings = startingSettings;
-            UseDefaultsIfInvalidSettings();
+            sampleAssemblyOutputFactory = _sampleAssemblyOutputFactory;
+            // UseDefaultsIfInvalidSettings();
             
             InitializeComponent();
             UpdateUiFromProjectSettings();
             RegenerateSampleOutput();
         }
 
-        private void UseDefaultsIfInvalidSettings() => 
-            ProposedSettings = ProposedSettings.GetDefaultsIfInvalid();
+        // private void UseDefaultsIfInvalidSettings() => 
+        //     ProposedSettings = ProposedSettings.GetDefaultsIfInvalid();
         
         private bool ValidateFormat() => LogCreatorLineFormatter.Validate(textFormat.Text);
 
@@ -62,7 +63,20 @@ namespace DiztinGUIsh.window.dialog
             if (textSample == null || ProposedSettings == null)
                 return;
 
-            textSample.Text = LogUtil.GetSampleAssemblyOutput(ProposedSettings).OutputStr;
+            textSample.Text = GetSampleOutput();
+        }
+        
+        public string GetSampleOutput()
+        {
+            try
+            {
+                var sampleAssemblyTextGenerator = sampleAssemblyOutputFactory(proposedSettings);
+                return sampleAssemblyTextGenerator.GetSampleAssemblyOutput().OutputStr;
+            }
+            catch (Exception ex)
+            {
+                return $"Invalid format or sample output: {ex.Message}";
+            }
         }
         
         private string PromptForLogPathFromFileOrFolderDialog(bool askForFile) => 
