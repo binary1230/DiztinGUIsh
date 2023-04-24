@@ -1,10 +1,12 @@
-﻿using System;
+﻿// note: a lot of stuff in here was moved in the Diz2 branch into a new ProjectController
+// we probably should mirror that here. a lot of this stuff isn't specific to the "main form".
+
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using Diz.Controllers.interfaces;
-using Diz.Controllers.util;
 using Diz.Core.commands;
 using Diz.Core.export;
 using Diz.Core.model;
@@ -186,8 +188,11 @@ namespace Diz.Controllers.controllers
 
         private void ImportRomAndCreateNewProject(ImportRomSettings importSettings)
         {
-            var project = ImportUtils.ImportRomAndCreateNewProject(importSettings);
-            OnProjectOpenSuccess(project.Session?.ProjectFileName, project);
+            throw new NotImplementedException("use new loader from Diz2");
+            
+            // older way:
+            // var project = ImportUtils.ImportRomAndCreateNewProject(importSettings);
+            // OnProjectOpenSuccess(project.Session?.ProjectFileName, project);
         }
 
         public void WriteAssemblyOutput()
@@ -434,12 +439,12 @@ namespace Diz.Controllers.controllers
 
         private bool IsReached(int offset)
         {
-            return Project?.Data?.GetFlag(offset) != FlagType.Unreached;
+            return Project?.Data?.GetSnesApi().GetFlag(offset) != FlagType.Unreached;
         }
 
         private bool IsUnreached(int offset)
         {
-            return Project?.Data?.GetFlag(offset) == FlagType.Unreached;
+            return Project?.Data?.GetSnesApi().GetFlag(offset) == FlagType.Unreached;
         }
 
         public void MarkMany(int offset, MarkCommand.MarkManyProperty whichIndex)
@@ -501,22 +506,22 @@ namespace Diz.Controllers.controllers
     
         public void SetDataBank(int romOffset, int result)
         {
-            Data?.SetDataBank(romOffset, result);
+            Data?.GetSnesApi().SetDataBank(romOffset, result);
         }
     
         public void SetDirectPage(int romOffset, int result)
         {
-            Data?.SetDirectPage(romOffset, result);
+            Data?.GetSnesApi().SetDirectPage(romOffset, result);
         }
     
         public void SetMFlag(int romOffset, bool value)
         {
-            Data?.SetMFlag(romOffset, value);
+            Data?.GetSnesApi().SetMFlag(romOffset, value);
         }
     
         public void SetXFlag(int romOffset, bool value)
         {
-            Data?.SetXFlag(romOffset, value);
+            Data?.GetSnesApi().SetXFlag(romOffset, value);
         }
 
         public void ImportLabelsCsv(ILabelEditorView labelEditor, bool replaceAll)

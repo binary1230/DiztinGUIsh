@@ -6,14 +6,6 @@ using Diz.Core.serialization;
 
 namespace Diz.Cpu._65816.import;
 
-// TODO: hook this up
-
-// TODO: diz3: hook this up to the compositionroot.
-// like this:
-// serviceRegistry.Register<ImportRomSettings, IProjectFactoryFromRomImportSettings>((factory, settings) =>
-//     new SnesProjectFactoryFromRomImportSettings(
-//         factory.GetInstance<IProjectFactory>(),
-//         settings));
 public class SnesProjectFactoryFromRomImportSettings : IProjectFactoryFromRomImportSettings
 {
     private readonly IRomImportSettings importSettings;
@@ -42,7 +34,7 @@ public class SnesProjectFactoryFromRomImportSettings : IProjectFactoryFromRomImp
         Debug.Assert(snesApi != null);
 
 #if DIZ_3_BRANCH
-        // new way, though TODO we want to decouple the SNES stuff from here
+        // new way, though TODO we want to decouple the SNES stuff from here further
         project.Data.PopulateFrom(importSettings.RomBytes, importSettings.RomMapMode, importSettings.RomSpeed);
 #else
         // old way

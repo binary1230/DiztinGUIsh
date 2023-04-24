@@ -90,14 +90,15 @@ public partial class BsnesTraceLogImporter
 
     private FlagType GetFlag(int pc)
     {
-        snesData.Data.RomBytes[pc].Lock.EnterReadLock();
+        throw new NotImplementedException("need to re-enable thread synchronization");
+        // snesData.Data.RomBytes[pc].Lock.EnterReadLock();
         try
         {
             return snesData.GetFlag(pc);
         }
         finally
         {
-            snesData.Data.RomBytes[pc].Lock.ExitReadLock();       
+            // snesData.Data.RomBytes[pc].Lock.ExitReadLock();       
         }
     }
 

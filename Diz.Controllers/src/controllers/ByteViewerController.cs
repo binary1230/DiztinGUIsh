@@ -5,6 +5,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using Diz.Controllers.interfaces;
 using Diz.Core.datasubset;
+using Diz.Core.Interfaces;
 using Diz.Core.model.byteSources;
 using Diz.Core.model.snes;
 using Diz.Core.util;

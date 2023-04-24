@@ -1,5 +1,6 @@
 ﻿using Diz.Core.Interfaces;
 using Diz.Core.model;
+using Diz.Core.model.snes;
 using Diz.Core.util;
 using Diz.Cpu._65816;
 using Diz.LogWriter.util;

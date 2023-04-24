@@ -1,5 +1,6 @@
 ﻿using Diz.Core.model;
 using Diz.Core.model.byteSources;
+using Diz.Core.model.snes;
 using Diz.Core.util;
 using Diz.Cpu._65816;
 using Diz.Test.TestData;
@@ -14,7 +15,7 @@ namespace Diz.Test.Tests.ByteGraphTests
         {
             var (srcData, data) = TinyHiRomCreator.CreateSampleRomByteSourceElements();
             
-            var snesAddress = data.ConvertPCtoSnes(0);
+            var snesAddress = data.GetSnesApi().ConvertPCtoSnes(0);
             var graph = ByteGraphUtil.BuildFullGraph(data.SnesAddressSpace, snesAddress);
 
             // ok, this is tricky, pay careful attention.
@@ -57,7 +58,7 @@ namespace Diz.Test.Tests.ByteGraphTests
         {
             var (_, data) = TinyHiRomCreator.CreateSampleRomByteSourceElements();
             
-            var snesAddress = data.ConvertPCtoSnes(0);
+            var snesAddress = data.GetSnesApi().ConvertPCtoSnes(0);
 
             var snesByte = data.SnesAddressSpace.Bytes[snesAddress];
             var romByte = data.RomByteSource.Bytes[0];
@@ -90,11 +91,11 @@ namespace Diz.Test.Tests.ByteGraphTests
         {
             // Get a byte from the sample data that is a real (i.e. non-padded) byte
             
-            var sampleData = SampleRomData.CreateSampleData();
+            var sampleData = SnesSampleRomDataFactory.CreateSampleProject().Data;
             const int romOffset = 0x0A;
             const int snesAddress = 0x808000 + romOffset;
             
-            var flatByte = ByteGraphUtil.BuildFlatDataFrom(sampleData.Data.SnesAddressSpace, snesAddress);
+            var flatByte = ByteGraphUtil.BuildFlatDataFrom(sampleData.SnesAddressSpace, snesAddress);
             Assert.NotNull(flatByte);
             Assert.NotNull(flatByte.Byte);
             Assert.Equal(0xC2, flatByte.Byte.Value);
@@ -108,13 +109,13 @@ namespace Diz.Test.Tests.ByteGraphTests
             // until we reach 32k bytes). This test is mostly testing that we built the sample data correctly, in real
             // world scenarios, this would never fail because we're not doing padding.
             
-            var sampleData = SampleRomData.CreateSampleData();
+            var sampleData = SnesSampleRomDataFactory.CreateSampleProject().Data;
             const int romOffset = 0xEB;
             const int snesAddress = 0x808000 + romOffset;
 
-            Assert.True(romOffset >= sampleData.OriginalRomSizeBeforePadding);
+            Assert.True(romOffset >= sampleData.GetTag<SampleDataGenerationTag>()!.OriginalRomSizeBeforePadding);
             
-            var flatByte = ByteGraphUtil.BuildFlatDataFrom(sampleData.Data.SnesAddressSpace, snesAddress);
+            var flatByte = ByteGraphUtil.BuildFlatDataFrom(sampleData.SnesAddressSpace, snesAddress);
             Assert.NotNull(flatByte);
             Assert.NotNull(flatByte.Byte);
             Assert.Equal(0x00, flatByte.Byte.Value);

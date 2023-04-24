@@ -135,10 +135,10 @@ namespace Diz.Test.bugs
                     root.Project.InternalRomGameName.Should().Be(badGameName, "Migrations to fix the bug haven't run yet.");
             };
 
-            Project deserializedProject = null;
+            ProjectOpenResult result = null;
             var runDeserializer = new Action(() =>
             {
-                (deserializedProject, _) = projectFileManager.Open("IGNORED");
+                result = projectFileManager.Open("IGNORED");
             });
 
             if (!harness.ExpectedMitigationApplied)
@@ -152,10 +152,10 @@ namespace Diz.Test.bugs
             {
                 // this is what it looks like when the bug is it's fixed
                 runDeserializer();
-                deserializedProject.Should().NotBeNull("it shold have deserialized correctly.");
-                deserializedProject.InternalRomGameName.Should().NotBe(badGameName,
+                result.Root.Project.Should().NotBeNull("it shold have deserialized correctly.");
+                result.Root.Project.InternalRomGameName.Should().NotBe(badGameName,
                     "Migrations should have fixed this");
-                deserializedProject.InternalRomGameName.Should().Be(originalGoodGameName,
+                result.Root.Project.InternalRomGameName.Should().Be(originalGoodGameName,
                     "the automatic fix should have set this name back to the correct one");
             }
         }

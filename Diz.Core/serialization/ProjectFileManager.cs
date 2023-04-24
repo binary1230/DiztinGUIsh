@@ -6,6 +6,7 @@ using Diz.Core.model.project;
 // using Diz.Core.serialization.binary_serializer_old;
 using Diz.Core.serialization.xml_serializer;
 using Diz.Core.util;
+using JetBrains.Annotations;
 
 namespace Diz.Core.serialization
 {
@@ -19,11 +20,11 @@ namespace Diz.Core.serialization
         public void TryReadAttachedProjectRom();
     }
     
-    public class ProjectFileManager
+    public class ProjectFileManager : IProjectFileManager
     {
         public Func<string, string> RomPromptFn { get; set; }
 
-        public (Project project, string warning) Open(string filename)
+        public ProjectOpenResult Open(string filename)
         {
             Trace.WriteLine("Opening Project START");
             
@@ -36,7 +37,14 @@ namespace Diz.Core.serialization
             PostSerialize(filename, xmlRoot, serializer);
 
             Trace.WriteLine("Opening Project END");
-            return (xmlRoot.Project, warning);
+            return new ProjectOpenResult
+            {
+                Root = xmlRoot,
+                OpenResult =
+                {
+                    Warning = warning
+                }
+            };
         }
 
         private void PostSerialize(string filename, ProjectXmlSerializer.Root xmlRoot, ProjectSerializer serializer)
@@ -111,12 +119,24 @@ namespace Diz.Core.serialization
         private static bool IsLikelyCompressed(string filename) => 
             !Path.GetExtension(filename).Equals(".dizraw", StringComparison.InvariantCultureIgnoreCase);
 
-        public void Save(Project project, string filename)
+        [CanBeNull]
+        public string Save(Project project, string filename)
         {
             // Everything saves in XML format from here on out.
             // Binary format is deprecated.
             ProjectSerializer defaultSerializer = new ProjectXmlSerializer();
-            Save(project, filename, defaultSerializer);
+            try
+            {
+                // Everything saves in XML format from here on out.
+                // Binary format is deprecated.
+                Save(project, filename, defaultSerializer);
+            }
+            catch (Exception ex)
+            {
+                return ex.Message;
+            }
+            
+            return null;
         }
 
         private void Save(Project project, string filename, ProjectSerializer serializer)

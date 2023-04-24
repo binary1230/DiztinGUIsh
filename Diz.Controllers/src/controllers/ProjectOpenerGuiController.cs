@@ -21,13 +21,13 @@ namespace Diz.Controllers.controllers
             {
                 try
                 {
-                    var (project1, warning) = new ProjectFileManager()
+                    var result = new ProjectFileManager
                     {
                         RomPromptFn = Handler.AskToSelectNewRomFilename
                     }.Open(filename);
 
-                    project = project1;
-                    warningMsg = warning;
+                    project = result.Root.Project;
+                    warningMsg = result.OpenResult.Warning;
                 }
                 catch (AggregateException ex)
                 {

@@ -38,14 +38,18 @@ public class DizCoreServicesCompositionRoot : ICompositionRoot
         serviceRegistry.Register<IProjectImporter, ProjectImporter>();
         
         // TODO: finish getting all this working
-        // serviceRegistry.Register<IProjectFileManager, ProjectFileManager>();
-        // serviceRegistry.Register<IXmlSerializerFactory, XmlSerializerFactory>();
-        // serviceRegistry.Register<IProjectXmlSerializer, ProjectXmlSerializer>();
-        //
-        // serviceRegistry.Register<IDataFactory, DataFactory>();
-        //
-        // serviceRegistry.Register<IFileByteProvider, FileByteProvider>();
-        //
+        serviceRegistry.Register<IProjectFileManager, ProjectFileManager>();
+        
+        // TODO Diz 3.0 backporting: serviceRegistry.Register<IXmlSerializerFactory, XmlSerializerFactory>(); // replaces:
+        serviceRegistry.Register<IXmlSerializerFactory, XmlSerializationSupport>();
+
+        // TODO: serviceRegistry.Register<IProjectXmlSerializer, ProjectXmlSerializer>();
+        
+        serviceRegistry.Register<IDataFactory, DataFactory>();
+        
+        // TODO // serviceRegistry.Register<IFileByteProvider, FileByteProvider>();
+
+        // TODO:
         // serviceRegistry.Register<IDataFactory, XmlSerializerFactory.SnesDataInterceptor>((factory, dataFactory) => 
         //     new XmlSerializerFactory.SnesDataInterceptor(dataFactory));
 

@@ -4,7 +4,6 @@ using System.Diagnostics.CodeAnalysis;
 using Diz.Core.export;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
-using Diz.Core.util;
 using Diz.Cpu._65816;
 using Diz.Test.TestData;
 using Diz.Test.Utils;
@@ -47,7 +46,7 @@ namespace Diz.Test.SerializationTests
         public static TheoryData<Func<object>> SimpleCycleObjects => new()
         {
             () => new MarkAnnotation {TypeFlag = FlagType.Graphics},
-            () => new AnnotationCollection
+            () => new AnnotationCollection<Annotation>
             {
                 new MarkAnnotation {TypeFlag = FlagType.Graphics}, new Comment {Text = "asdf"}
             },
@@ -65,7 +64,7 @@ namespace Diz.Test.SerializationTests
         
         public static TheoryData<Func<object>> ThisIsJustGettingRidiculousNow => new()
         {
-            () => SampleRomData.CreateSampleData().Data
+            () => SnesSampleRomDataFactory.CreateSampleProject().Data
         };
         
         [Fact]
@@ -99,7 +98,7 @@ namespace Diz.Test.SerializationTests
         [Fact]
         private void XmlFullCycleAnnotationCollectionSimple2()
         {
-            Func<AnnotationCollection> fnCreate = () => new AnnotationCollection
+            Func<AnnotationCollection<Annotation>> fnCreate = () => new AnnotationCollection<Annotation>
             {
                 new MarkAnnotation {TypeFlag = FlagType.Graphics}, new Comment {Text = "asdf"}
             };
@@ -112,8 +111,8 @@ namespace Diz.Test.SerializationTests
             }
 
             {
-                var ac1 = new AnnotationCollection();
-                var ac2 = new AnnotationCollection();
+                var ac1 = new AnnotationCollection<Annotation>();
+                var ac2 = new AnnotationCollection<Annotation>();
                 ((object) ac1).Should().Be(ac2);
             }
         }

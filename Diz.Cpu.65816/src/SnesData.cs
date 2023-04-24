@@ -2,6 +2,8 @@
 using Diz.Core;
 using Diz.Core.Interfaces;
 using Diz.Core.model;
+using Diz.Core.model.byteSources;
+using Diz.Core.model.snes;
 using Diz.Core.util;
 
 namespace Diz.Cpu._65816;
@@ -52,9 +54,11 @@ public interface ISnesApi<out TData> :
     ISnesCartName,
     IInstructionGettable,
     IFixMisalignedFlags,
-    IArchitectureApi
+    IArchitectureApi,
+    IAnnotationProvider
 
-    where TData : IData
+    where TData : 
+        IData
 {
     TData Data { get; }
 
@@ -86,7 +90,7 @@ public class SnesApi : ISnesData
         RomUtil.GetCartridgeTitleFromBuffer(
             Data.GetRomBytes(CartridgeTitleStartingOffset, RomUtil.LengthOfTitleName)
         );
-    
+
     // recalculates the checksum and then modifies the internal bytes in the ROM so it contains
     // the valid checksum in the ROM header.
     //
@@ -95,47 +99,63 @@ public class SnesApi : ISnesData
     // testing/verification purposes. (that is why this is protected, it's not part of the normal API)
     public void FixChecksum()
     {
-        var rawRomBytesCopy = Data.RomBytes.CreateListRawRomBytes();
-        ChecksumUtil.UpdateRomChecksum(rawRomBytesCopy, Data.RomMapMode, GetRomSize());
-        Data.RomBytes.SetBytesFrom(rawRomBytesCopy, 0);
+        var romBytesCopy = CreateListRawRomBytes();
+        ChecksumUtil.UpdateRomChecksum(romBytesCopy, Data.RomMapMode, GetRomSize());
+        Data.SetBytesFrom(romBytesCopy, 0);
     }
+
+    public byte[] CreateListRawRomBytes() => 
+        Data.GetRomBytes(0, GetRomSize());
 
     // looks at the actual bytes present in the ROM and calculates their checksum
     // this is unrelated to any stored/cached checksums in the Project file. 
     public ushort ComputeChecksum() => 
-        (ushort) ChecksumUtil.ComputeChecksumFromRom(Data.RomBytes.CreateListRawRomBytes());
+        (ushort) ChecksumUtil.ComputeChecksumFromRom(CreateListRawRomBytes());
         
     public bool ComputeIsChecksumValid() =>
-        ChecksumUtil.IsRomChecksumValid(Data.RomBytes.CreateListRawRomBytes(), Data.RomMapMode, GetRomSize());
+        ChecksumUtil.IsRomChecksumValid(CreateListRawRomBytes(), Data.RomMapMode, GetRomSize());
 
     public uint RomComplement => (uint) Data.GetRomWord(RomComplementOffset);
     public uint RomChecksum => (uint) Data.GetRomWord(RomChecksumOffset);
     public uint RomCheckSumsFromRomBytes => (RomChecksum << 16) | RomComplement;
 
-    public FlagType GetFlag(int i) => Data.RomBytes[i].TypeFlag;
-    public void SetFlag(int i, FlagType flag) => Data.RomBytes[i].TypeFlag = flag;
+    public FlagType GetFlag(int i) => Data.GetOneAnnotationAtPc<MarkAnnotation>(i)?.TypeFlag ?? default;
+    public void SetFlag(int i, FlagType flag) => Data.GetOrCreateAnnotationAtPc<MarkAnnotation>(i).TypeFlag = flag;
 
-    public InOutPoint GetInOutPoint(int i) => Data.RomBytes[i].Point;
+    public InOutPoint GetInOutPoint(int i) => Data.GetOneAnnotationAtPc<BranchAnnotation>(i)?.Point ?? default;
+    public void SetInOutPoint(int i, InOutPoint point) => Data.GetOrCreateAnnotationAtPc<BranchAnnotation>(i).Point |= point;
+    public void ClearInOutPoint(int i)
+    {
+        var branchAnnotation = Data.GetOneAnnotationAtPc<BranchAnnotation>(i);
+        if (branchAnnotation != null)
+            branchAnnotation.Point = 0;
+    }
+    
+    
+    public int GetDataBank(int i) => Data.GetOneAnnotationAtPc<OpcodeAnnotation>(i)?.DataBank ?? default;
+    public void SetDataBank(int i, int dBank) => Data.GetOrCreateAnnotationAtPc<OpcodeAnnotation>(i).DataBank = (byte)dBank;
+    public int GetDirectPage(int i) => Data.GetOneAnnotationAtPc<OpcodeAnnotation>(i)?.DirectPage ?? default;
+    public void SetDirectPage(int i, int dPage) => Data.GetOrCreateAnnotationAtPc<OpcodeAnnotation>(i).DirectPage = 0xFFFF & dPage;
+    public bool GetXFlag(int i) => Data.GetOneAnnotationAtPc<OpcodeAnnotation>(i)?.XFlag ?? default;
+    public void SetXFlag(int i, bool x) => Data.GetOrCreateAnnotationAtPc<OpcodeAnnotation>(i).XFlag = x;
+    public bool GetMFlag(int i) => Data.GetOneAnnotationAtPc<OpcodeAnnotation>(i)?.MFlag ?? default;
 
-    public void SetInOutPoint(int i, InOutPoint point) => Data.RomBytes[i].Point |= point;
-    public void ClearInOutPoint(int i) => Data.RomBytes[i].Point = 0;
-    public int GetDataBank(int i) => Data.RomBytes[i].DataBank;
-    public void SetDataBank(int i, int dBank) => Data.RomBytes[i].DataBank = (byte)dBank;
-    public int GetDirectPage(int i) => Data.RomBytes[i].DirectPage;
-    public void SetDirectPage(int i, int dPage) => Data.RomBytes[i].DirectPage = 0xFFFF & dPage;
-    public bool GetXFlag(int i) => Data.RomBytes[i].XFlag;
-    public void SetXFlag(int i, bool x) => Data.RomBytes[i].XFlag = x;
-    public bool GetMFlag(int i) => Data.RomBytes[i].MFlag;
-    public void SetMFlag(int i, bool m) => Data.RomBytes[i].MFlag = m;
+    public void SetMFlag(int i, bool m) => Data.GetOrCreateAnnotationAtPc<OpcodeAnnotation>(i).MFlag = m;
     public int GetMxFlags(int i)
     {
-        return (Data.RomBytes[i].MFlag ? 0x20 : 0) | (Data.RomBytes[i].XFlag ? 0x10 : 0);
+        var opcodeAnnotation = Data.GetOneAnnotationAtPc<OpcodeAnnotation>(i);
+        if (opcodeAnnotation == null)
+            return 0;
+            
+        return (opcodeAnnotation.MFlag ? 0x20 : 0) | (opcodeAnnotation.XFlag ? 0x10 : 0);
     }
     public void SetMxFlags(int i, int mx)
     {
-        Data.RomBytes[i].MFlag = ((mx & 0x20) != 0);
-        Data.RomBytes[i].XFlag = ((mx & 0x10) != 0);
+        var opcodeAnnotation = Data.GetOrCreateAnnotationAtPc<OpcodeAnnotation>(i);
+        opcodeAnnotation.MFlag = (mx & 0x20) != 0;
+        opcodeAnnotation.XFlag = (mx & 0x10) != 0;
     }
+
 
     public int ConvertPCtoSnes(int offset) => 
         RomUtil.ConvertPCtoSnes(offset, Data.RomMapMode, Data.RomSpeed);
@@ -176,8 +196,7 @@ public class SnesApi : ISnesData
         return destinationOfIa == addressToMatch;
     }
 
-    public int GetRomSize() => 
-        Data.RomBytes?.Count ?? 0;
+    public int GetRomSize() => Data.GetRomSize();
 
     public int GetBankSize() => 
         RomUtil.GetBankSize(Data.RomMapMode);
@@ -311,6 +330,15 @@ public class SnesApi : ISnesData
         verificationCache.InternalCheckSum = RomCheckSumsFromRomBytes;
         verificationCache.InternalRomGameName = CartridgeTitleName;
     }
+
+    public T GetOneAnnotationAtPc<T>(int pcOffset) where T : Annotation, new() => 
+        Data.GetOneAnnotationAtPc<T>(pcOffset);
+
+    public T GetOrCreateAnnotationAtPc<T>(int pcOffset) where T : Annotation, new() =>
+        Data.GetOrCreateAnnotationAtPc<T>(pcOffset);
+
+    public ByteEntry BuildFlatByteEntryForSnes(int offset) =>
+        Data.BuildFlatByteEntryForSnes(offset);
 }
 
 public interface ISnesSampleProjectFactory : IProjectFactory
@@ -369,7 +397,7 @@ public static class SnesApiExtensions
         // the BYTES need to be 21 in length. this is NOT the string length (which can be different because of multibyte chars)
         Debug.Assert(paddedShiftJisBytes.Length == RomUtil.LengthOfTitleName);
 
-        @this.Data.RomBytes.SetBytesFrom(paddedShiftJisBytes, @this.CartridgeTitleStartingOffset);
+        @this.Data.SetBytesFrom(paddedShiftJisBytes, @this.CartridgeTitleStartingOffset);
     }
     
     public static ISnesData? GetSnesApi(this IData @this) => 

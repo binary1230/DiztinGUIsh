@@ -1,44 +1,48 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Xml.Serialization;
+using Diz.Core.Interfaces;
 using Diz.Core.util;
 
 namespace Diz.Core.model.byteSources
 {
-    public class AnnotationCollection : ParentAwareObservableCollection<ByteEntry, Annotation>
+    public class AnnotationCollection<T> : 
+        ParentAwareObservableCollection<ByteEntry, T>
+        where T : IAnnotation, IParentAware<ByteEntry>, INotifyPropertyChanged
     {
         [XmlIgnore] public bool EnforcePolicy { get; set; } = true;
         
-        public T GetOne<T>() where T : Annotation
+        public TDesired GetOne<TDesired>() where TDesired : T, new()
         {
-            return this.SingleOrDefaultOfType<T, Annotation>();
+            return this.SingleOrDefaultOfType<TDesired, T>();
         }
 
-        public T GetOrCreateOne<T>() where T : Annotation, new()
+        public TDesired GetOrCreateOne<TDesired>() where TDesired : T, new()
         {
-            var existing = GetOne<T>();
+            var existing = GetOne<TDesired>();
             if (existing != null)
                 return existing;
 
-            var newItem = new T();
+            var newItem = new TDesired();
 
             Add(newItem);
             return newItem;
         }
         
-        public void RemoveOneIfExists<T>() where T : Annotation
+        public void RemoveOneIfExists<TDesired>() where TDesired : T, new()
         {
-            var existing = GetOne<T>();
+            var existing = GetOne<TDesired>(); // TODO: check something... will this auto-create, and if so will it never return null?
             if (existing != null)
                 Remove(existing);
         }
 
         #region Equality
 
-        public bool EffectivelyEquals(AnnotationCollection other)
+        public bool EffectivelyEquals(AnnotationCollection<T> other)
         {
             if (other == null)
                 return Count == 0;
@@ -50,7 +54,7 @@ namespace Diz.Core.model.byteSources
 
         // "Effectively Equal" means null list and zero-length list are equal.
         // this is not used by the normal Equals() function and must be invoked explicitly by client code
-        public static bool EffectivelyEqual(AnnotationCollection item1, AnnotationCollection item2)
+        public static bool EffectivelyEqual(AnnotationCollection<T> item1, AnnotationCollection<T> item2)
         {
             if (Util.BothListsNullOrContainNoItems(item1, item2))
                 return true;
@@ -58,13 +62,13 @@ namespace Diz.Core.model.byteSources
             return item1?.EffectivelyEquals(item2) ?? false;
         }
 
-        public IEnumerable<Annotation> GetEnumeratorSortByAnnotationType()
+        public IEnumerable<T> GetEnumeratorSortByAnnotationType()
         {
             return this.OrderBy(x => x.GetType().GUID).ThenBy(x => x);
         }
         #endregion
 
-        public void CombineWith(IReadOnlyList<Annotation> itemsToAddIn)
+        public void CombineWith(IReadOnlyList<T> itemsToAddIn)
         {
             if (itemsToAddIn == null)
                 return;
@@ -83,7 +87,7 @@ namespace Diz.Core.model.byteSources
             this.AddRange(copyOfExistingToAddTo);
         }
 
-        private void AppendIfPolicyAllows(ICollection<Annotation> copyOfExistingToAddTo, Annotation newItem)
+        private void AppendIfPolicyAllows(ICollection<T> copyOfExistingToAddTo, T newItem)
         {
             if (!DontSetParentOnCollectionItems)
                 throw new InvalidOperationException("DontSetParentOnCollectionItems must be true to aggregate annotations");
@@ -92,58 +96,25 @@ namespace Diz.Core.model.byteSources
                 copyOfExistingToAddTo.Add(newItem);
         }
 
-        public bool VerifyAllowedToAppend(IEnumerable<Annotation> copyOfExistingToAddTo, Annotation newItem)
+        public bool VerifyAllowedToAppend(IEnumerable<T> copyOfExistingToAddTo, T newItem)
         {
             if (newItem == null) 
                 return false;
             
-            return !EnforcePolicy || AnnotationCollectionPolicy.IsAppendAllowed(copyOfExistingToAddTo, newItem);
+            return !EnforcePolicy || IsAppendAllowed(copyOfExistingToAddTo, newItem);
         }
 
-        public bool VerifyAllowedToAppend(Annotation newItem) => 
-            AnnotationCollectionPolicy.IsAppendAllowed(this, newItem);
+        public bool VerifyAllowedToAppend(T newItem) => 
+            IsAppendAllowed(this, newItem);
 
-        private void ThrowIfNotAllowedToAppend(IEnumerable<Annotation> copyOfExistingToAddTo, Annotation newItem)
-        {
-            if (!VerifyAllowedToAppend(copyOfExistingToAddTo, newItem))
-                throw new InvalidDataException(
-                    "Found multiple annotations of same type when we required to find exactly 0 or 1");
-        }
-        
-        // adds
-        protected override void InsertItem(int index, Annotation item)
-        {
-            var copy = Items.ToList();
-            ThrowIfNotAllowedToAppend(copy, item);
-            base.InsertItem(index, item);
-        }
-
-        // replaces
-        protected override void SetItem(int index, Annotation item)
-        {
-            ThrowIfNotAllowedToReplace(index, item);
-            base.SetItem(index, item);
-        }
-
-        private void ThrowIfNotAllowedToReplace(int index, Annotation item)
-        {
-            Debug.Assert(index >= 0 && index < Items.Count);
-            var itemsCopy = Items.ToList();
-            itemsCopy.RemoveAt(index);
-            ThrowIfNotAllowedToAppend(itemsCopy, item);
-        }
-    }
-
-    public static class AnnotationCollectionPolicy
-    {
-        public enum AnnotationAppendPolicy
+         public enum AnnotationAppendPolicy
         {
             Allowed,
             ShouldIgnore,
             NotAllowed,
         }
 
-        public static bool IsAppendAllowed(IEnumerable<Annotation> copyOfExistingToAddTo, Annotation newItem)
+        public static bool IsAppendAllowed(IEnumerable<T> copyOfExistingToAddTo, T newItem)
         {
             // someday, this should go in an external class and be able to be messed with.
             
@@ -157,13 +128,13 @@ namespace Diz.Core.model.byteSources
             };
         }
 
-        private static AnnotationAppendPolicy ComputeAppendPolicyFor(IEnumerable<Annotation> copyOfExistingToAddTo, Annotation newAnnotation)
+        private static AnnotationAppendPolicy ComputeAppendPolicyFor(IEnumerable<T> copyOfExistingToAddTo, T newAnnotation)
         {
-            var existing = (Annotation)copyOfExistingToAddTo?.SingleOrDefaultOfType(newAnnotation.GetType());
+            var existing = (T)copyOfExistingToAddTo?.SingleOrDefaultOfType(newAnnotation.GetType());
             return existing == null ? AnnotationAppendPolicy.Allowed : GetPolicyIfExisting(newAnnotation, existing);
         }
         
-        private static AnnotationAppendPolicy GetPolicyIfExisting(Annotation wantToAddAnnotation, Annotation alreadyExisting)
+        private static AnnotationAppendPolicy GetPolicyIfExisting(T wantToAddAnnotation, T alreadyExisting)
         {
             Debug.Assert(wantToAddAnnotation.GetType() == alreadyExisting.GetType());
             
@@ -177,5 +148,40 @@ namespace Diz.Core.model.byteSources
             //  for now, we disallow it)
             return AnnotationAppendPolicy.NotAllowed;
         }
+        
+        private void ThrowIfNotAllowedToAppend(IEnumerable<T> copyOfExistingToAddTo, T newItem)
+        {
+            if (!VerifyAllowedToAppend(copyOfExistingToAddTo, newItem))
+                throw new InvalidDataException(
+                    "Found multiple annotations of same type when we required to find exactly 0 or 1");
+        }
+        
+        // adds
+        protected override void InsertItem(int index, T item)
+        {
+            var copy = Items.ToList();
+            ThrowIfNotAllowedToAppend(copy, item);
+            base.InsertItem(index, item);
+        }
+
+        // replaces
+        protected override void SetItem(int index, T item)
+        {
+            ThrowIfNotAllowedToReplace(index, item);
+            base.SetItem(index, item);
+        }
+
+        private void ThrowIfNotAllowedToReplace(int index, T item)
+        {
+            Debug.Assert(index >= 0 && index < Items.Count);
+            var itemsCopy = Items.ToList();
+            itemsCopy.RemoveAt(index);
+            ThrowIfNotAllowedToAppend(itemsCopy, item);
+        }
     }
+
+    // public static class AnnotationCollectionPolicy
+    // {
+    //    
+    // }
 }

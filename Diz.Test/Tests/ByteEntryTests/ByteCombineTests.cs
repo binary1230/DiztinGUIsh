@@ -83,12 +83,12 @@ namespace Diz.Test.Tests.ByteEntryTests
         [Fact]
         public static void TestSuccessfulUnrelatedMultipleCombine()
         {
-            var entry1 = new ByteEntry(new AnnotationCollection
+            var entry1 = new ByteEntry(new AnnotationCollection<Annotation>
             {
                 new Label {Name = "test1111"}, new ByteAnnotation(), new Comment()
             }) {DontSetParentOnCollectionItems = true};
 
-            var entry2 = new ByteEntry(new AnnotationCollection
+            var entry2 = new ByteEntry(new AnnotationCollection<Annotation>
             {
                 new OpcodeAnnotation(), new ByteAnnotation(), new MarkAnnotation()
             });
@@ -122,7 +122,7 @@ namespace Diz.Test.Tests.ByteEntryTests
         private static ByteEntry CreateByteOneAnnotation(Annotation annotation,
             bool dontSetParentOnCollectionItems = false)
         {
-            var entry = new ByteEntry(new AnnotationCollection {annotation})
+            var entry = new ByteEntry(new AnnotationCollection<Annotation> {annotation})
             {
                 DontSetParentOnCollectionItems = dontSetParentOnCollectionItems,
             };

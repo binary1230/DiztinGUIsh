@@ -85,7 +85,7 @@ public class XmlSerializationSupport : IXmlSerializerFactory
         public static AnnotationCollectionProfile Default { get; } = new();
         private AnnotationCollectionProfile() {}
         public IConfigurationContainer Get(IConfigurationContainer parameter)
-            => parameter.Type<AnnotationCollection>()
+            => parameter.Type<AnnotationCollection<Annotation>>()
                 .UseOptimizedNamespaces()
                 .UseAutoFormatting();
     }
@@ -149,7 +149,7 @@ public class XmlSerializationSupport : IXmlSerializerFactory
                 typeof(Storage<ByteEntry>),
                 typeof(StorageList<ByteEntry>),
                 typeof(StorageSparse<ByteEntry>),
-                typeof(AnnotationCollection)
+                typeof(AnnotationCollection<Annotation>)
             )
             .EnableImplicitTyping()
             .Type<ByteSource>()

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Windows.Forms;
 using Diz.Core.model.snes;
 using Diz.Core.util;
+using Diz.Cpu._65816;
 
 namespace DiztinGUIsh.window.dialog
 {
@@ -42,8 +43,8 @@ namespace DiztinGUIsh.window.dialog
             if (Count < 0) Count = 0;
 
             updatingText = true;
-            if (selected != textStart) textStart.Text = Util.NumberToBaseString(radioROM.Checked ? data.ConvertPCtoSnes(Start) : Start, noBase, digits);
-            if (selected != textEnd) textEnd.Text = Util.NumberToBaseString(radioROM.Checked ? data.ConvertPCtoSnes(End) : End, noBase, digits);
+            if (selected != textStart) textStart.Text = Util.NumberToBaseString(radioROM.Checked ? data.GetSnesApi().ConvertPCtoSnes(Start) : Start, noBase, digits);
+            if (selected != textEnd) textEnd.Text = Util.NumberToBaseString(radioROM.Checked ? data.GetSnesApi().ConvertPCtoSnes(End) : End, noBase, digits);
             if (selected != textCount) textCount.Text = Util.NumberToBaseString(Count, noBase, 0);
             updatingText = false;
         }

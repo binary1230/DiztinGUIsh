@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Drawing;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.model.snes;
@@ -20,14 +21,14 @@ namespace Diz.Controllers.util
         // [CellStyleFormatter(GetBackColorInOut)]
         public string Label
         {
-            get => Data.Labels.GetLabelName(Data.ConvertPCtoSnes(ByteEntry.ParentIndex));
+            get => Data.Labels.GetLabelName(Data.GetSnesApi().ConvertPCtoSnes(ByteEntry.ParentIndex));
 
             // todo (validate for valid label characters)
             // (note: validation implemented in Furious's branch, integrate here)
             set
             {
                 Data.Labels.AddLabel(
-                    Data.ConvertPCtoSnes(ByteEntry.ParentIndex),
+                    Data.GetSnesApi().ConvertPCtoSnes(ByteEntry.ParentIndex),
                     new Label {Name = value},
                     true);
                 OnPropertyChanged();
@@ -36,7 +37,7 @@ namespace Diz.Controllers.util
 
         [DisplayName("PC")]
         [ReadOnly(true)]
-        public string Offset => Util.ToHexString6(Data.ConvertPCtoSnes(ByteEntry.ParentIndex));
+        public string Offset => Util.ToHexString6(Data.GetSnesApi().ConvertPCtoSnes(ByteEntry.ParentIndex));
 
         // show the byte two different ways: ascii and numeric
         [DisplayName("@")]
@@ -83,19 +84,19 @@ namespace Diz.Controllers.util
         [DisplayName("Flag")]
         [ReadOnly(true)]
         public string TypeFlag =>
-            Util.GetEnumDescription(Data.GetFlag(ByteEntry.ParentIndex));
+            Util.GetEnumDescription(Data.GetSnesApi().GetFlag(ByteEntry.ParentIndex));
 
         [DisplayName("B")]
         [Editable(true)]
         public string DataBank
         {
-            get => Util.NumberToBaseString(Data.GetDataBank(ByteEntry.ParentIndex), Util.NumberBase.Hexadecimal, 2);
+            get => Util.NumberToBaseString(Data.GetSnesApi().GetDataBank(ByteEntry.ParentIndex), Util.NumberBase.Hexadecimal, 2);
             set
             {
                 if (!int.TryParse(value, NumberStyles.HexNumber, null, out var parsed))
                     return;
 
-                Data.SetDataBank(ByteEntry.ParentIndex, parsed);
+                Data.GetSnesApi().SetDataBank(ByteEntry.ParentIndex, parsed);
                 OnPropertyChanged();
             }
         }
@@ -104,13 +105,13 @@ namespace Diz.Controllers.util
         [Editable(true)]
         public string DirectPage
         {
-            get => Util.NumberToBaseString(Data.GetDirectPage(ByteEntry.ParentIndex), Util.NumberBase.Hexadecimal, 4);
+            get => Util.NumberToBaseString(Data.GetSnesApi().GetDirectPage(ByteEntry.ParentIndex), Util.NumberBase.Hexadecimal, 4);
             set
             {
                 if (!int.TryParse(value, NumberStyles.HexNumber, null, out var parsed))
                     return;
 
-                Data.SetDirectPage(ByteEntry.ParentIndex, parsed);
+                Data.GetSnesApi().SetDirectPage(ByteEntry.ParentIndex, parsed);
                 OnPropertyChanged();
             }
         }
@@ -119,10 +120,10 @@ namespace Diz.Controllers.util
         [Editable(true)]
         public string MFlag
         {
-            get => RomUtil.BoolToSize(Data.GetMFlag(ByteEntry.ParentIndex));
+            get => RomUtil.BoolToSize(Data.GetSnesApi().GetMFlag(ByteEntry.ParentIndex));
             set
             {
-                Data.SetMFlag(ByteEntry.ParentIndex, value is "8" or "M");
+                Data.GetSnesApi().SetMFlag(ByteEntry.ParentIndex, value is "8" or "M");
                 OnPropertyChanged();
             }
         }
@@ -131,10 +132,10 @@ namespace Diz.Controllers.util
         [Editable(true)]
         public string XFlag
         {
-            get => RomUtil.BoolToSize(Data.GetXFlag(ByteEntry.ParentIndex));
+            get => RomUtil.BoolToSize(Data.GetSnesApi().GetXFlag(ByteEntry.ParentIndex));
             set
             {
-                Data.SetXFlag(ByteEntry.ParentIndex, value is "8" or "X");
+                Data.GetSnesApi().SetXFlag(ByteEntry.ParentIndex, value is "8" or "X");
                 OnPropertyChanged();
             }
         }
@@ -143,10 +144,10 @@ namespace Diz.Controllers.util
         [Editable(true)]
         public string Comment
         {
-            get => Data.GetCommentText(Data.ConvertPCtoSnes(ByteEntry.ParentIndex));
+            get => Data.GetCommentText(Data.GetSnesApi().ConvertPCtoSnes(ByteEntry.ParentIndex));
             set
             {
-                Data.AddComment(Data.ConvertPCtoSnes(ByteEntry.ParentIndex), value, true);
+                Data.AddComment(Data.GetSnesApi().ConvertPCtoSnes(ByteEntry.ParentIndex), value, true);
                 OnPropertyChanged();
             }
         }

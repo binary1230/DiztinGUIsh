@@ -1,6 +1,7 @@
 ﻿#nullable enable
 
 using Diz.Core.model;
+using Diz.Core.model.byteSources;
 using Diz.Core.model.snes;
 
 namespace Diz.Core;
@@ -28,6 +29,14 @@ public interface ISampleDataFactory : IDataFactory
 
 }
 
+public interface IAnnotationProvider
+{
+    public T GetOneAnnotationAtPc<T>(int pcOffset) where T : Annotation, new();
+    public T GetOrCreateAnnotationAtPc<T>(int pcOffset) where T : Annotation, new();
+    
+    // wrong place for this, sticking it here for now:
+    public ByteEntry BuildFlatByteEntryForSnes(int offset); // probably too leaky abstraction. figure out how to not have this in IData
+}
 
 public interface IProjectFileAssemblyExporter
 {

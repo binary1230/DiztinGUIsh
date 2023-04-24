@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Xml.Serialization;
+using Diz.Core.Interfaces;
 using JetBrains.Annotations;
 
 namespace Diz.Core.model.byteSources
@@ -11,7 +12,7 @@ namespace Diz.Core.model.byteSources
     {
         // TODO: without the memory optimization of on-demand Annotation creation on the fly,
         // this can be removed and regular object initialization handles this fine now.
-        public ByteEntry(AnnotationCollection annotationsToAppend)
+        public ByteEntry(AnnotationCollection<Annotation> annotationsToAppend)
         {
             // during initialization, append in case other object initializers have added annotations
             // via the other properties
@@ -34,7 +35,7 @@ namespace Diz.Core.model.byteSources
         // future optimization: since we might have a lot of empty ByteEntry hanging around,
         // don't allocate this immediately,instead do it on-demand.
         // right now we're not doing that because it interacts badly with the serializer. 
-        public AnnotationCollection Annotations
+        public AnnotationCollection<Annotation> Annotations
         {
             get => GetOrCreateAnnotationsList();
             [UsedImplicitly] set
@@ -43,7 +44,7 @@ namespace Diz.Core.model.byteSources
                 FixupAnnotationItems();
             }
         }
-        private AnnotationCollection annotations;
+        private AnnotationCollection<Annotation> annotations;
 
         private void FixupAnnotationItems()
         {
@@ -70,9 +71,9 @@ namespace Diz.Core.model.byteSources
 
         #endregion
 
-        public AnnotationCollection GetOrCreateAnnotationsList()
+        public AnnotationCollection<Annotation> GetOrCreateAnnotationsList()
         {
-            return annotations ??= new AnnotationCollection
+            return annotations ??= new AnnotationCollection<Annotation>
             {
                 DontSetParentOnCollectionItems = DontSetParentOnCollectionItems,
                 Parent = this
@@ -80,14 +81,19 @@ namespace Diz.Core.model.byteSources
         }
 
         protected bool AnnotationsEffectivelyEqual(ByteEntry other) => 
-            AnnotationCollection.EffectivelyEqual(Annotations, other?.Annotations);
+            AnnotationCollection<Annotation>.EffectivelyEqual(Annotations, other?.Annotations);
 
-        public T GetOneAnnotation<T>() where T : Annotation => Annotations?.GetOne<T>();
-        public T GetOrCreateAnnotation<T>() where T : Annotation, new() => GetOrCreateAnnotationsList().GetOrCreateOne<T>();
-        public void AddAnnotation(Annotation newAnnotation) => GetOrCreateAnnotationsList().Add(newAnnotation);
-        public void RemoveOneAnnotationIfExists<T>() where T : Annotation => Annotations?.RemoveOneIfExists<T>();
+        public TDesired GetOneAnnotation<TDesired>() where TDesired : Annotation, IAnnotation, new() => 
+            Annotations?.GetOne<TDesired>();
         
-        public void ReplaceAnnotationsWith(AnnotationCollection itemsToReplaceWith)
+        public TDesired GetOrCreateAnnotation<TDesired>() where TDesired : Annotation, new() => 
+            GetOrCreateAnnotationsList().GetOrCreateOne<TDesired>();
+        
+        public void AddAnnotation(Annotation newAnnotation) => GetOrCreateAnnotationsList().Add(newAnnotation);
+        public void RemoveOneAnnotationIfExists<TDesired>() where TDesired : Annotation, IAnnotation, new() => 
+            Annotations?.RemoveOneIfExists<TDesired>();
+        
+        public void ReplaceAnnotationsWith(AnnotationCollection<Annotation> itemsToReplaceWith)
         {
             Annotations?.Clear();
             AppendAnnotationsFrom(itemsToReplaceWith);

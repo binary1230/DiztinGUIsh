@@ -9,66 +9,27 @@ namespace Diz.Cpu._65816;
 
 public class SnesSampleRomDataFactory : ISampleDataFactory
 {
-    //private readonly IDataFactory dataFactory;
-    // public SnesSampleRomDataFactory(IDataFactory dataFactory)
-    // {
-    //     this.dataFactory = dataFactory;
-    // }
-    //
-    // public Data Create()
-    // {
-    //     var data = dataFactory.Create();
-    //     return data;
-    // }
-    public SnesSampleRomDataFactory()
+    private readonly IDataFactory dataFactory;
+    public SnesSampleRomDataFactory(IDataFactory dataFactory)
     {
+        this.dataFactory = dataFactory;
     }
-
+    
+    public static string GetSampleUtf8CartridgeTitle() => "｢ﾎ｣ abcｦｧｨ TEST123"; // don't pad here;
+    
     public Data Create()
     {
-        return SampleRomData.CreateSampleData().Data;
-    }
-}
-
-// OLD
-// public class SampleData : Data
-// {
-//     // debug only: use this for the sample rom data to populate it's own bytes.
-//     // NORMALLY on a project deserialized, we'd open the ROM file on disk and pt the bytes in RomBytes.
-//     // for this, there is no ROM on disk, so we cheat and load our own bytes back in there.
-//     // performance: this method is super-wasteful and inefficient but it's ok because it's only for testing.
-//     public override byte[] GetOverriddenRomBytes() =>
-//         SampleRomByteSource.Create().byteSource.Bytes.Select(entry => entry.Byte ?? 0).ToArray();
-// }
+        var data = dataFactory.Create();
     
-public class SampleRomData
-{
-    public int OriginalRomSizeBeforePadding { get; init; }
-    public static string GetSampleUtf8CartridgeTitle() => "｢ﾎ｣ abcｦｧｨ TEST123"; // don't pad here
-    public Data Data { get; } = new();
-        
-    // input can be any length, and will be padded, using spaces, to the right size for SNES header
-    private void SetCartridgeTitle(string utf8CartridgeTitle)
-    {
-        var rawShiftJisBytes = ByteUtil.GetRawShiftJisBytesFromStr(utf8CartridgeTitle);
-        var paddedShiftJisBytes = ByteUtil.PadCartridgeTitleBytes(rawShiftJisBytes);
-
-        // the BYTES need to be 21 in length. this is NOT the string length (which can be different because of multibyte chars)
-        Debug.Assert(paddedShiftJisBytes.Length == RomUtil.LengthOfTitleName);
-            
-        Data.RomByteSource.SetBytesFrom(paddedShiftJisBytes, Data.CartridgeTitleStartingOffset);
-    }
-
-    public static SampleRomData CreateSampleData()
-    {
+        // TODO: eventually, replace this padding mess by just using a new layer of ROM bytes that is size 0x8000
         var (originalUnpaddedSize, sampleRomByteSource) = SampleRomByteSource.Create();
-            
-        // TODO: eventually, replace this padding stuff with a new layer of ROM bytes that is size 0x8000
-        var sampleData = new SampleRomData
+        
+        data.Tags.AddIfDoesntExist(new SampleDataGenerationTag
         {
-            OriginalRomSizeBeforePadding = originalUnpaddedSize,
-        };
-        sampleData.Data.PopulateFromRom(sampleRomByteSource, RomMapMode.LoRom, RomSpeed.FastRom);
+            OriginalRomSizeBeforePadding = originalUnpaddedSize
+        });
+        
+        data.PopulateFromRom(sampleRomByteSource, RomMapMode.LoRom, RomSpeed.FastRom);
             
         // another way shown below for adding comments/labels shown below.
         // you can also directly add them to Bytes above as annotations.
@@ -80,7 +41,7 @@ public class SampleRomData
                 {0x808000 + 0x44, "this routine copies Test_Data to $7E0100"}
             }
             .ForEach(kvp =>
-                sampleData.Data.AddComment(kvp.Key, kvp.Value)
+                data.AddComment(kvp.Key, kvp.Value)
             );
 
         new Dictionary<int, Label>
@@ -93,17 +54,20 @@ public class SampleRomData
                 {0x808000 + 0x5B, new Label {Name = "Test_Data", Comment = "Pretty cool huh?"}}
             }
             .ForEach(kvp =>
-                sampleData.Data.Labels.AddLabel(kvp.Key, kvp.Value)
+                data.Labels.AddLabel(kvp.Key, kvp.Value)
             );
-            
-                
+
+        // if not working, something has gone wrong with the dependency injection loading, probably the order
+        var snesApi = data.GetSnesApi();
+        Debug.Assert(snesApi != null);
+        
         // inject the game name into the bytes
         // This is a UTF8 string that needs to be converted to
         // ShiftJIS (Ascii w/some japanese chars) encoding.
-        sampleData.SetCartridgeTitle(GetSampleUtf8CartridgeTitle());
-        sampleData.Data.FixChecksum();
+        snesApi.SetCartridgeTitle(GetSampleUtf8CartridgeTitle());
+        snesApi.FixChecksum();
 
-        return sampleData;
+        return data;
     }
 
     // return a simple, minimal import settings for the Sample rom data, for use

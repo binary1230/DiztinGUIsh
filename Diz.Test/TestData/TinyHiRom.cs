@@ -17,14 +17,14 @@ namespace Diz.Test.TestData
                 // OR (equivalent)
                 // STA.W $2116
                 
-                new ByteEntry(new AnnotationCollection {
+                new ByteEntry(new AnnotationCollection<Annotation> {
                     new OpcodeAnnotation {MFlag = true, XFlag = true, DataBank = 0x00, DirectPage = 0},
                     new MarkAnnotation {TypeFlag = FlagType.Opcode}
                 })
                 {
                     Byte = 0x8D
                 },
-                new(new AnnotationCollection {
+                new(new AnnotationCollection<Annotation> {
                     new MarkAnnotation {TypeFlag = FlagType.Operand},
                     new Comment {Text = "unused"} // 0xC00001
                 })
@@ -33,7 +33,7 @@ namespace Diz.Test.TestData
                 },
                 
                 // sidenote: demonstrates another way to create Byte's, identical to above
-                new(new AnnotationCollection {
+                new(new AnnotationCollection<Annotation> {
                     new MarkAnnotation {TypeFlag = FlagType.Operand},
                     new ByteAnnotation {Val = 0x21}
                 })

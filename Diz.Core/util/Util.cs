@@ -406,15 +406,7 @@ namespace Diz.Core.util
             return c1?.SequenceEqual(c2) ?? false;
         } 
     }
-    
-    
-    // makes it a little easier to deal with INotifyPropertyChanged in derived classes
-    public interface INotifyPropertyChangedExt : INotifyPropertyChanged
-    {
-        // would be great if this didn't have to be public. :shrug:
-        void OnPropertyChanged(string propertyName);
-    }
-    
+
     public static class NotifyPropertyChangedExtensions
     {
         /// <summary>
@@ -521,7 +513,7 @@ namespace Diz.Core.util
         }
         
         [CanBeNull]
-        public static TDesired SingleOrDefaultOfType<TDesired, T>(this IEnumerable<T> enumerable)
+        public static TDesired SingleOrDefaultOfType<TDesired, T>(this IEnumerable<T> enumerable) where TDesired : new()
         {
             return enumerable.OfType<TDesired>().SingleOrDefault();
         }

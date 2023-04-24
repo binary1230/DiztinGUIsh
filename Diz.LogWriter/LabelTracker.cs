@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Diz.Core.Interfaces;
+using Diz.Core.model.snes;
 using Diz.LogWriter.util;
 
 namespace Diz.LogWriter

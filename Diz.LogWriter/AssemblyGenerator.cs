@@ -2,6 +2,7 @@
 using System.IO;
 using Diz.Core.export;
 using Diz.Core.Interfaces;
+using Diz.Core.model.snes;
 using Diz.Cpu._65816;
 using Diz.LogWriter.util;
 

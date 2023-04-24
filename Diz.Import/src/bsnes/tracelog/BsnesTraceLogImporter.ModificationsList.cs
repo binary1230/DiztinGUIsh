@@ -91,8 +91,9 @@ public partial class BsnesTraceLogImporter
 
     private void ApplyModificationIfNeeded(ModificationData modData)
     {
-        var romByte = snesData.Data.RomBytes[modData.Pc];
-        modData.ApplyModificationIfNeeded(romByte);
+        throw new NotImplementedException("need to redo ROM access after refactoring. RomBytes no longer exists");
+        // var romByte = snesData.Data.RomBytes[modData.Pc];
+        // modData.ApplyModificationIfNeeded(romByte);
     }
 
     private void UpdateStats(ModificationData modData)

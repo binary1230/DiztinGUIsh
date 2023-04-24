@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using Diz.Core.Interfaces;
 using Diz.Core.util;
 
 namespace Diz.Core.model.byteSources
@@ -77,7 +78,7 @@ namespace Diz.Core.model.byteSources
         }
         
         // NOTE: recursion into the graph, careful.
-        public T GetOneAnnotation<T>(int index) where T : Annotation
+        public T GetOneAnnotation<T>(int index) where T : Annotation, IAnnotation, new()
         {
             // PERF NOTE: this is now doing graph traversal and memory allocation, could get expensive
             // if called a lot. Keep an eye on it and do some caching if needed.
@@ -93,7 +94,7 @@ namespace Diz.Core.model.byteSources
         // you can access their underlying ByteSource (if different) via Annotation.Parent
         //
         // if you want a unique list, use another enumerator below.
-        public IEnumerable<KeyValuePair<int, T>> GetEveryAnnotationEnumerator<T>() where T : Annotation 
+        public IEnumerable<KeyValuePair<int, T>> GetEveryAnnotationEnumerator<T>() where T : Annotation, new()
         {
             for (var index = 0; index < Bytes.Count; ++index)
             {
@@ -113,7 +114,7 @@ namespace Diz.Core.model.byteSources
         // - this will NOT return mirrored labels, for that use GetEveryAnnotationEnumerator().
         // - to get the Annotation's index into its true containing ByteSource, use Annotation.Parent
         // - results are unordered
-        public IEnumerable<KeyValuePair<int, T>> GetAnnotationsIncludingChildrenEnumerator<T>(int startIndex = 0, int count = -1) where T : Annotation
+        public IEnumerable<KeyValuePair<int, T>> GetAnnotationsIncludingChildrenEnumerator<T>(int startIndex = 0, int count = -1) where T : Annotation, new()
         {
             if (ChildSources == null)
                 yield break;
@@ -141,7 +142,7 @@ namespace Diz.Core.model.byteSources
         }
 
         // return a list of annotations attached to our Storage<ByteEntry> (and nothing from our children)
-        public IEnumerable<T> GetOnlyOwnAnnotations<T>(int startIndex = 0, int count = -1) where T : Annotation
+        public IEnumerable<T> GetOnlyOwnAnnotations<T>(int startIndex = 0, int count = -1) where T : Annotation, new()
         {
             var endingIndex = GetEndingIndexForRange(startIndex, count);
             
@@ -191,7 +192,7 @@ namespace Diz.Core.model.byteSources
             return Bytes.Select(entry => entry?.Byte ?? 0x00);
         }
 
-        public int GetAnnotationCountInAllChildren<T>() where T : Annotation => 
+        public int GetAnnotationCountInAllChildren<T>() where T : Annotation, new() => 
             GetEveryAnnotationEnumerator<T>().Select(t => t.Value).Count();
         
         #region Equality

@@ -5,7 +5,6 @@ using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.util;
 using Diz.Cpu._65816;
-using ExtendedXmlSerializer;
 using Xunit;
 
 namespace Diz.Test.Tests.ByteEntryTests
@@ -30,7 +29,7 @@ namespace Diz.Test.Tests.ByteEntryTests
         // new-style init
         private static ByteEntry SampleRomByteNewStyle()
         {
-            return new(new AnnotationCollection
+            return new(new AnnotationCollection<Annotation>
             {
                 new BranchAnnotation
                 {
@@ -125,7 +124,7 @@ namespace Diz.Test.Tests.ByteEntryTests
 
             Assert.Null(mark1.Parent);
             Assert.Null(label1.Parent);
-            var unused = new AnnotationCollection {label1, mark1};
+            var unused = new AnnotationCollection<Annotation> {label1, mark1};
             
             Assert.Null(mark1.Parent);
             Assert.Null(label1.Parent);
@@ -137,7 +136,7 @@ namespace Diz.Test.Tests.ByteEntryTests
             var label1 = new Label {Name = "test11", Comment = "asdf"};
             var mark1 = new MarkAnnotation {TypeFlag = FlagType.Graphics};
             
-            var ac = new AnnotationCollection {label1, mark1};
+            var ac = new AnnotationCollection<Annotation> {label1, mark1};
             var b1 = new ByteEntry();
             Assert.Throws<InvalidOperationException>(() => b1.ReplaceAnnotationsWith(ac));
 
@@ -162,7 +161,7 @@ namespace Diz.Test.Tests.ByteEntryTests
             var label1 = new Label {Name = "test11", Comment = "asdf"};
             var mark1 = new MarkAnnotation {TypeFlag = FlagType.Graphics};
 
-            var b2 = new ByteEntry(new AnnotationCollection {label1, mark1});
+            var b2 = new ByteEntry(new AnnotationCollection<Annotation> {label1, mark1});
             Assert.Equal(b2, mark1.Parent);
             Assert.Equal(b2, label1.Parent);
 
@@ -241,7 +240,7 @@ namespace Diz.Test.Tests.ByteEntryTests
         [Fact]
         public static void TestGetAddressMode()
         {
-            var sampleData = SampleRomData.CreateSampleData();
+            var sampleData = SnesSampleRomDataFactory.CreateSampleProject();
             const int romOffset1 = 0xEB;
             var snesData = sampleData.Data.GetSnesApi();
             var mode1 = Cpu65C816<ISnesData>.GetAddressMode(snesData, romOffset1);
@@ -255,7 +254,7 @@ namespace Diz.Test.Tests.ByteEntryTests
         [Fact]
         public void TestAnnotationsComparable()
         {
-            static void AssertImplementsComparable<TAnnotation>(AnnotationCollection annotations)
+            static void AssertImplementsComparable<TAnnotation>(AnnotationCollection<Annotation> annotations)
             {
                 var annotation = (Annotation)annotations.SingleOrDefaultOfType(typeof(TAnnotation));
                 Assert.NotNull(annotation);

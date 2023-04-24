@@ -35,7 +35,7 @@ namespace DiztinGUIsh.window.dialog
                 {
                     found++;
                     textLog.Text +=
-                        $"{Util.NumberToBaseString(Data.ConvertPCtoSnes(offset), Util.NumberBase.Hexadecimal, 6, true)} (0x{Util.NumberToBaseString(offset, Util.NumberBase.Hexadecimal, 0)}): Operand without Opcode\r\n";
+                        $"{Util.NumberToBaseString(Data.GetSnesApi().ConvertPCtoSnes(offset), Util.NumberBase.Hexadecimal, 6, true)} (0x{Util.NumberToBaseString(offset, Util.NumberBase.Hexadecimal, 0)}): Operand without Opcode\r\n";
                 } else if (step > 1)
                 {
                     for (var i = 1; i < step; i++)
@@ -43,7 +43,7 @@ namespace DiztinGUIsh.window.dialog
                         if (Data.GetSnesApi().GetFlag(offset + i) == check) continue;
                         found++;
                         textLog.Text +=
-                            $"{Util.NumberToBaseString(Data.ConvertPCtoSnes(offset + i), Util.NumberBase.Hexadecimal, 6, true)} (0x{Util.NumberToBaseString(offset + i, Util.NumberBase.Hexadecimal, 0)}): {Util.GetEnumDescription(Data.GetSnesApi().GetFlag(offset + i))} is not {Util.GetEnumDescription(check)}\r\n";
+                            $"{Util.NumberToBaseString(Data.GetSnesApi().ConvertPCtoSnes(offset + i), Util.NumberBase.Hexadecimal, 6, true)} (0x{Util.NumberToBaseString(offset + i, Util.NumberBase.Hexadecimal, 0)}): {Util.GetEnumDescription(Data.GetSnesApi().GetFlag(offset + i))} is not {Util.GetEnumDescription(check)}\r\n";
                     }
                 }
 

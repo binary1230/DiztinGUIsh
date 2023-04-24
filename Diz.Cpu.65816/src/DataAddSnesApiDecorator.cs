@@ -1,4 +1,5 @@
-﻿using Diz.Core;
+﻿using System.Diagnostics;
+using Diz.Core;
 using Diz.Core.Interfaces;
 using Diz.Core.model.snes;
 using JetBrains.Annotations;
@@ -21,6 +22,7 @@ public class DataAddSnesApiDecorator : IDataFactory
     {
         var data = baseDataFactory.Create();
         var architectureApi = createSnesApi(data);
+        Debug.Assert(architectureApi != null);
         data.Apis.AddIfDoesntExist(architectureApi);
         return data;
     }

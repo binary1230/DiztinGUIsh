@@ -192,12 +192,12 @@ namespace DiztinGUIsh.window
             if (Project?.Data == null || Project.Data.GetRomSize() <= 0) 
                 return;
                     
-            int totalUnreached1 = 0, size1 = Project.Data.GetRomSize();
-            for (var i1 = 0; i1 < size1; i1++)
-                if (Project.Data.GetFlag(i1) == FlagType.Unreached)
-                    totalUnreached1++;
+            int totalUnreached = 0, size1 = Project.Data.GetRomSize();
+            for (var i = 0; i < size1; i++)
+                if (Project.Data.GetSnesApi().GetFlag(i) == FlagType.Unreached)
+                    totalUnreached++;
             
-            var reached1 = size1 - totalUnreached1;
+            var reached1 = size1 - totalUnreached;
             percentComplete.Text = $"{reached1 * 100.0 / size1:N3}% ({reached1:D}/{size1:D})";
         }
 
@@ -805,10 +805,10 @@ namespace DiztinGUIsh.window
                     MainFormController.Mark(offset);
                     break;
                 case Keys.M:
-                    MainFormController.SetMFlag(offset, !Project.Data.GetMFlag(offset));
+                    MainFormController.SetMFlag(offset, !Project.Data.GetSnesApi().GetMFlag(offset));
                     break;
                 case Keys.X:
-                    MainFormController.SetXFlag(offset, !Project.Data.GetXFlag(offset));
+                    MainFormController.SetXFlag(offset, !Project.Data.GetSnesApi().GetXFlag(offset));
                     break;
             }
         }

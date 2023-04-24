@@ -94,10 +94,6 @@ namespace Diz.Core.Interfaces
     //     Comment GetComment(int offset);
     // }
     //
-    // public interface IAnnotationProvider
-    // {
-    //     public T GetOneAnnotationAtPc<T>(int pcOffset) where T : Annotation, new();   
-    // }
     //
     // public interface IByteGraphProvider
     // {
@@ -110,28 +106,19 @@ namespace Diz.Core.Interfaces
     // {
     //     public IReadOnlyLabelProvider Labels { get; }
     // }
-
-    public interface IData : 
-        INotifyPropertyChanged,
-        IReadOnlyByteSource,
-        IRomMapProvider,
-        IRomBytesProvider,
-        IMarkable,
-        IArchitectureSettable,
-        IArchitectureGettable,
-        ICommentTextProvider
+    
+    // makes it a little easier to deal with INotifyPropertyChanged in derived classes
+    public interface INotifyPropertyChangedExt : INotifyPropertyChanged
     {
-        IDataStoreProvider<IArchitectureApi> Apis { get; }
-        IDataStoreProvider<IDataTag> Tags { get; }
-
-        ILabelServiceWithTempLabels Labels { get; }
-        
-        // TODO: temp hack for serialization, do this better somehow.
-        Dictionary<int, IAnnotationLabel> LabelsSerialization { get; }
-        
-        public ObservableDictionary<int, string> Comments { get; }
+        // would be great if this didn't have to be public. :shrug:
+        void OnPropertyChanged(string propertyName);
     }
     
+    public interface IAnnotation : INotifyPropertyChangedExt
+    {
+        
+    }
+
     public interface ILabelService :
         ILabelProvider,
         IReadOnlyLabelProvider
@@ -175,16 +162,7 @@ namespace Diz.Core.Interfaces
         IReadOnlySnesRomBase
     {
     }
-    
-    
-    public static class DataExtensions
-    {
-        public static T? GetApi<T>(this IData @this) where T : class, IArchitectureApi => 
-            @this.Apis.Get<T>();
-        public static T? GetTag<T>(this IData @this) where T : class, IDataTag => 
-            @this.Tags.Get<T>();
-    }
-    
+
     public interface ISnesCachedVerificationInfo
     {
         public string InternalRomGameName { get; set; }
@@ -263,6 +241,7 @@ namespace Diz.Core.Interfaces
         public bool EqualsButNoRomByte(IRomByte other);
     }
     
+    #if !DIZ_3_BRANCH
     public interface IRomBytes<out T> : IEnumerable<T>, INotifyCollectionChanged, INotifyPropertyChanged 
         where T : IRomByte 
     {
@@ -275,21 +254,14 @@ namespace Diz.Core.Interfaces
         void SetBytesFrom(IReadOnlyList<byte> copyFrom, int dstStartingOffset);
     }
     
+    // trying to remove from the Diz3 (and up) api
     public interface IRomBytesProvider
     {
         public IRomBytes<IRomByte> RomBytes { get; }
         
         byte[] GetRomBytes(int pcOffset, int count); // not quite sure this belongs in this interface but
     }
-    
-    
-    public static class RomBytesProviderExtension
-    {
-        // expensive and inefficient helper, don't use if you care about perf
-        public static List<byte> CreateListRawRomBytes(this IEnumerable<IRomByte> romBytes) =>
-            romBytes.Select(x => x.Rom).ToList();
-    }
-
+    #endif
 
     public interface IDataManager : INotifyPropertyChanged
     {

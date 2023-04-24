@@ -11,32 +11,26 @@ using Diz.Core.model.byteSources;
 
 namespace Diz.Core.model
 {
-    public abstract class Annotation : AnnotationBase
-    #if !DIZ_3_BRANCH
-    {}
-    #else
-        , IParentAware<ByteEntry>
+    public abstract class Annotation : 
+        IAnnotation,                 // note: IParentAware won't work under diz2, comment out
+        IParentAware<ByteEntry>
     {
         public Annotation()
         {
         }
-
-        public ByteEntry Parent { get; protected set; }
-        public void OnParentChanged(ByteEntry parent)
-        {
-            Parent = parent;
-        }
-    } 
-    #endif
     
-    public abstract class AnnotationBase : INotifyPropertyChangedExt
-    {
         public event PropertyChangedEventHandler PropertyChanged;
 
         [NotifyPropertyChangedInvocator]
         public virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        public ByteEntry Parent { get; protected set; }
+        public void OnParentChanged(ByteEntry parent)
+        {
+            Parent = parent;
         }
     }
 

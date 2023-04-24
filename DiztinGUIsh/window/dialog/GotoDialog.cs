@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Windows.Forms;
 using Diz.Core.model.snes;
 using Diz.Core.util;
+using Diz.Cpu._65816;
 
 namespace DiztinGUIsh.window.dialog
 {
@@ -13,7 +14,7 @@ namespace DiztinGUIsh.window.dialog
         {
             InitializeComponent();
             Data = data;
-            textROM.Text = Util.ToHexString6(Data.ConvertPCtoSnes(offset));
+            textROM.Text = Util.ToHexString6(Data.GetSnesApi().ConvertPCtoSnes(offset));
             textPC.Text = Util.NumberToBaseString(offset, Util.NumberBase.Hexadecimal, 0);
         }
 
@@ -125,7 +126,7 @@ namespace DiztinGUIsh.window.dialog
         {
             UpdateTextChanged(textPC.Text, (finalText, offset, _) =>
             {
-                var snesAddress = Data.ConvertPCtoSnes(offset);
+                var snesAddress = Data.GetSnesApi().ConvertPCtoSnes(offset);
 
                 textPC.Text = finalText;
                 textROM.Text = Util.ToHexString6(snesAddress);

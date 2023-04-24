@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using Diz.Core.export;
 using Diz.Core.Interfaces;
+using Diz.Core.model.snes;
 using Diz.LogWriter.util;
 
 namespace Diz.LogWriter

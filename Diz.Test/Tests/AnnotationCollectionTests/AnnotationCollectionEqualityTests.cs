@@ -10,14 +10,14 @@ namespace Diz.Test.Tests.AnnotationCollectionTests
 {
     public class AnnotationCollectionEqualityTests
     {
-        public static TheoryData<(AnnotationCollection, AnnotationCollection, bool)> AnnotationEqualityTestData
+        public static TheoryData<(AnnotationCollection<Annotation>, AnnotationCollection<Annotation>, bool)> AnnotationEqualityTestData
         {
             get
             {
-                static AnnotationCollection OneComment() => new() {new Comment()};
-                static AnnotationCollection ZeroCount() => new();
+                static AnnotationCollection<Annotation> OneComment() => new() {new Comment()};
+                static AnnotationCollection<Annotation> ZeroCount() => new();
 
-                return new List<Func<(AnnotationCollection, AnnotationCollection, bool)>>
+                return new List<Func<(AnnotationCollection<Annotation>, AnnotationCollection<Annotation>, bool)>>
                 {
                     // comparisonItem1, comparisonItem2, shouldBeEqual
                     () => (null, null, true),
@@ -35,13 +35,13 @@ namespace Diz.Test.Tests.AnnotationCollectionTests
 
         [Theory]
         [MemberData(nameof(AnnotationEqualityTestData))]
-        public void TestAnnotationCollectionEquality((AnnotationCollection, AnnotationCollection, bool) harness)
+        public void TestAnnotationCollectionEquality((AnnotationCollection<Annotation>, AnnotationCollection<Annotation>, bool) harness)
         {
             var (collection1, collection2, expected) = harness;
             AssertEqualityBothWays(expected, collection1, collection2);
         }
 
-        private static void AssertEqualityBothWays(bool expectedEqual, AnnotationCollection o1, AnnotationCollection o2)
+        private static void AssertEqualityBothWays(bool expectedEqual, AnnotationCollection<Annotation> o1, AnnotationCollection<Annotation> o2)
         {
             // method 1
             {
@@ -58,19 +58,19 @@ namespace Diz.Test.Tests.AnnotationCollectionTests
             }
         }
 
-        private static void AssertEqualityBothWays(bool expectedEqual, AnnotationCollection o1, AnnotationCollection o2,
+        private static void AssertEqualityBothWays(bool expectedEqual, AnnotationCollection<Annotation> o1, AnnotationCollection<Annotation> o2,
             ByteEntry byteEntry1, ByteEntry byteEntry2)
         {
-            // note: AnnotationCollection.Equals() does NOT call EffectivelyEqual() by default
+            // note: AnnotationCollection<Annotation>.Equals() does NOT call EffectivelyEqual() by default
             if (expectedEqual)
             {
-                Assert.True(AnnotationCollection.EffectivelyEqual(o1, o2));
+                Assert.True(AnnotationCollection<Annotation>.EffectivelyEqual(o1, o2));
                 Assert.Equal(byteEntry1, byteEntry2);
                 Assert.Equal(byteEntry2, byteEntry1);
             }
             else
             {
-                Assert.False(AnnotationCollection.EffectivelyEqual(o1, o2));
+                Assert.False(AnnotationCollection<Annotation>.EffectivelyEqual(o1, o2));
                 Assert.NotEqual(byteEntry1, byteEntry2);
                 Assert.NotEqual(byteEntry2, byteEntry1);
             }

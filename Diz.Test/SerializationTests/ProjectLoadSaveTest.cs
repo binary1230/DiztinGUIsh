@@ -20,7 +20,7 @@ namespace Diz.Test.SerializationTests
             // use the sample data to fake a project
             var srcProject = BuildSampleProject2();
             
-            var expectedTitle = SampleRomData.GetSampleUtf8CartridgeTitle();
+            var expectedTitle = SampleRomByteSource.GetSampleUtf8CartridgeTitle();
             
             srcProject.Data.SnesAddressSpace.GetAnnotationCountInAllChildren<Comment>().Should().BeGreaterThan(0);
             srcProject.Data.SnesAddressSpace.GetAnnotationCountInAllChildren<Label>().Should().BeGreaterThan(0);
@@ -53,7 +53,7 @@ namespace Diz.Test.SerializationTests
         {
             var project2 = new Project
             {
-                Data = SampleRomData.CreateSampleData().Data,
+                Data = SnesSampleRomDataFactory.CreateSampleProject().Data,
             };
             
             project2.CacheVerificationInfo();
@@ -71,12 +71,12 @@ namespace Diz.Test.SerializationTests
         public static Project OpenProject(string openFile)
         {
             var projectFileManager = new ProjectFileManager();
-            var (project, warning) = projectFileManager.Open(openFile);
+            var openResult = projectFileManager.Open(openFile);
 
-            Assert.Equal("", warning);
-            Assert.True(project.Data.RomByteSource.Bytes.Count >= 0x1000 * 64);
+            Assert.Equal("", openResult.OpenResult.Warning);
+            Assert.True(openResult.Root.Project.Data.RomByteSource.Bytes.Count >= 0x1000 * 64);
             
-            return project;
+            return openResult.Root.Project;
         }
 
         [Fact(Skip = "Performance Test")]

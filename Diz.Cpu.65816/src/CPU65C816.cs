@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.IO;
+using Diz.Core;
 using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
@@ -18,7 +19,8 @@ public class Cpu65C816<TByteSource> : Cpu<TByteSource>
     ISnesIntermediateAddress,
     IInOutPointSettable,
     IInOutPointGettable,
-    IReadOnlyLabels
+    IReadOnlyLabels,
+    IAnnotationProvider
 {
     public override int Step(TByteSource data, int offset, bool branch, bool force, int prevOffset)
     {
@@ -199,8 +201,7 @@ public class Cpu65C816<TByteSource> : Cpu<TByteSource>
     // new code should be migrated to use this instead of GetSnesByte()
     private static ByteEntry GetByteEntrySnes(TByteSource data, int snesAddress)
     {
-        throw new NotImplementedException("must port from Diz 3.0");
-        // return data.BuildFlatByteEntryForSnes(snesAddress); // TODO: do this <---
+        return data.BuildFlatByteEntryForSnes(snesAddress); // TODO: do this <---
     }
     #endif
 

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows.Forms;
 using Diz.Core.model;
 using Diz.Core.model.snes;
+using Diz.Cpu._65816;
 
 // shows a collection of bank controls, so you can visualize the entire ROM
 
@@ -47,9 +48,9 @@ namespace DiztinGUIsh.window.usercontrols.visualizer.graphics
         {
             Debug.Assert(project != null);
 
-            var bankSizeBytes = Data.GetBankSize();
+            var bankSizeBytes = Data.GetSnesApi().GetBankSize();
 
-            for (var bank = 0; bank < Data.GetNumberOfBanks(); bank++)
+            for (var bank = 0; bank < Data.GetSnesApi().GetNumberOfBanks(); bank++)
             {
                 var bankOffset = bank * bankSizeBytes;
                 var bankName = Data.GetBankName(bank);

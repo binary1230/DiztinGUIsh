@@ -93,7 +93,7 @@ namespace Diz.Test.Tests.RomInterfaceTests
         {
             // use the sample data to fake a project
             var srcProject = LoadSaveTest.BuildSampleProject2();
-            var expectedTitle = SampleRomData.GetSampleUtf8CartridgeTitle();
+            var expectedTitle = SnesSampleRomDataFactory.GetSampleUtf8CartridgeTitle();
             TestRomCartTitle(srcProject, expectedTitle);
         }
         
@@ -115,7 +115,7 @@ namespace Diz.Test.Tests.RomInterfaceTests
         {
             // use the sample data to fake a project
             var srcProject = LoadSaveTest.BuildSampleProject2();
-            srcProject.Data.RomChecksum.Should().Be(srcProject.Data.ComputeChecksum(),
+            srcProject.Data.RomChecksum.Should().Be(srcProject.Data.GetSnesApi().ComputeChecksum(),
                 "checksum bytes in the ROM should match the computed checksum");
         }
 
@@ -145,7 +145,9 @@ namespace Diz.Test.Tests.RomInterfaceTests
             const uint expected4ByteChecksums = 0x788C8773;
             result.AllCheckBytes.Should().Be(expected4ByteChecksums);
             
-            var project = ImportUtils.ImportRomAndCreateNewProject(RomFileName);
+            // var project = ImportUtils.ImportRomAndCreateNewProject(RomFileName); // TODO: FIXME
+            Project project = null;
+            
             project.Should().NotBeNull("project should have loaded successfully");
             project.Data.GetRomByte(0xFFDC).Should().Be(0x73); // complement 1
             project.Data.GetRomByte(0xFFDD).Should().Be(0x87); // complement 2
@@ -167,20 +169,20 @@ namespace Diz.Test.Tests.RomInterfaceTests
             result.Complement.Should().Be((uint) complement);
             result.Checksum.Should().Be((uint) checksum);
 
-            project.Data.ComputeChecksum().Should().Be((ushort)checksum);
-            project.Data.ComputeIsChecksumValid().Should().Be(true);
+            project.Data.GetSnesApi().ComputeChecksum().Should().Be((ushort)checksum);
+            project.Data.GetSnesApi().ComputeIsChecksumValid().Should().Be(true);
 
-            var firstByte = project.Data[0x00];
+            var firstByte = project.Data.RomByteSource.Bytes[0x00].Byte;
             firstByte.Should().NotBe(0);
-            project.Data[0x00] = 0;
-            project.Data.ComputeIsChecksumValid().Should().Be(false);
-            project.Data.FixChecksum();
-            project.Data.ComputeIsChecksumValid().Should().Be(true);
+            project.Data.RomByteSource.Bytes[0x00].Byte = 0;
+            project.Data.GetSnesApi().ComputeIsChecksumValid().Should().Be(false);
+            project.Data.GetSnesApi().FixChecksum();
+            project.Data.GetSnesApi().ComputeIsChecksumValid().Should().Be(true);
             
-            project.Data[0x00] = firstByte;
-            project.Data.ComputeIsChecksumValid().Should().Be(false);
-            project.Data.FixChecksum();
-            project.Data.ComputeIsChecksumValid().Should().Be(true);
+            project.Data.RomByteSource.Bytes[0x00].Byte = firstByte;
+            project.Data.GetSnesApi().ComputeIsChecksumValid().Should().Be(false);
+            project.Data.GetSnesApi().FixChecksum();
+            project.Data.GetSnesApi().ComputeIsChecksumValid().Should().Be(true);
             
             // SNES docs dictate:
             // 15. Complement Check (0xFFDC, 0xFFDD)
@@ -212,7 +214,7 @@ namespace Diz.Test.Tests.RomInterfaceTests
         [Fact]
         public static void BugfixRemoveLabelWhenSnesAddressSpaceEmpty1()
         {
-            var project = SampleRomData.CreateSampleProject();
+            var project = SnesSampleRomDataFactory.CreateSampleProject();
             
             project.Data.Labels.Invoking(labelProvider=>labelProvider
                 .RemoveLabel(0xFF))

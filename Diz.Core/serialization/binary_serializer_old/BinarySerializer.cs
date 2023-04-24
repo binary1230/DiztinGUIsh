@@ -79,7 +79,7 @@
 //             // version 0 needs to convert PC to SNES for some addresses
 //             ByteUtil.AddressConverter converter = address => address;
 //             if (version == 0)
-//                 converter = project.Data.ConvertPCtoSnes;
+//                 converter = project.Data.GetSnesApi().ConvertPCtoSnes;
 //
 //             // read mode, speed, size
 //             var mode = (RomMapMode) data[HeaderSize];
