@@ -1,82 +1,186 @@
-﻿using System.ComponentModel;
+﻿using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using Diz.Controllers.interfaces;
+using Diz.Core.model;
 using Diz.Core.serialization;
 using Diz.Core.util;
+using Diz.Cpu._65816.import;
+using JetBrains.Annotations;
 
-namespace Diz.Controllers.controllers
+namespace Diz.Controllers.controllers;
+
+[SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
+public class ImportRomDialogController : IImportRomDialogController
 {
-    public class ImportRomDialogController
+    public IImportRomDialogView View { get; set; }
+    public ISnesRomImportSettingsBuilder Builder { get; }
+        
+    public event IImportRomDialogController.SettingsCreatedEvent OnBuilderInitialized;
+        
+    private readonly ICommonGui commonGui;
+
+    public int RomSettingsOffset
     {
-        public IImportRomDialogView View { get; set; }
-        public ImportRomSettingsBuilder Builder { get; private set; }
-
-        public delegate void SettingsCreatedEvent();
-        public event SettingsCreatedEvent OnBuilderInitialized;
-
-        public ImportRomSettings PromptUserForImportOptions(string romFilename)
+        get
         {
-            Builder = new ImportRomSettingsBuilder(romFilename);
-            return !PromptUserForOptions()
-                ? null 
-                : Builder.CreateSettings();
+            if (Builder.Input.AnalysisResults == null)
+                return -1;
+                
+            return RomUtil.GetRomSettingOffset(Builder.OptionSelectedRomMapMode);
         }
+    }
 
-        private bool PromptUserForOptions()
+    public IReadOnlyList<byte> RomBytes => 
+        Builder.Input.RomBytes;
+
+    public RomSpeed RomSpeed =>
+        Builder.Input.AnalysisResults?.RomSpeed ?? RomSpeed.Unknown;
+
+    public string CartridgeTitle => 
+        RomUtil.GetCartridgeTitleFromRom(RomBytes, RomSettingsOffset);
+
+    public string RomSpeedText => 
+        Util.GetEnumDescription(RomSpeed);
+        
+    public string GetDetectionMessage()
+    {
+        string msg = null;
+        if (Builder.Input.AnalysisResults is { DetectedRomMapModeCorrectly: true })
+            msg = RomMapModeText;
+        
+        return msg ?? "Couldn't auto detect ROM Map Mode!";
+    }
+
+    [CanBeNull]
+    public string RomMapModeText
+    {
+        get
         {
-            Debug.Assert(Builder != null);
+            var romMapModeTxt = Builder?.Input?.AnalysisResults?.RomMapMode;
+            return romMapModeTxt != null ? Util.GetEnumDescription(romMapModeTxt) : null;
+        }
+    }
+
+    public ImportRomDialogController(ICommonGui commonGui, IImportRomDialogView view, ISnesRomImportSettingsBuilder builder)
+    {
+        this.commonGui = commonGui;
+        Builder = builder;
             
-            OnBuilderInitialized?.Invoke();
-            Builder.ImportSettings.PropertyChanged += ImportSettingsOnPropertyChanged;
-            Refresh();
+        View = view;
+    }
 
-            var result = View.ShowAndWaitForUserToConfirmSettings();
+    public ImportRomSettings PromptUserForImportOptions(string romFilename)
+    {
+        return !PromptUserForOptions(romFilename)
+            ? null 
+            : Builder.GenerateSettings();
+    }
+
+    private string romFileNameAnalyzed = "";
+
+    private bool PromptUserForOptions(string romFilename)
+    {
+        Debug.Assert(Builder != null);
+     
+        romFileNameAnalyzed = romFilename;
+        ReAnalyze();
             
-            Builder.ImportSettings.PropertyChanged -= ImportSettingsOnPropertyChanged;
-            View = null;
+        Builder.PropertyChanged += BuilderOnPropertyChanged;
+        OnBuilderInitialized?.Invoke();
+
+        Refresh();
+        var result = View.ShowAndWaitForUserToConfirmSettings();
+        Refresh();
             
-            return result;
-        }
+        Builder.PropertyChanged -= BuilderOnPropertyChanged;
+        View = null;
+            
+        return result;
+    }
 
-        private void ImportSettingsOnPropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void ReAnalyze()
+    {
+        Builder.Analyze(romFileNameAnalyzed);
+    }
+
+    private void BuilderOnPropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        Refresh();
+    }
+
+    private bool IsOffsetInRange(int offset) => 
+        Builder.Input.RomBytes != null && offset > 0 && offset <= Builder.Input.RomBytes.Count;
+
+    public bool IsProbablyValidDetection() =>
+        Builder.Input.AnalysisResults != null &&
+        Builder.Input.AnalysisResults.RomSpeed != RomSpeed.Unknown &&
+        IsOffsetInRange(Builder.Input.RomSettingsOffset ?? -1);
+    
+    private void Refresh()
+    {
+        View?.RefreshUi();
+        SyncVectorTableEntriesFromGui();
+    }
+
+    private void SyncVectorTableEntriesFromGui()
+    {
+        Builder.OptionClearGenerateVectorTableLabels();
+        foreach (var vectorEntry in View.EnabledVectorTableEntries)
         {
-            Refresh();
+            Builder.OptionSetGenerateVectorTableLabelFor(vectorEntry, true);
         }
+    }
 
-        private void Refresh()
+    private bool Warn(string msg)
+    {
+        return commonGui.PromptToConfirmAction(msg +
+                                               "\nIf you proceed with this import, imported data might be wrong.\n" +
+                                               "Proceed anyway?\n\n (Experts only, otherwise say No)");
+    }
+
+    public bool Submit()
+    {
+        if (Builder == null)
         {
-            View?.RefreshUi();
-            UpdateVectorsFromView();
+            Warn("Internal error (couldn't build new ROM import settings). Aborting");
+            return false;
         }
 
-        private void UpdateVectorsFromView()
+        var analysisResults = Builder.Input.AnalysisResults;
+        if (analysisResults == null)
         {
-            Builder.VectorTableEntriesEnabled = ImportRomSettingsBuilder.GenerateVectors(
-                (i, j) => View?.GetVectorValue(i, j) ?? true
-            );
+            Warn("Internal error (Rom analysis results were empty). Aborting");
+            return false;
         }
-
-        private bool Warn(string msg)
+            
+        if (!analysisResults.DetectedRomMapModeCorrectly)
         {
-            return View.PromptToConfirmAction(msg +
-                                              "\nIf you proceed with this import, imported data might be wrong.\n" +
-                                              "Proceed anyway?\n\n (Experts only, otherwise say No)");
+            if (!Warn("ROM Map type couldn't be detected."))
+                return false;
         }
-
-        public bool Submit()
+        else if (analysisResults.RomMapMode != Builder.OptionSelectedRomMapMode)
         {
-            if (!Builder.DetectedMapMode.HasValue)
-            {
-                if (!Warn("ROM Map type couldn't be detected."))
-                    return false;
-            }
-            else if (Builder.DetectedMapMode.Value != Builder.ImportSettings.RomMapMode)
-            {
-                if (!Warn("The ROM map type selected is different than what was detected."))
-                    return false;
-            }
-
-            return true;
+            if (!Warn("The ROM map type selected is different than what was detected."))
+                return false;
         }
+
+        return true;
+    }
+
+    public int GetVectorTableValue(int whichTable, int whichEntry)
+    {
+        Debug.Assert(whichTable is 0 or 1);
+        var tableOffset = 0x10 * whichTable;
+
+        Debug.Assert(whichEntry is >= 0 and < 6);
+        var vectorEntry = 2 * whichEntry;
+
+        var baseAddr = RomSettingsOffset + 15;
+        var romOffset = baseAddr + tableOffset + vectorEntry;
+
+        var vectorValue = RomBytes[romOffset] + (RomBytes[romOffset + 1] << 8);
+        return vectorValue;
     }
 }

@@ -9,6 +9,7 @@ using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.model.snes;
+using Diz.Core.util;
 
 // NOTE: lots of these interfaces were created temporarily for major refactoring.
 // when that process is finished, we should probably take a pass here to simplify anything
@@ -104,7 +105,7 @@ namespace Diz.Controllers.interfaces
         void AutoStepHarsh(int offset);
         void AutoStepSafe(int offset);
         void Mark(int offset);
-        public void MarkMany(int offset, int whichIndex);
+        public void MarkMany(int offset, MarkCommand.MarkManyProperty whichIndex);
         
         void SetDataBank(int romOffset, int result);
         void SetDirectPage(int romOffset, int result);
@@ -162,10 +163,24 @@ namespace Diz.Controllers.interfaces
         void SetProject(string filename, Project project);
     }
 
-    public interface IMarkManyController : IController
+    public interface IMarkManyController<out TDataSource> : IController
     {
         IDataRange DataRange { get; }
-        IReadOnlySnesRom Data { get; }
+        TDataSource Data { get; }
         MarkCommand GetMarkCommand();
+    }
+    
+    public interface ILogCreatorSettingsEditorController : IController, ICloseHandler, INotifyPropertyChangedExt
+    {
+        ILogCreatorSettingsEditorView View { get; set; }
+    
+        LogWriterSettings Settings { get; set; }
+        
+        public string? KeepPathsRelativeToThisPath { get; set; }
+
+        bool PromptSetupAndValidateExportSettings();
+
+        bool EnsureSelectRealOutputDirectory(bool forcePrompt = false);
+        string GetSampleOutput();
     }
 }

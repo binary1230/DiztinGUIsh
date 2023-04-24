@@ -3,12 +3,22 @@ using System.Diagnostics;
 using System.IO;
 using Diz.Core.model;
 using Diz.Core.model.project;
-using Diz.Core.serialization.binary_serializer_old;
+// using Diz.Core.serialization.binary_serializer_old;
 using Diz.Core.serialization.xml_serializer;
 using Diz.Core.util;
 
 namespace Diz.Core.serialization
 {
+    public interface IAddRomDataCommand
+    {
+        public bool ShouldProjectCartTitleMatchRomBytes { get; set; }
+        public ProjectXmlSerializer.Root? Root { get; set; }
+        public Func<string, string>? GetNextRomFileToTry { get; set; }
+        public IMigrationRunner? MigrationRunner { get; set; }
+
+        public void TryReadAttachedProjectRom();
+    }
+    
     public class ProjectFileManager
     {
         public Func<string, string> RomPromptFn { get; set; }
@@ -35,7 +45,7 @@ namespace Diz.Core.serialization
                 throw new InvalidDataException(
                     "Internal error with deserialized data, either Project, Data, Session, or SnesAddressSpace failed to load correctly.");
 
-            xmlRoot.Project.Session = new ProjectSession(xmlRoot.Project)
+            xmlRoot.Project.Session = new ProjectSession(xmlRoot.Project, filename)
             {
                 ProjectFileName = filename
             };
@@ -83,8 +93,12 @@ namespace Diz.Core.serialization
 
         private ProjectSerializer GetSerializerForFormat(byte[] data)
         {
+            #if false
+            // obsolete binary loader, disabled for now. works just needs updating.
+            // this is for only loading way old file formats. newer stuff should never save to this. 
             if (BinarySerializer.IsBinaryFileFormat(data))
                 return new BinarySerializer();
+            #endif
 
             return CreateProjectXmlSerializer();
         }

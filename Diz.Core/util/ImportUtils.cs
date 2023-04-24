@@ -100,7 +100,7 @@ namespace Diz.Core.util
                 Data = new Data()
             };
 
-            project.Session = new ProjectSession(project)
+            project.Session = new ProjectSession(project, importSettings.RomFilename)
             {
                 ProjectFileName = "",
                 UnsavedChanges = true,

@@ -4,11 +4,11 @@ using System.ComponentModel.DataAnnotations;
 using System.Drawing;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using Diz.Controllers.interfaces;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.model.snes;
 using Diz.Core.util;
+using Diz.Cpu._65816;
 using JetBrains.Annotations;
 
 namespace Diz.Controllers.util
@@ -63,8 +63,8 @@ namespace Diz.Controllers.util
                 // NOTE: this does not handle instructions whose opcodes cross banks correctly.
                 // if we hit this situation, just return empty for the grid, it's likely real instruction won't do this?
                 var romOffset = ByteEntry.ParentIndex;
-                var len = Data.GetInstructionLength(romOffset);
-                return romOffset + len <= Data.GetRomSize() ? Data.GetInstruction(romOffset) : "";
+                var len = Data.GetSnesApi().GetInstructionLength(romOffset);
+                return romOffset + len <= Data.GetRomSize() ? Data.GetSnesApi().GetInstruction(romOffset) : "";
             }
         }
 
@@ -75,7 +75,7 @@ namespace Diz.Controllers.util
         {
             get
             {
-                var ia = Data.GetIntermediateAddressOrPointer(ByteEntry.ParentIndex);
+                var ia = Data.GetSnesApi().GetIntermediateAddressOrPointer(ByteEntry.ParentIndex);
                 return ia >= 0 ? Util.ToHexString6(ia) : "";
             }
         }

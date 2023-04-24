@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using Diz.Controllers.controllers;
 using Diz.Controllers.util;
+using Diz.Core.commands;
+using Diz.Core.Interfaces;
 using Diz.Core.util;
 
 namespace Diz.Controllers.interfaces
@@ -65,12 +67,15 @@ namespace Diz.Controllers.interfaces
         void SignalJobIsDone();
     }
 
-    public interface IMarkManyView : IViewer, IModalDialog
+    public interface IMarkManyView<TDataSource> : IViewer, IModalDialog 
+        where TDataSource : IRomSize
     {
-        int Property { get; }
-        int Column { set; } // TODO: make enum with different types supported.
-        IMarkManyController Controller { get; set; }
-        object GetFinalValue();
+        MarkCommand.MarkManyProperty Property { get; set; }
+        object GetPropertyValue();
+        IMarkManyController<TDataSource> Controller { get; set; }
+
+        void AttemptSetSettings(Dictionary<MarkCommand.MarkManyProperty, object> settings);
+        Dictionary<MarkCommand.MarkManyProperty, object> SaveCurrentSettings();
     }
 
     public interface IBytesGridViewer<TByteItem> : IRowBaseViewer<TByteItem>, IViewer
@@ -102,17 +107,45 @@ namespace Diz.Controllers.interfaces
         void ShowLineItemError(string exMessage, int errLine);
     }
     
+    public interface ICommonGui
+    {
+        bool PromptToConfirmAction(string msg);
+        
+        void ShowError(string msg);
+        void ShowWarning(string msg);
+        void ShowMessage(string msg);
+    }
+    
+    public interface ILogCreatorSettingsEditorView : IViewer, ICloseHandler
+    {
+        ILogCreatorSettingsEditorController Controller { get; set; }
+    
+        string? PromptForLogPathFromFileOrFolderDialog(bool askForFile);
+        bool PromptCreatePath(string buildFullOutputPath, string extraMsg);
+        
+        /// <summary>
+        /// Main method, return true if we showed the dialog and edited successfully.
+        /// </summary>
+        /// <returns></returns>
+        bool PromptEditAndConfirmSettings();
+    }
     
     public interface IImportRomDialogView
     {
-        bool PromptToConfirmAction(string msg);
+        IImportRomDialogController Controller { get; set; }
+        public List<string> EnabledVectorTableEntries { get; }
+        
         bool ShowAndWaitForUserToConfirmSettings();
-        ImportRomDialogController Controller { get; set; }
-        bool GetVectorValue(int i, int j);
         void RefreshUi();
     }
-    
-    public interface IDataGridEditorForm : IFormViewer, IProjectView
+
+    public interface IPromptHarshAutoStep
+    {
+        // probably collapse this back into IDataGridEditorForm or something like that.
+        public bool PromptHarshAutoStep(int offset, out int newOffset, out int count);
+    };
+
+    public interface IDataGridEditorForm : IFormViewer, IProjectView, IPromptHarshAutoStep
     {
         IMainFormController MainFormController { get; set; }
     }

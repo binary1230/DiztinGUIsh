@@ -31,6 +31,9 @@ namespace Diz.Core.util
             return mode == RomMapMode.LoRom ? 0x8000 : 0x10000;
         }
 
+        public static RomSpeed GetRomSpeed(RomMapMode mode, IReadOnlyList<byte> romBytes) =>
+            GetRomSpeed(GetRomSettingOffset(mode), romBytes);
+
         public static RomSpeed GetRomSpeed(int offset, IReadOnlyList<byte> romBytes) =>
             offset < romBytes.Count
                 ? (romBytes[offset] & 0x10) != 0 ? RomSpeed.FastRom : RomSpeed.SlowRom
@@ -43,7 +46,7 @@ namespace Diz.Core.util
         /// <param name="allRomBytes">All the bytes in a ROM</param>
         /// <param name="romSettingOffset">Offset of the start of the SNES header section (title info is before this)</param>
         /// <returns>UTF8 string of the title, padded with spaces</returns>
-        public static string GetCartridgeTitleFromRom(byte[] allRomBytes, int romSettingOffset) => 
+        public static string GetCartridgeTitleFromRom(IReadOnlyList<byte> allRomBytes, int romSettingOffset) => 
             GetCartridgeTitleFromBuffer(allRomBytes, GetCartridgeTitleStartingRomOffset(romSettingOffset));
 
         // input: ROM setting offset (pcOffset, NOT snes address)
@@ -56,7 +59,7 @@ namespace Diz.Core.util
         /// <param name="buffer">Array of bytes</param>
         /// <param name="index">Index into the array to start with</param>
         /// <returns>UTF8 string of the title, padded with spaces</returns>
-        public static string GetCartridgeTitleFromBuffer(byte[] buffer, int index = 0) => 
+        public static string GetCartridgeTitleFromBuffer(IReadOnlyList<byte> buffer, int index = 0) => 
             ByteUtil.ReadShiftJisEncodedString(buffer, index, LengthOfTitleName);
 
         public static int ConvertSnesToPc(int address, RomMapMode mode, int size)
@@ -332,7 +335,7 @@ namespace Diz.Core.util
             return rom;
         }
         
-        public static Dictionary<int, FlagType> GenerateHeaderFlags(int romSettingsOffset, byte[] romBytes)
+        public static Dictionary<int, FlagType> GenerateHeaderFlags(int romSettingsOffset, IReadOnlyList<byte> romBytes)
         {
             var flags = new Dictionary<int, FlagType>();
             

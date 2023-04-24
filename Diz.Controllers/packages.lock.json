@@ -319,6 +319,13 @@
           "Diz.Core.Interfaces": "[1.0.0, )"
         }
       },
+      "diz.import": {
+        "type": "Project",
+        "dependencies": {
+          "Diz.Core": "[3.0.0, )",
+          "Diz.Cpu.65816": "[1.0.0, )"
+        }
+      },
       "diz.logwriter": {
         "type": "Project",
         "dependencies": {

@@ -5,25 +5,35 @@ using System.Diagnostics;
 using System.IO;
 using Diz.Controllers.interfaces;
 using Diz.Controllers.util;
+using Diz.Core.commands;
 using Diz.Core.export;
-using Diz.Core.import;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.model.snes;
 using Diz.Core.serialization;
 using Diz.Core.util;
+using Diz.Cpu._65816;
+using Diz.Import.bizhawk;
+using Diz.Import.bsnes.tracelog;
+using Diz.Import.bsnes.usagemap;
 using Diz.LogWriter;
+using Diz.LogWriter.util;
 
 namespace Diz.Controllers.controllers
 {
     public class MainFormController : IMainFormController
     {
+        public IProjectView ProjectView { get; set; }
+        public IViewFactory ViewFactory { get; }
+        
         private FlagType currentMarkFlag = FlagType.Data8Bit;
         private int selectedSnesOffset;
         public ILongRunningTaskHandler.LongRunningTaskHandler TaskHandler => ProgressBarJob.RunAndWaitForCompletion;
 
         public event EventHandler Closed;
         
+        // TODO: need to think about routing this, because in Diz2.0, this is wrapped by MarkHistoryPoint().
+        //       maybe even consider removing this via dataGridEditorForm.SelectOffset() instead, remove this property.  
         public int SelectedSnesOffset
         {
             get => selectedSnesOffset;
@@ -31,7 +41,8 @@ namespace Diz.Controllers.controllers
             {
                 selectedSnesOffset = value;
                 
-                // TODO: event propagation/etc
+                // TODO: event propagation/etc, maybe:
+                // dataGridEditorForm.SelectOffset(destinationOffset, new ISnesNavigation.HistoryArgs {Description = "AutoStep (Harsh)"});
             }
         }
 
@@ -40,12 +51,18 @@ namespace Diz.Controllers.controllers
         public event IProjectController.ProjectChangedEvent ProjectChanged;
 
         private readonly IDataGridEditorForm dataGridEditorForm;
+        private readonly IControllerFactory controllerFactory;
 
-        public MainFormController(IDataGridEditorForm view)
+        // TODO: there's a lot to pull in / integrate / extract to Diz 2.0 brnaches's ProjectController class.
+        public MainFormController(
+            IDataGridEditorForm view,
+            IControllerFactory controllerFactory
+            )
         {
             Debug.Assert(view != null);
             dataGridEditorForm = view;
             
+            this.controllerFactory = controllerFactory;
             dataGridEditorForm.MainFormController = this;
             dataGridEditorForm.Closed += OnClosed;
         }
@@ -73,7 +90,7 @@ namespace Diz.Controllers.controllers
         public void DoLongRunningTask(Action task, string description = null)
         {
             if (dataGridEditorForm.TaskHandler != null)
-                dataGridEditorForm.TaskHandler(task, description);
+                dataGridEditorForm.TaskHandler(task, description, ViewFactory.GetProgressBarView());
             else
                 task();
         }
@@ -131,7 +148,7 @@ namespace Diz.Controllers.controllers
 
         public void ImportBizHawkCdl(string filename)
         {
-            BizHawkCdlImporter.Import(filename, Project.Data);
+            BizHawkCdlImporter.Import(filename, Project.Data.GetSnesApi());
 
             ProjectChanged?.Invoke(this, new IProjectController.ProjectChangedEventArgs()
             {
@@ -141,10 +158,11 @@ namespace Diz.Controllers.controllers
             });
         }
         
-        private static ImportRomDialogController SetupImportController(IProjectView projectView)
+        private IImportRomDialogController SetupImportController(IProjectView projectView)
         {
             // let the user select settings on the GUI
-            var importController = new ImportRomDialogController {View = projectView.GetImportView()};
+            // var importController = new ImportRomDialogController {View = projectView.GetImportView()};
+            var importController = controllerFactory.GetImportRomDialogController();
             importController.View.Controller = importController;
             return importController;
         }
@@ -177,21 +195,18 @@ namespace Diz.Controllers.controllers
             WriteAssemblyOutput(Project.LogWriterSettings);
         }
 
-        private void WriteAssemblyOutput(LogWriterSettings settings)
+        private void WriteAssemblyOutput(LogWriterSettings settings, bool showProgressBarUpdates = false)
         {
-            if (!RomDataPresent())
-                return;
-            
-            var lc = new LogCreator()
+            var lc = new LogCreator
             {
                 Settings = settings,
-                Data = Project.Data,
+                Data = new LogCreatorByteSource(Project.Data),
             };
 
             LogCreatorOutput.OutputResult result = null;
-            DoLongRunningTask(delegate { result = lc.CreateLog(); }, "Exporting assembly source code...");
+            DoLongRunningTask(() => result = lc.CreateLog(), "Exporting assembly source code...");
 
-            dataGridEditorForm.OnExportFinished(result);
+            ProjectView.OnExportFinished(result);
         }
 
         public void UpdateExportSettings(LogWriterSettings selectedSettings) =>
@@ -210,7 +225,7 @@ namespace Diz.Controllers.controllers
             if (!RomDataPresent())
                 return 0L;
             
-            var linesModified = BsnesUsageMapImporter.ImportUsageMap(File.ReadAllBytes(fileName), Project.Data);
+            var linesModified = BsnesUsageMapImporter.ImportUsageMap(File.ReadAllBytes(fileName), Project.Data.GetSnesApi());
 
             if (linesModified > 0)
                 MarkProjectAsUnsaved();
@@ -218,21 +233,22 @@ namespace Diz.Controllers.controllers
             return linesModified;
         }
 
+
         public long ImportBsnesTraceLogs(string[] fileNames)
         {
-            if (!RomDataPresent())
-                return 0L;
-            
-            var importer = new BsnesTraceLogImporter(Project.Data);
+            var importer = new BsnesTraceLogImporter(Project.Data.GetSnesApi());
 
             // TODO: differentiate between binary-formatted and text-formatted files
             // probably look for a newline within 80 characters
             // call importer.ImportTraceLogLineBinary()
 
+            var largeFilesReader = controllerFactory.GetLargeFileReaderProgressController();
+
             // caution: trace logs can be gigantic, even a few seconds can be > 1GB
             // inside here, performance becomes critical.
-            LargeFilesReader.ReadFilesLines(fileNames,
-                (line) => { importer.ImportTraceLogLine(line); });
+            largeFilesReader.Filenames = new List<string>(fileNames);
+            largeFilesReader.LineReadCallback = line => importer.ImportTraceLogLine(line);
+            largeFilesReader.Run();
 
             if (importer.CurrentStats.NumRomBytesModified > 0)
                 MarkProjectAsUnsaved();
@@ -245,7 +261,7 @@ namespace Diz.Controllers.controllers
             if (!RomDataPresent())
                 return 0L;
             
-            var importer = new BsnesTraceLogImporter(Project.Data);
+            var importer = new BsnesTraceLogImporter(Project.Data.GetSnesApi());
 
             foreach (var file in filenames)
             {
@@ -276,20 +292,24 @@ namespace Diz.Controllers.controllers
             Project = null;
         }
 
-        public int MarkMany(int markProperty, int markStart, object markValue, int markCount)
+        public int MarkMany(MarkCommand.MarkManyProperty markProperty, int markStart, object markValue, int markCount)
         {
-            if (!RomDataPresent() || Project?.Data == null)
-                return 0;
+            if (!RomDataPresent())
+                return -1;
+            
+            var snesApi = Project?.Data?.GetSnesApi();
+            if (snesApi == null)
+                return -1;
             
             var destination = markProperty switch
             {
-                0 => Project.Data.MarkTypeFlag(markStart, (FlagType) markValue, markCount),
-                1 => Project.Data.MarkDataBank(markStart, (int) markValue, markCount),
-                2 => Project.Data.MarkDirectPage(markStart, (int) markValue, markCount),
-                3 => Project.Data.MarkMFlag(markStart, (bool) markValue, markCount),
-                4 => Project.Data.MarkXFlag(markStart, (bool) markValue, markCount),
-                5 => Project.Data.MarkArchitecture(markStart, (Architecture) markValue, markCount),
-                _ => 0
+                MarkCommand.MarkManyProperty.Flag => snesApi.MarkTypeFlag(markStart, (FlagType) markValue, markCount),
+                MarkCommand.MarkManyProperty.DataBank => snesApi.MarkDataBank(markStart, (int) markValue, markCount),
+                MarkCommand.MarkManyProperty.DirectPage => snesApi.MarkDirectPage(markStart, (int) markValue, markCount),
+                MarkCommand.MarkManyProperty.MFlag => snesApi.MarkMFlag(markStart, (bool) markValue, markCount),
+                MarkCommand.MarkManyProperty.XFlag => snesApi.MarkXFlag(markStart, (bool) markValue, markCount),
+                MarkCommand.MarkManyProperty.CpuArch => snesApi.MarkArchitecture(markStart, (Architecture) markValue, markCount),
+                _ => -1
             };
 
             MarkProjectAsUnsaved();
@@ -319,7 +339,7 @@ namespace Diz.Controllers.controllers
 
         private int Step(int offset, bool branch)
         {
-            return Project?.Data?.Step(offset, branch, false, offset - 1) ?? 0;
+            return Project?.Data?.GetSnesApi()?.Step(offset, branch, false, offset - 1) ?? 0;
         }
 
         public void AutoStepSafe(int offset)
@@ -328,8 +348,8 @@ namespace Diz.Controllers.controllers
                 return;
             
             MarkProjectAsUnsaved();
-
-            var destinationOffset = DoAutoStep(offset, false, 0);
+            
+            var destinationOffset = Project?.Data?.GetSnesApi()?.AutoStepSafe(offset) ?? 0;
 
             if (MoveWithStep) 
                 SelectedSnesOffset = destinationOffset;
@@ -345,15 +365,13 @@ namespace Diz.Controllers.controllers
 
             MarkProjectAsUnsaved();
             
-            var destinationOffset = DoAutoStep(newOffset, true, count);
-            
+            var destinationOffset = Project.Data.GetSnesApi().AutoStepHarsh(newOffset, count);
+
             if (MoveWithStep) 
                 SelectedSnesOffset = destinationOffset;
-        }
-
-        private int DoAutoStep(int newOffset, bool harsh, int count)
-        {
-            return Project?.Data?.AutoStep(newOffset, harsh, count) ?? 0;
+            // dataGridEditorForm.SelectOffset(destinationOffset, new ISnesNavigation.HistoryArgs {Description = "AutoStep (Harsh)"});
+            
+            // UpdateUi_TimerAndPercent();
         }
 
         public void Mark(int offset)
@@ -362,7 +380,7 @@ namespace Diz.Controllers.controllers
                 return;
             
             MarkProjectAsUnsaved();
-            var newOffset = Project?.Data?.MarkTypeFlag(
+            var newOffset = Project?.Data?.GetSnesApi()?.MarkTypeFlag(
                 offset, CurrentMarkFlag, RomUtil.GetByteLengthForFlag(CurrentMarkFlag)) ?? -1;
             
             if (newOffset != -1)
@@ -374,7 +392,7 @@ namespace Diz.Controllers.controllers
             if (!RomDataPresent() || Project?.Data == null)
                 return -1;
 
-            var ia = Project.Data.GetIntermediateAddressOrPointer(offset);
+            var ia = Project.Data.GetSnesApi()?.GetIntermediateAddressOrPointer(offset) ?? -1;
             if (ia < 0)
                 return -1;
 
@@ -424,7 +442,7 @@ namespace Diz.Controllers.controllers
             return Project?.Data?.GetFlag(offset) == FlagType.Unreached;
         }
 
-        public void MarkMany(int offset, int whichIndex)
+        public void MarkMany(int offset, MarkCommand.MarkManyProperty whichIndex)
         {
             if (!RomDataPresent()) 
                 return;
@@ -435,7 +453,7 @@ namespace Diz.Controllers.controllers
 
             var destination = MarkMany(markCmd.Property, markCmd.Start, markCmd.Value, markCmd.Count);
 
-            if (MoveWithStep)
+            if (MoveWithStep && destination != -1)
                 SelectedSnesOffset = destination;
         }
 

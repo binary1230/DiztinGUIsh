@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Forms;
@@ -11,6 +12,7 @@ using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.util;
+using Diz.Cpu._65816;
 using Diz.LogWriter;
 using DiztinGUIsh.Properties;
 using DiztinGUIsh.util;
@@ -26,7 +28,7 @@ namespace DiztinGUIsh.window
         public VisualizerForm VisualForm { get; protected set; }
         
         private IMainFormController mainFormController;
-        public Project Project { get; protected set; }
+        public Project Project { get; set; }
 
         // not sure if this will be the final place this lives. OK for now. -Dom
         public IMainFormController MainFormController
@@ -241,7 +243,7 @@ namespace DiztinGUIsh.window
             if (!PromptForMisalignmentCheck())
                 return;
             
-            var count = Project.Data.FixMisalignedFlags();
+            var count = Project.Data.GetSnesApi().FixMisalignedFlags();
 
             if (count > 0)
                 MainFormController.MarkProjectAsUnsaved();
@@ -254,7 +256,7 @@ namespace DiztinGUIsh.window
             if (!PromptForInOutChecking()) 
                 return;
 
-            Project.Data.RescanInOutPoints();
+            Project.Data.GetSnesApi().RescanInOutPoints();
             MainFormController.MarkProjectAsUnsaved();
             
             ShowInfo("Scan complete!", "Done!");
@@ -489,15 +491,15 @@ namespace DiztinGUIsh.window
             MainFormController.Mark(SelectedSnesOffset);
         
         private void markManyToolStripMenuItem_Click(object sender, EventArgs e) => 
-            MainFormController.MarkMany(SelectedSnesOffset, 7);
+            MainFormController.MarkMany(SelectedSnesOffset, MarkCommand.MarkManyProperty.Flag);
         private void setDataBankToolStripMenuItem_Click(object sender, EventArgs e) => 
-            MainFormController.MarkMany(SelectedSnesOffset, 8);
+            MainFormController.MarkMany(SelectedSnesOffset, MarkCommand.MarkManyProperty.DataBank);
         private void setDirectPageToolStripMenuItem_Click(object sender, EventArgs e) => 
-            MainFormController.MarkMany(SelectedSnesOffset, 9);
+            MainFormController.MarkMany(SelectedSnesOffset, MarkCommand.MarkManyProperty.DirectPage);
         private void toggleAccumulatorSizeMToolStripMenuItem_Click(object sender, EventArgs e) => 
-            MainFormController.MarkMany(SelectedSnesOffset, 10);
+            MainFormController.MarkMany(SelectedSnesOffset, MarkCommand.MarkManyProperty.MFlag);
         private void toggleIndexSizeToolStripMenuItem_Click(object sender, EventArgs e) => 
-            MainFormController.MarkMany(SelectedSnesOffset, 11);
+            MainFormController.MarkMany(SelectedSnesOffset, MarkCommand.MarkManyProperty.XFlag);
         
         private void addCommentToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -670,14 +672,38 @@ namespace DiztinGUIsh.window
             return true;
         }
 
-        public MarkCommand PromptMarkMany(int offset, int whichIndex) => 
-            CreateMarkManyController(offset, whichIndex).GetMarkCommand();
-
-        private IMarkManyController CreateMarkManyController(int offset, int whichIndex)
+        public MarkCommand PromptMarkMany(int offset, MarkCommand.MarkManyProperty property)
         {
-            var markManyControllerFactory =
-                Service.Container.GetInstance<Func<int, int, IReadOnlySnesRom, IMarkManyController>>();
-            return markManyControllerFactory(offset, whichIndex, Project.Data);
+            var markManyController = CreateMarkManyController(offset, property);
+            var markCommand = markManyController.GetMarkCommand();
+
+            if (markCommand != null) 
+                SavedMarkManySettings = markManyController.Settings;
+
+            return markCommand;
+        }
+
+        // original 3.0 version, we should use this since it does the containerization stuff
+        // private IMarkManyController CreateMarkManyController(int offset, int whichIndex)
+        // {
+        //     var markManyControllerFactory =
+        //         Service.Container.GetInstance<Func<int, int, IReadOnlySnesRom, IMarkManyController>>();
+        //     return markManyControllerFactory(offset, whichIndex, Project.Data);
+        // }
+        
+        private Dictionary<MarkCommand.MarkManyProperty, object> SavedMarkManySettings { get; set; } = new();
+        
+        // ported from 2.0
+        private MarkManyController<ISnesData> CreateMarkManyController(int offset, MarkCommand.MarkManyProperty property)
+        {
+            // NOTE: in upstream 3.0 branch, replace this with dependency injection
+            var view = new MarkManyView<ISnesData>();
+            var markManyController = new MarkManyController<ISnesData>(offset, property, Project.Data.GetSnesApi(), view)
+            {
+                Settings = SavedMarkManySettings
+            };
+            markManyController.MarkManyView.Controller = markManyController;
+            return markManyController;
         }
 
         void IProjectView.ShowOffsetOutOfRangeMsg() => ShowOffsetOutOfRangeMsg();
@@ -780,6 +806,13 @@ namespace DiztinGUIsh.window
                     MainFormController.SetXFlag(offset, !Project.Data.GetXFlag(offset));
                     break;
             }
+        }
+
+        public void SelectOffset(int pcOffset, ISnesNavigation.HistoryArgs historyArgs = null)
+        {
+            // throw new NotImplementedException();
+            //TODO: implement new history save/navigaton stuff from Diz2.0 here
+            // 
         }
     }
 }

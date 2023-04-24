@@ -1,6 +1,6 @@
 ﻿namespace DiztinGUIsh.window.dialog
 {
-    partial class MarkManyView
+    partial class MarkManyView<TDataSource>
     {
         /// <summary>
         /// Required designer variable.
@@ -28,9 +28,9 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MarkManyView));
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MarkManyView<TDataSource>));
             this.label1 = new System.Windows.Forms.Label();
-            this.property = new System.Windows.Forms.ComboBox();
+            this.comboPropertyType = new System.Windows.Forms.ComboBox();
             this.label2 = new System.Windows.Forms.Label();
             this.flagCombo = new System.Windows.Forms.ComboBox();
             this.regValue = new System.Windows.Forms.TextBox();
@@ -46,7 +46,7 @@
             this.mxCombo = new System.Windows.Forms.ComboBox();
             this.archCombo = new System.Windows.Forms.ComboBox();
             this.radioPC = new System.Windows.Forms.RadioButton();
-            this.radioROM = new System.Windows.Forms.RadioButton();
+            this.radioSNES = new System.Windows.Forms.RadioButton();
             this.radioHex = new System.Windows.Forms.RadioButton();
             this.radioDec = new System.Windows.Forms.RadioButton();
             this.group.SuspendLayout();
@@ -64,19 +64,19 @@
             // 
             // property
             // 
-            this.property.FormattingEnabled = true;
-            this.property.Items.AddRange(new object[] {
+            this.comboPropertyType.FormattingEnabled = true;
+            this.comboPropertyType.Items.AddRange(new object[] {
             "Flag",
             "Data Bank",
             "Direct Page",
             "M Flag",
             "X Flag"});
-            this.property.Location = new System.Drawing.Point(134, 12);
-            this.property.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.property.Name = "property";
-            this.property.Size = new System.Drawing.Size(288, 23);
-            this.property.TabIndex = 1;
-            this.property.SelectedIndexChanged += new System.EventHandler(this.property_SelectedIndexChanged);
+            this.comboPropertyType.Location = new System.Drawing.Point(134, 12);
+            this.comboPropertyType.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.comboPropertyType.Name = "comboPropertyType";
+            this.comboPropertyType.Size = new System.Drawing.Size(288, 23);
+            this.comboPropertyType.TabIndex = 1;
+            this.comboPropertyType.SelectedIndexChanged += new System.EventHandler(this.property_SelectedIndexChanged);
             // 
             // label2
             // 
@@ -192,7 +192,7 @@
             this.group.Controls.Add(this.mxCombo);
             this.group.Controls.Add(this.archCombo);
             this.group.Controls.Add(this.radioPC);
-            this.group.Controls.Add(this.radioROM);
+            this.group.Controls.Add(this.radioSNES);
             this.group.Controls.Add(this.regValue);
             this.group.Controls.Add(this.textEnd);
             this.group.Controls.Add(this.label2);
@@ -262,22 +262,22 @@
             this.radioPC.Name = "radioPC";
             this.radioPC.Size = new System.Drawing.Size(75, 19);
             this.radioPC.TabIndex = 6;
-            this.radioPC.Text = "PC Offset";
+            this.radioPC.Text = "ROM File Offset";
             this.radioPC.UseVisualStyleBackColor = true;
             // 
-            // radioROM
+            // radioSNES
             // 
-            this.radioROM.AutoSize = true;
-            this.radioROM.Checked = true;
-            this.radioROM.Location = new System.Drawing.Point(205, 55);
-            this.radioROM.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.radioROM.Name = "radioROM";
-            this.radioROM.Size = new System.Drawing.Size(97, 19);
-            this.radioROM.TabIndex = 5;
-            this.radioROM.TabStop = true;
-            this.radioROM.Text = "ROM Address";
-            this.radioROM.UseVisualStyleBackColor = true;
-            this.radioROM.CheckedChanged += new System.EventHandler(this.radioROM_CheckedChanged);
+            this.radioSNES.AutoSize = true;
+            this.radioSNES.Checked = true;
+            this.radioSNES.Location = new System.Drawing.Point(205, 55);
+            this.radioSNES.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.radioSNES.Name = "radioSNES";
+            this.radioSNES.Size = new System.Drawing.Size(97, 19);
+            this.radioSNES.TabIndex = 5;
+            this.radioSNES.TabStop = true;
+            this.radioSNES.Text = "SNES Address";
+            this.radioSNES.UseVisualStyleBackColor = true;
+            this.radioSNES.CheckedChanged += new System.EventHandler(this.radioROM_CheckedChanged);
             // 
             // radioHex
             // 
@@ -316,10 +316,9 @@
             this.Controls.Add(this.group);
             this.Controls.Add(this.okay);
             this.Controls.Add(this.cancel);
-            this.Controls.Add(this.property);
+            this.Controls.Add(this.comboPropertyType);
             this.Controls.Add(this.label1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
-            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.Name = "MarkManyView";
             this.ShowInTaskbar = false;
@@ -335,7 +334,7 @@
         #endregion
 
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.ComboBox property;
+        private System.Windows.Forms.ComboBox comboPropertyType;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.ComboBox flagCombo;
         private System.Windows.Forms.TextBox regValue;
@@ -348,7 +347,7 @@
         private System.Windows.Forms.GroupBox group;
         private System.Windows.Forms.ComboBox archCombo;
         private System.Windows.Forms.RadioButton radioPC;
-        private System.Windows.Forms.RadioButton radioROM;
+        private System.Windows.Forms.RadioButton radioSNES;
         private System.Windows.Forms.RadioButton radioHex;
         private System.Windows.Forms.RadioButton radioDec;
         private System.Windows.Forms.ComboBox mxCombo;

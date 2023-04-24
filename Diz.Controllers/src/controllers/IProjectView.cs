@@ -1,30 +1,35 @@
 ﻿using System;
 using Diz.Controllers.interfaces;
 using Diz.Core.commands;
+using Diz.Core.model;
 using Diz.LogWriter;
 
 namespace Diz.Controllers.controllers
 {
-    public interface ILongRunningTaskHandler
+    public interface IMainGridWindowView : IProjectView, IFormViewer
     {
-        public delegate void LongRunningTaskHandler(Action task, string description = null);
-        LongRunningTaskHandler TaskHandler { get; }
+    
     }
     
-    public interface IProjectView : ILongRunningTaskHandler
+    public interface ILongRunningTaskHandler
     {
-        void OnProjectOpenWarning(string warningMsg);
+        public delegate void LongRunningTaskHandler(Action task, string description, IProgressView progressView);
+        LongRunningTaskHandler TaskHandler { get; }
+    }
+
+    public interface IProjectView : ILongRunningTaskHandler, ISnesNavigation
+    {
+        Project Project { get; set; }
         void OnProjectOpenFail(string errorMsg);
+        // void OnProjectSaved(); // TODO: Diz3 implement
         void OnExportFinished(LogCreatorOutput.OutputResult result);
         
         string AskToSelectNewRomFilename(string promptSubject, string promptText);
-        IImportRomDialogView GetImportView();
-
-        bool PromptHarshAutoStep(int offset, out int newOffset, out int count);
-        MarkCommand PromptMarkMany(int offset, int whichIndex);
+        void OnProjectOpenWarning(string warningMsg);
+        MarkCommand PromptMarkMany(int offset, MarkCommand.MarkManyProperty whichIndex);
         void ShowOffsetOutOfRangeMsg();
     }
-    
+
     public interface ISnesNavigation
     {
         public class HistoryArgs

@@ -56,8 +56,10 @@ namespace Diz.Controllers.controllers
 
         private void DoLongRunningTask(Action task, string description)
         {
+            IProgressView progressViewTodo = null; // TODO: redo code to get this from somewhere. Diz3 refactor
+            
             if (Handler.TaskHandler != null)
-                Handler.TaskHandler(task, description);
+                Handler.TaskHandler(task, description, progressViewTodo);
             else
                 task();
         }

@@ -1,5 +1,7 @@
 ﻿using System;
 using System.ComponentModel;
+using Diz.Controllers.controllers;
+using Diz.Controllers.util;
 using Diz.Core.datasubset;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
@@ -59,5 +61,24 @@ namespace Diz.Controllers.interfaces
     {
         Project GetLastOpenedProject();
         void OpenLastLoadedProject();
+    }
+    
+    
+    // note: this is an autofactory, so the names of the methods map to registrations (strings)
+    public interface IViewFactory
+    {
+        IImportRomDialogView GetImportRomView();
+        IProgressView GetProgressBarView();
+        ILogCreatorSettingsEditorView GetExportDisassemblyView();
+        ILabelEditorView GetLabelEditorView();
+        IMainGridWindowView GetMainGridWindowView();
+        IFormViewer GetAboutView();
+    }
+    
+    public interface IControllerFactory
+    {
+        ILogCreatorSettingsEditorController GetAssemblyExporterSettingsController();
+        IImportRomDialogController GetImportRomDialogController();
+        ILargeFilesReaderController GetLargeFileReaderProgressController();
     }
 }

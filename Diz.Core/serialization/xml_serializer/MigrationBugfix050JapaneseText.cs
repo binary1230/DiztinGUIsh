@@ -17,7 +17,7 @@ namespace Diz.Core.serialization.xml_serializer
         private bool previousCartTitleMatchState;
         private bool beforeAddRun;
 
-        public void OnLoadingBeforeAddLinkedRom(AddRomDataCommand romAddCmd)
+        public void OnLoadingBeforeAddLinkedRom(IAddRomDataCommand romAddCmd)
         {
             // this will have the loader skip checking the cart title name.
             // we'll down our own check later.
@@ -27,7 +27,7 @@ namespace Diz.Core.serialization.xml_serializer
             beforeAddRun = true;
         }
 
-        public void OnLoadingAfterAddLinkedRom(AddRomDataCommand romAddCmd)
+        public void OnLoadingAfterAddLinkedRom(IAddRomDataCommand romAddCmd)
         {
             var project = Setup(romAddCmd);
 
@@ -37,7 +37,7 @@ namespace Diz.Core.serialization.xml_serializer
             ApplyMitigation(project);
         }
 
-        private Project Setup(AddRomDataCommand romAddCmd)
+        private Project Setup(IAddRomDataCommand romAddCmd)
         {
             Debug.Assert(beforeAddRun);
 
