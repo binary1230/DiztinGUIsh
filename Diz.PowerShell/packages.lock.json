@@ -8,6 +8,12 @@
         "resolved": "2.2.0",
         "contentHash": "SKTmjt40sYqoDB3S7HFVUToUN/vl6Zrt+PuSHdjbQDlcBx0JAZBdS7BXVbVKyy+0iaaF3FBd4ZxspIlKQCC9Lw=="
       },
+      "LightInject": {
+        "type": "Direct",
+        "requested": "[6.4.0, )",
+        "resolved": "6.4.0",
+        "contentHash": "WjrY67fnaUJzBSnb7wiaZUOSl7gmxjfg+xo+GrHI55jz0YZR2b5ZB+lDOM5XDu2+2+/OnVT3y4+6BOv6xTqo9w=="
+      },
       "System.Management.Automation": {
         "type": "Direct",
         "requested": "[7.2.1, )",
@@ -84,11 +90,6 @@
         "dependencies": {
           "JetBrains.Profiler.Api": "1.1.8"
         }
-      },
-      "LightInject": {
-        "type": "Transitive",
-        "resolved": "6.4.0",
-        "contentHash": "WjrY67fnaUJzBSnb7wiaZUOSl7gmxjfg+xo+GrHI55jz0YZR2b5ZB+lDOM5XDu2+2+/OnVT3y4+6BOv6xTqo9w=="
       },
       "Microsoft.ApplicationInsights": {
         "type": "Transitive",
@@ -464,36 +465,38 @@
       "diz.core": {
         "type": "Project",
         "dependencies": {
-          "Diz.Core.Interfaces": "[1.0.0, )",
-          "ExtendedXmlSerializer": "[3.7.6, )",
-          "FluentValidation": "[10.3.6, )",
-          "JetBrains.Annotations": "[2021.3.0, )",
-          "JetBrains.Profiler.SelfApi": "[2.2.0, )",
-          "SharpZipLib": "[1.3.3, )",
-          "System.Diagnostics.Tracing": "[4.3.0, )",
-          "System.Resources.Extensions": "[6.0.0, )",
-          "System.Text.Encoding.CodePages": "[6.0.0, )"
+          "Diz.Core.Interfaces": "1.0.0",
+          "ExtendedXmlSerializer": "3.7.6",
+          "FluentValidation": "10.3.6",
+          "IX.Observable": "0.7.3",
+          "JetBrains.Annotations": "2021.3.0",
+          "JetBrains.Profiler.SelfApi": "2.2.0",
+          "LightInject": "6.4.0",
+          "SharpZipLib": "1.3.3",
+          "System.Diagnostics.Tracing": "4.3.0",
+          "System.Resources.Extensions": "6.0.0",
+          "System.Text.Encoding.CodePages": "6.0.0"
         }
       },
       "diz.core.interfaces": {
         "type": "Project",
         "dependencies": {
-          "IX.Observable": "[0.7.3, )"
+          "IX.Observable": "0.7.3"
         }
       },
       "diz.cpu.65816": {
         "type": "Project",
         "dependencies": {
-          "Diz.Core": "[3.0.0, )",
-          "Diz.Core.Interfaces": "[1.0.0, )"
+          "Diz.Core": "1.0.0",
+          "Diz.Core.Interfaces": "1.0.0"
         }
       },
       "diz.logwriter": {
         "type": "Project",
         "dependencies": {
-          "Diz.Core": "[3.0.0, )",
-          "Diz.Cpu.65816": "[1.0.0, )",
-          "LightInject": "[6.4.0, )"
+          "Diz.Core": "1.0.0",
+          "Diz.Cpu.65816": "1.0.0",
+          "LightInject": "6.4.0"
         }
       }
     }

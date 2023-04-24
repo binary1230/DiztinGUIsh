@@ -6,6 +6,26 @@ using Diz.Core.model;
 
 namespace Diz.Core.serialization.xml_serializer
 {
+    
+    public class ProjectOpenResult
+    {
+        public class Result
+        {
+            public string Warning { get; set; }
+        }
+
+        /// <summary>
+        /// Contains metadata from the operation of opening the file (not the file contents).
+        /// Contains things like non-fatal warnings, etc, anything we might want communicate to the user.
+        /// </summary>
+        public Result OpenResult { get; } = new();
+    
+        /// <summary>
+        /// The actual data for the root object that gets deserialized from the project file. Contains the Project
+        /// </summary>
+        public ProjectXmlSerializer.Root Root { get; set; }
+    }
+    
     public class ProjectXmlSerializer : ProjectSerializer
     {
         public const int FirstSaveFormatVersion = 100;   // NEVER CHANGE THIS ONE.

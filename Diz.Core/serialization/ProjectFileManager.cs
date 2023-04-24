@@ -158,4 +158,29 @@ namespace Diz.Core.serialization
 
         #endregion
     }
+    
+    
+    public interface IProjectFileManager
+    {
+        /// <summary>
+        /// A function that the project file manager calls if it needs to ask the user
+        /// to locate a ROM that matches a project file. If null, the check is skipped.
+        /// </summary>
+        Func<string, string>? RomPromptFn { get; set; }
+    
+        /// <summary>
+        /// Open a file from disk
+        /// </summary>
+        /// <param name="filename"></param>
+        /// <returns>Info about how it went, plus the data</returns>
+        ProjectOpenResult Open(string filename);
+    
+        /// <summary>
+        /// Save a project to disk
+        /// </summary>
+        /// <param name="project"></param>
+        /// <param name="filename"></param>
+        /// <returns>error msg. null if succeeded, otherwise a string with the error messages of why it can't open.</returns>
+        string? Save(Project project, string filename);
+    }
 }
