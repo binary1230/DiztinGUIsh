@@ -1,9 +1,7 @@
 ﻿using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using Diz.Core.export;
 using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
@@ -446,13 +444,13 @@ namespace Diz.Core.util
             };
         }
         
-        public static bool IsLocationPoint(this ILogCreatorDataSource data, int pointer, InOutPoint mustHaveFlag) =>
+        public static bool IsLocationPoint(this IInOutPointGettable data, int pointer, InOutPoint mustHaveFlag) =>
             (data.GetInOutPoint(pointer) & mustHaveFlag) != 0;
 
-        public static bool IsLocationAnEndPoint(this ILogCreatorDataSource data, int pointer) => 
+        public static bool IsLocationAnEndPoint(this IInOutPointGettable data, int pointer) => 
             IsLocationPoint(data, pointer, InOutPoint.EndPoint);
         
-        public static bool IsLocationAReadPoint(this ILogCreatorDataSource data, int pointer) => 
+        public static bool IsLocationAReadPoint(this IInOutPointGettable data, int pointer) => 
             IsLocationPoint(data, pointer, InOutPoint.ReadPoint);
     }
 }

@@ -1,24 +1,94 @@
-﻿using Diz.Core.export;
+﻿using System.Text;
+using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.util;
+using Diz.Cpu._65816;
+using Diz.LogWriter.util;
 
 namespace Diz.LogWriter
 {
-    internal static class LogCreatorExtensions
+    public static class LogCreatorExtensions
     {
-        public static string GetFormattedText(this ILogCreatorDataSource data, int offset, int bytes)
+        public static string CreateAssemblyFormattedTextLine(this ILogCreatorDataSource<IData> data, int offset, int count)
         {
-            var text = "db \"";
-            for (var i = 0; i < bytes; i++) 
-                text += (char) data.GetRomByte(offset + i);
-            
-            return text + "\"";
+            var rawStr = new StringBuilder();
+            for (var i = 0; i < count; i++)
+            {
+                rawStr.Append((char)(data.GetRomByte(offset + i) ?? 0));
+            }
+
+            return CreateAssemblyFormattedTextLine(rawStr.ToString());
         }
         
-        public static int GetLineByteLength(this ILogCreatorDataSource data, int offset, int romSizeMax,
+        public static string CreateAssemblyFormattedTextLine(string rawStr)
+        {
+            // important: Asar will not accept null characters printed inside quoted text. so we need to break up text lines.
+
+            bool IsPrintableAsciiCharacter(char x) => 
+                x >= 32 && x <= 127;
+
+            var outputStr = new StringBuilder("db ");
+            var inQuotedSection = false;
+
+            bool StartQuotedSectionIfNeeded(bool printedSomethingBeforeThis)
+            {
+                if (inQuotedSection)
+                    return false;
+
+                if (printedSomethingBeforeThis)
+                    outputStr.Append(", ");
+                
+                outputStr.Append('"');
+                inQuotedSection = true;
+
+                return true;
+            }
+
+            bool EndQuotedSectionIfNeeded()
+            {
+                if (!inQuotedSection)
+                    return false;
+                
+                outputStr.Append('"');
+                inQuotedSection = false;
+
+                return true;
+            }
+
+            var previouslyOutputConstant = false;
+
+            var i = 0;
+            foreach (var c in rawStr)
+            {
+                if (IsPrintableAsciiCharacter(c))
+                {
+                    StartQuotedSectionIfNeeded(i != 0);
+                    outputStr.Append(c);
+                } 
+                else
+                {
+                    if (EndQuotedSectionIfNeeded() || previouslyOutputConstant)
+                        outputStr.Append(", ");
+                        
+                    outputStr.Append('$');
+                    outputStr.Append(Util.NumberToBaseString(c, Util.NumberBase.Hexadecimal, 2));
+
+                    previouslyOutputConstant = true;
+                }
+
+                ++i;
+            }
+            
+            EndQuotedSectionIfNeeded();
+
+            return outputStr.ToString();
+        }
+        
+        public static int GetLineByteLength(this ILogCreatorDataSource<IData> data, int offset, int romSizeMax,
             int countPerLine)
         {
-            var flagType = data.GetFlag(offset);
+            var snesApi = data.Data.GetSnesApi();
+            var flagType = snesApi.GetFlag(offset);
 
             if (flagType == FlagType.Opcode)
                 return data.GetInstructionLength(offset);
@@ -32,7 +102,7 @@ namespace Diz.LogWriter
             while (
                 min < max &&
                 offset + min < romSizeMax &&
-                data.GetFlag(offset + min) == flagType &&
+                snesApi.GetFlag(offset + min) == flagType &&
                 data.Labels.GetLabelName(data.ConvertPCtoSnes(offset + min)) == "" &&
                 (offset + min) / bankSize == myBank
             ) min += step;
@@ -85,7 +155,7 @@ namespace Diz.LogWriter
             }
         }
 
-        public static string GeneratePointerStr(this ILogCreatorDataSource data, int offset, int bytes)
+        public static string GeneratePointerStr(this ISnesApi<IData> data, int offset, int bytes)
         {
             var ia = -1;
             string format = "", param = "";
@@ -119,7 +189,7 @@ namespace Diz.LogWriter
             return string.Format(format, param);
         }
         
-        public static string GetFormattedBytes(this ILogCreatorDataSource data, int offset, int step, int bytes)
+        public static string GetFormattedBytes(this IReadOnlyByteSource data, int offset, int step, int bytes)
         {
             var res = step switch
             {

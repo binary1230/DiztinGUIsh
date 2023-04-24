@@ -1,6 +1,4 @@
 ﻿using Diz.Core.Interfaces;
-using Diz.Core.model;
-using ICommentTextProvider = Diz.Core.Interfaces.ICommentTextProvider;
 
 namespace Diz.LogWriter.util;
 

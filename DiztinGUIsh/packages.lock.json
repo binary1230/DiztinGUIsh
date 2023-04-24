@@ -88,8 +88,8 @@
       },
       "LightInject": {
         "type": "Transitive",
-        "resolved": "6.3.5",
-        "contentHash": "ri0PjphQnzYeQIXbJj4dCe7wX6/3ZwcKlJO2uz5Y8MjoTAVkTx2V5gDLsVdc1a/6h2oQbapUVrJ74dtU9XsjPQ=="
+        "resolved": "6.4.0",
+        "contentHash": "WjrY67fnaUJzBSnb7wiaZUOSl7gmxjfg+xo+GrHI55jz0YZR2b5ZB+lDOM5XDu2+2+/OnVT3y4+6BOv6xTqo9w=="
       },
       "Microsoft.NETCore.Platforms": {
         "type": "Transitive",
@@ -331,7 +331,7 @@
         "type": "Project",
         "dependencies": {
           "Diz.Core": "[3.0.0, )",
-          "Diz.LogWriter": "[3.0.0, )"
+          "Diz.LogWriter": "[1.0.0, )"
         }
       },
       "diz.core": {
@@ -354,10 +354,19 @@
           "IX.Observable": "[0.7.3, )"
         }
       },
+      "diz.cpu.65816": {
+        "type": "Project",
+        "dependencies": {
+          "Diz.Core": "[3.0.0, )",
+          "Diz.Core.Interfaces": "[1.0.0, )"
+        }
+      },
       "diz.logwriter": {
         "type": "Project",
         "dependencies": {
-          "Diz.Core": "[3.0.0, )"
+          "Diz.Core": "[3.0.0, )",
+          "Diz.Cpu.65816": "[1.0.0, )",
+          "LightInject": "[6.4.0, )"
         }
       }
     }

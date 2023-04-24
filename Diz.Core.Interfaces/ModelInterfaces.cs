@@ -132,6 +132,12 @@ namespace Diz.Core.Interfaces
         public ObservableDictionary<int, string> Comments { get; }
     }
     
+    public interface ILabelService :
+        ILabelProvider,
+        IReadOnlyLabelProvider
+    {
+    }
+    
     public interface ILabelServiceWithTempLabels : 
         ILabelService,
         ITemporaryLabelProvider

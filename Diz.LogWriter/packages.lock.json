@@ -8,6 +8,12 @@
         "resolved": "2.1.2",
         "contentHash": "1sO441DFuueysHa9gDWpql+bra1wL9KBHAM823dHUHuBTJjKwnv4Dpr+/+nnZ6cdY3mECtbWoMrYgeTiKwJ8Rg=="
       },
+      "LightInject": {
+        "type": "Direct",
+        "requested": "[6.4.0, )",
+        "resolved": "6.4.0",
+        "contentHash": "WjrY67fnaUJzBSnb7wiaZUOSl7gmxjfg+xo+GrHI55jz0YZR2b5ZB+lDOM5XDu2+2+/OnVT3y4+6BOv6xTqo9w=="
+      },
       "ExtendedXmlSerializer": {
         "type": "Transitive",
         "resolved": "3.7.6",
@@ -62,11 +68,6 @@
         "dependencies": {
           "JetBrains.Profiler.Api": "1.1.8"
         }
-      },
-      "LightInject": {
-        "type": "Transitive",
-        "resolved": "6.3.5",
-        "contentHash": "ri0PjphQnzYeQIXbJj4dCe7wX6/3ZwcKlJO2uz5Y8MjoTAVkTx2V5gDLsVdc1a/6h2oQbapUVrJ74dtU9XsjPQ=="
       },
       "Microsoft.NETCore.Platforms": {
         "type": "Transitive",
@@ -310,6 +311,13 @@
         "type": "Project",
         "dependencies": {
           "IX.Observable": "[0.7.3, )"
+        }
+      },
+      "diz.cpu.65816": {
+        "type": "Project",
+        "dependencies": {
+          "Diz.Core": "[3.0.0, )",
+          "Diz.Core.Interfaces": "[1.0.0, )"
         }
       }
     }

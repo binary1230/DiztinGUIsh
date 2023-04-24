@@ -19,17 +19,8 @@ public class LogCreatorByteSource : ILogCreatorDataSource<IData>
     public int? GetRomWord(int offset) => Data.GetRomWord(offset);
     public int? GetRomLong(int offset) => Data.GetRomLong(offset);
     public int? GetRomDoubleWord(int offset) => Data.GetRomDoubleWord(offset);
-    public RomMapMode RomMapMode
-    {
-        get => Data.RomMapMode;
-        set => Data.RomMapMode = value;
-    }
-
-    public RomSpeed RomSpeed
-    {
-        get => Data.RomSpeed;
-        set => Data.RomSpeed = value;
-    }
+    public RomMapMode RomMapMode => Data.RomMapMode;
+    public RomSpeed RomSpeed => Data.RomSpeed;
 
     public IReadOnlyLabelProvider Labels => Data.Labels;
     public string GetCommentText(int snesAddress) => Data.GetCommentText(snesAddress);

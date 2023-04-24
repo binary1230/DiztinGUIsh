@@ -1,19 +1,22 @@
 ﻿using System.Collections.Generic;
-using Diz.Core.export;
-using Diz.Core.model;
+using Diz.Core.Interfaces;
+using Diz.LogWriter.util;
 
 namespace Diz.LogWriter
 {
     public class LabelTracker
     {
+
+        private readonly ILogCreatorForGenerator logCreator;
+        public ILogCreatorDataSource<IData> Data => logCreator?.Data;
+        public List<int> VisitedLabelSnesAddresses { get; } = new();
+        
+        private Dictionary<int, IReadOnlyLabel> cachedUnvisitedLabels;
+        
         public LabelTracker(ILogCreatorForGenerator logCreator)
         {
             this.logCreator = logCreator;
         }
-
-        private readonly ILogCreatorForGenerator logCreator;
-        public ILogCreatorDataSource Data => logCreator?.Data;
-        public List<int> VisitedLabelSnesAddresses { get; } = new();
 
         public Dictionary<int, IReadOnlyLabel> UnvisitedLabels
         {
@@ -24,8 +27,6 @@ namespace Diz.LogWriter
             }
         }
 
-        private Dictionary<int, IReadOnlyLabel> cachedUnvisitedLabels;
-
         public void OnLabelVisited(int snesAddress)
         {
             VisitedLabelSnesAddresses.Add(snesAddress);
@@ -34,7 +35,10 @@ namespace Diz.LogWriter
 
         private void CacheUnvisitedLabels()
         {
-            cachedUnvisitedLabels = new();
+            if (cachedUnvisitedLabels != null) // pretty sure this is the right thing to do?
+                return;
+            
+            cachedUnvisitedLabels = new Dictionary<int, IReadOnlyLabel>();
             if (VisitedLabelSnesAddresses == null)
                 return;
 
