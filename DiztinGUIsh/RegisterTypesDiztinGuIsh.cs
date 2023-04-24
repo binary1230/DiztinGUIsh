@@ -1,3 +1,4 @@
+using Diz.Controllers.controllers;
 using JetBrains.Annotations;
 using LightInject;
 using Diz.Controllers.interfaces;
@@ -17,7 +18,7 @@ namespace DiztinGUIsh;
 
 public static class DizAppServices
 {
-    public static IServiceFactory CreateServiceFactoryAndRegisterTypes()
+    public static IServiceContainer CreateServiceFactoryAndRegisterTypes()
     {
         var serviceProvider = Service.Container;
         RegisterDizUiServices(serviceProvider);
@@ -25,7 +26,7 @@ public static class DizAppServices
         return serviceProvider;
     }
 
-    public static void RegisterDizUiServices(IServiceRegistry serviceRegistry)
+    public static void RegisterDizUiServices(IServiceContainer serviceRegistry)
     {
         // register services in any Diz*dll's present.
         // seems to be a little unreliable at times
@@ -39,8 +40,20 @@ public static class DizAppServices
         // serviceRegistry.RegisterFrom<DizImportCompositionRoot>();
         // serviceRegistry.RegisterFrom<LogWriterServiceRegistration>();
         
-        // serviceRegistry.RegisterFrom<DizWinformsCompositionRoot>(); // TODO
+        // serviceRegistry.Register<IDizApp, DizApp>();
+        // TODO serviceRegistry.Register<ICommonGui, CommonGui>();
         
+        serviceRegistry.Register<IImportRomDialogView, ImportRomDialog>("ImportRomView");
+        serviceRegistry.Register<IProgressView, ProgressDialog>("ProgressBarView");
+        // TODO serviceRegistry.Register<ILogCreatorSettingsEditorView, LogCreatorSettingsEditorForm>("ExportDisassemblyView");
+        serviceRegistry.Register<ILabelEditorView, AliasList>("LabelEditorView");
+        // TODO serviceRegistry.Register<IMainGridWindowView, MainWindow>("MainGridWindowView");
+
+        // the (string) names of the views above will be mapped to the method names of the interface below.
+        // i.e. calling IViewFactory.GetLabelEditorView() will look for somthing named "LabelEditorView"
+        serviceRegistry.EnableAutoFactories();
+        serviceRegistry.RegisterAutoFactory<IViewFactory>();
+
 
         // scan ourselves last
         serviceRegistry.RegisterFrom<DizUiCompositionRoot>();

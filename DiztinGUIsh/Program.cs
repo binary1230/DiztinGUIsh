@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows.Forms;
 using Diz.Controllers.controllers;
 using Diz.Controllers.interfaces;
+using Diz.Controllers.services;
 using DiztinGUIsh.util;
 
 namespace DiztinGUIsh
@@ -31,12 +32,15 @@ namespace DiztinGUIsh
 
             var parsedArgs = ParseArgs(args);
             
-            var unused = DizAppServices.CreateServiceFactoryAndRegisterTypes();
-
+            var serviceRegistry = DizAppServices.CreateServiceFactoryAndRegisterTypes();
+            
+            serviceRegistry.RegisterFrom<DizControllersCompositionRoot>(); // TODO
+            
             // call before setting up any forms/GUI elements
             GuiUtil.SetupDpiStuff();
 
             Application.Run(new DizApplicationContext(parsedArgs)); // older
+
             // serviceFactory.GetInstance<IDizApp>().Run(openFile); // newer
         }
         
