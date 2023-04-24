@@ -7,6 +7,7 @@ using Diz.Controllers.interfaces;
 using Diz.Core;
 using Diz.Core.commands;
 using Diz.Core.export;
+using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.util;

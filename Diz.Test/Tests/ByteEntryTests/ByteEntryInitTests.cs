@@ -1,7 +1,6 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
-using Diz.Core.arch;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.util;

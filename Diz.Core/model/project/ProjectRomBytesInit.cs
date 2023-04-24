@@ -5,6 +5,8 @@ using System.IO;
 using Diz.Core.model.snes;
 using Diz.Core.serialization.xml_serializer;
 
+// TODO copy more
+
 namespace Diz.Core.model.project
 {
     /// <summary>
@@ -16,7 +18,7 @@ namespace Diz.Core.model.project
     ///
     /// This class is designed to open a ROM file on disk and safely copy it into a Project file, ensuring data integrity.
     /// </summary>
-    public class AddRomDataCommand
+    public class AddRomDataCommand // TODO : IAddRomDataCommand (probably)
     {
         public bool ShouldProjectCartTitleMatchRomBytes { get; set; } = true;
         public ProjectXmlSerializer.Root Root { get; }

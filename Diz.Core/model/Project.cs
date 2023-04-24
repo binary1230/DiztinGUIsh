@@ -4,18 +4,26 @@ using System.ComponentModel;
 using System.IO;
 using System.Xml.Serialization;
 using Diz.Core.export;
+using Diz.Core.Interfaces;
 using Diz.Core.model.snes;
 using Diz.Core.util;
 
 namespace Diz.Core.model
 {
     
+    public interface IProject : 
+        INotifyPropertyChanged, 
+        IProjectWithSession,
+        ISnesCachedVerificationInfo // see if we can get rid of this eventually. only needed for now for serialization
+    {
+        // much stuff removed from here that seems to no longer be needed
+    }
     
     /// <summary>
     /// Any public properties will be automatically serialized to XML unless noted.
     /// They will require a get AND set. Order is important. 
     /// </summary>
-    public class Project : INotifyPropertyChanged, IProjectWithSession
+    public class Project : IProject
     {
         /// <summary>
         /// RELATIVE PATH from ProjectDirectory to the original ROM file (.smc/.sfc/etc)
@@ -112,7 +120,7 @@ namespace Diz.Core.model
         private string internalRomGameName = "";
         private uint internalCheckSum;
         private LogWriterSettings logWriterSettings;
-        private Data? data;
+        private Data? data; // TODO: change to IData
         private IProjectSession? session;
 
         #endregion

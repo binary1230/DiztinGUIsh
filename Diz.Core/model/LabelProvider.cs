@@ -1,14 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Xml.Serialization;
-using Diz.Core.export;
+using Diz.Core.Interfaces;
 #if DIZ_3_BRANCH
 using Diz.Core.model.byteSources;
 #endif
 using Diz.Core.model.snes;
+using JetBrains.Annotations;
 
 namespace Diz.Core.model
 {
@@ -23,7 +23,7 @@ namespace Diz.Core.model
     // on top of SnesAddressSpace and add labels to just THAT.
     public abstract class LabelProviderBase
     {
-        public abstract Label GetLabel(int snesAddress);
+        [CanBeNull] public abstract IAnnotationLabel GetLabel(int snesAddress);
         
         public string GetLabelName(int snesAddress) => 
             GetLabel(snesAddress)?.Name ?? "";
@@ -31,7 +31,7 @@ namespace Diz.Core.model
         public string GetLabelComment(int snesAddress) => 
             GetLabel(snesAddress)?.Comment ?? "";
     }
-    
+
     public class LabelsServiceWithTemp : LabelProviderBase, ILabelServiceWithTempLabels, IEquatable<LabelsServiceWithTemp>
     {
         public LabelsServiceWithTemp(Data data)
@@ -56,11 +56,16 @@ namespace Diz.Core.model
         private ILabelService TemporaryProvider { get; }
 
 
-        // returns both real and temporary labels
-        IEnumerable<KeyValuePair<int, Label>> IReadOnlyLabelProvider.Labels => Labels;
+        // this isn't bulletproof, but the best we can do for now.
+        // better to replace this with observable collections or something later.
+        public event EventHandler OnLabelChanged;
 
-        public void AddTemporaryLabel(int snesAddress, Label label)
+        // returns both real and temporary labels
+        IEnumerable<KeyValuePair<int, IAnnotationLabel>> IReadOnlyLabelProvider.Labels => Labels;
+
+        public void AddTemporaryLabel(int snesAddress, IAnnotationLabel label)
         {
+            // TODO: this might be busted in Diz3, fix null checks.
             if (NormalProvider.GetLabel(snesAddress) == null && TemporaryProvider.GetLabel(snesAddress) == null)
                 TemporaryProvider.AddLabel(snesAddress, label);
         }
@@ -74,10 +79,11 @@ namespace Diz.Core.model
         // returns both real and temporary labels
         //
         // this method is unordered
-        public IEnumerable<KeyValuePair<int, Label>> Labels => 
+        public IEnumerable<KeyValuePair<int, IAnnotationLabel>> Labels => 
             NormalProvider.Labels.Concat(TemporaryProvider.Labels);
 
-        public override Label GetLabel(int snesAddress)
+        [CanBeNull]
+        public override IAnnotationLabel GetLabel(int snesAddress)
         {
             var normalExisting = NormalProvider.GetLabel(snesAddress);
             return normalExisting ?? TemporaryProvider.GetLabel(snesAddress);
@@ -87,6 +93,8 @@ namespace Diz.Core.model
         {
             NormalProvider.DeleteAllLabels();
             TemporaryProvider.DeleteAllLabels();
+            
+            OnLabelChanged?.Invoke(this, EventArgs.Empty);
         }
 
         public void RemoveLabel(int snesAddress)
@@ -94,20 +102,33 @@ namespace Diz.Core.model
             // we should only operate on real labels here. ignore temporary labels
             
             NormalProvider.RemoveLabel(snesAddress);
+            
+            OnLabelChanged?.Invoke(this, EventArgs.Empty);
         }
 
-        public void AddLabel(int snesAddress, Label labelToAdd, bool overwrite = false)
+        public void AddLabel(int snesAddress, IAnnotationLabel labelToAdd, bool overwrite = false)
         {
             // we should only operate on real labels here. ignore temporary labels.
             // explicitly use AddTemporaryLabel() for temp stuff.
             
             NormalProvider.AddLabel(snesAddress, labelToAdd, overwrite);
+            
+            OnLabelChanged?.Invoke(this, EventArgs.Empty);
         }
 
-        public void SetAll(Dictionary<int, Label> newLabels)
+        public void SetAll(Dictionary<int, IAnnotationLabel> newLabels)
         {
             ClearTemporaryLabels();
             NormalProvider.SetAll(newLabels);
+            
+            OnLabelChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void AppendLabels(Dictionary<int, IAnnotationLabel> newLabels)
+        {
+            NormalProvider.AppendLabels(newLabels);
+            
+            OnLabelChanged?.Invoke(this, EventArgs.Empty);
         }
         
         #region "Equality"
@@ -149,7 +170,10 @@ namespace Diz.Core.model
         #endregion
     }
 
-    #if DIZ_3_BRANCH
+#if DIZ_3_BRANCH
+    
+    // TODO: NEED some way to link IAnnotationLabel with Label/Annotation
+    // probably modify co/contrac-variance on the 2 and underlying generics. 
     public class ByteSourceLabelProvider : LabelProviderBase, ILabelService, IEquatable<ByteSourceLabelProvider>
     {
         public bool Equals(ByteSourceLabelProvider other)
@@ -190,8 +214,24 @@ namespace Diz.Core.model
             ByteSource = byteSource;
         }
 
-        public IEnumerable<KeyValuePair<int, Label>> Labels => 
-            ByteSource.GetAnnotationsIncludingChildrenEnumerator<Label>();
+        // not sure this conversion is right
+        // original:
+        // public IEnumerable<KeyValuePair<int, IAnnotationLabel>> Labels
+        // messed with:
+        public IEnumerable<KeyValuePair<int, IAnnotationLabel>> Labels
+        {
+            get
+            {
+                // this conversion being necessary probably indicates an inheritance/interface issue we should solve better.
+                // Label and IAnnotationLabel should be interchangeable but they're not. might be an issue with contravariance/covariance on these types.
+                // probably need an "in" or "out" somewhere in our generic definition to deal with variance
+                // see https://learn.microsoft.com/en-us/dotnet/standard/generics/covariance-and-contravariance
+                var filteredEnumerator = ByteSource.GetAnnotationsIncludingChildrenEnumerator<Label>()
+                    .Select(item => new KeyValuePair<int, IAnnotationLabel>(item.Key, item.Value));
+
+                return filteredEnumerator;
+            }
+        }
 
         public static bool IsLabel(Annotation annotation) => annotation.GetType() == typeof(Label);
         
@@ -205,7 +245,7 @@ namespace Diz.Core.model
             ByteSource.RemoveAllAnnotationsAt(snesAddress, IsLabel);
         }
 
-        public void SetAll(Dictionary<int, Label> newLabels)
+        public void SetAll(Dictionary<int, IAnnotationLabel> newLabels)
         {
             DeleteAllLabels();
             foreach (var (key, value) in newLabels)
@@ -213,10 +253,18 @@ namespace Diz.Core.model
                 AddLabel(key, value);
             }
         }
+        
+        public void AppendLabels(Dictionary<int, IAnnotationLabel> newLabels)
+        {
+            foreach (var key in newLabels.Keys)
+            {
+                AddLabel(key, newLabels[key]); // TODO: make sure this is right.
+            }
+        }
 
         public override Label GetLabel(int snesAddress) => ByteSource.GetOneAnnotation<Label>(snesAddress);
 
-        public void AddLabel(int snesAddress, Label labelToAdd, bool overwrite = false)
+        public void AddLabel(int snesAddress, IAnnotationLabel labelToAdd, bool overwrite = false)
         {
             Debug.Assert(labelToAdd != null);
             
@@ -224,9 +272,11 @@ namespace Diz.Core.model
                 RemoveLabel(snesAddress);
 
             var existing = ByteSource.GetOneAnnotation<Label>(snesAddress);
+            if (existing != null) 
+                return;
             
-            if (existing == null)
-                ByteSource.AddAnnotation(snesAddress, labelToAdd);
+            var asLabel = labelToAdd as Label; // TODO: this being needed indicates an underlying typing issue (probably with contra/co-variance, fix)
+            ByteSource.AddAnnotation(snesAddress, asLabel);
         }
     } 
     #endif
@@ -234,12 +284,12 @@ namespace Diz.Core.model
     public class LabelsCollection : LabelProviderBase, ILabelService, IEquatable<LabelsCollection>
     {
         // ReSharper disable once MemberCanBePrivate.Global
-        public Dictionary<int, Label> Labels { get; } = new();
+        public Dictionary<int, IAnnotationLabel> Labels { get; } = new();
         
         [XmlIgnore]
-        IEnumerable<KeyValuePair<int, Label>> IReadOnlyLabelProvider.Labels => Labels;
+        IEnumerable<KeyValuePair<int, IAnnotationLabel>> IReadOnlyLabelProvider.Labels => Labels;
 
-        public void AddLabel(int snesAddress, Label labelToAdd, bool overwrite = false)
+        public void AddLabel(int snesAddress, IAnnotationLabel labelToAdd, bool overwrite = false)
         {
             Debug.Assert(labelToAdd != null);
             
@@ -262,16 +312,21 @@ namespace Diz.Core.model
             Labels.Remove(snesAddress);
         }
 
-        public void SetAll(Dictionary<int, Label> newLabels)
+        public void SetAll(Dictionary<int, IAnnotationLabel> newLabels)
         {
             DeleteAllLabels();
+            AppendLabels(newLabels);
+        }
+
+        public void AppendLabels(Dictionary<int, IAnnotationLabel> newLabels)
+        {
             foreach (var key in newLabels.Keys)
             {
                 Labels.Add(key, newLabels[key]);
             }
         }
 
-        public override Label GetLabel(int snesAddress) => 
+        [CanBeNull] public override IAnnotationLabel GetLabel(int snesAddress) => 
             Labels.TryGetValue(snesAddress, out var label) ? label : null;
         
         #region "Equality"

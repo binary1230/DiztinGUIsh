@@ -101,7 +101,7 @@ namespace Diz.Test.Tests.RomInterfaceTests
             ByteUtil.ConvertUtf8ToShiftJisEncodedBytes(project.InternalRomGameName)
                 .Should().HaveCount(RomUtil.LengthOfTitleName,
                     "SNES cart name in header must be exactly this many bytes");
-
+            
             project.Data.CartridgeTitleName
                 .Should().Be(project.InternalRomGameName, "it should be identical to the cached name");
 

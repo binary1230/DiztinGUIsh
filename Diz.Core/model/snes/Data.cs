@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Xml.Serialization;
-using Diz.Core.arch;
 using Diz.Core.export;
+using Diz.Core.Interfaces;
 using Diz.Core.model.byteSources;
 using Diz.Core.util;
+using IX.Observable;
 using JetBrains.Annotations;
 
 namespace Diz.Core.model.snes
@@ -15,16 +17,24 @@ namespace Diz.Core.model.snes
     //
     // the underlying new ByteSource stuff it uses supports more, but right now, the rest of the app doesn't.
     // Data is the bridge between the old and new.
-    public class Data : ILogCreatorDataSource, ICpuOperableByteSource
+    public class Data : IData
+        // ILogCreatorDataSource,   // OLD. belongs not here but on ISnesData now.  (backport from Diz2 main branch april 2023) 
+        // ICpuOperableByteSource   // OLD. DONT USE ANYMORE. probably. (backport from Diz2 main branch april 2023)
     {
         // the parent of all our data, the SNES address space
         public ByteSource SnesAddressSpace { get; }
 
         #region Helper Access (Don't serialize)
-        
+
+        public IDataStoreProvider<IArchitectureApi> Apis { get; }
+        public IDataStoreProvider<IDataTag> Tags { get; }
         [XmlIgnore] public ILabelServiceWithTempLabels Labels { get; protected init; }
-        [XmlIgnore] IReadOnlyLabelProvider IReadOnlyLabels.Labels => Labels;
-        [XmlIgnore] ITemporaryLabelProvider ILogCreatorDataSource.TemporaryLabelProvider => Labels;
+        public Dictionary<int, IAnnotationLabel> LabelsSerialization { get; }
+        public ObservableDictionary<int, string> Comments { get; }
+        
+        // OLD stuff,moved to ILogCreatorDataSource/LogCreatorByteSource
+        // [XmlIgnore] IReadOnlyLabelProvider IReadOnlyLabels.Labels => Labels;
+        // [XmlIgnore] ITemporaryLabelProvider ILogCreatorDataSource.TemporaryLabelProvider => Labels;
 
         // cached access to stuff that livers in SnesAddressSpace. convenience only.
         [XmlIgnore] public ByteSource RomByteSource => 
@@ -64,7 +74,7 @@ namespace Diz.Core.model.snes
             SnesAddressSpace = snesAddressSpace;
         }
 
-        private byte[] GetRomBytes(int pcOffset, int count)
+        public byte[] GetRomBytes(int pcOffset, int count)
         {
             var output = new byte[count];
             for (var i = 0; i < output.Length; i++)
@@ -280,31 +290,6 @@ namespace Diz.Core.model.snes
             return romLong + (rb4Null << 24);
         }
         
-        public int GetIntermediateAddressOrPointer(int offset)
-        {
-            switch (GetFlag(offset))
-            {
-                case FlagType.Unreached:
-                case FlagType.Opcode:
-                    return GetIntermediateAddress(offset, true);
-                case FlagType.Pointer16Bit:
-                    int bank = GetDataBank(offset);
-                    var romWord = GetRomWord(offset);
-                    if (!romWord.HasValue)
-                        return -1;
-                    
-                    return (bank << 16) | (int)romWord;
-                case FlagType.Pointer24Bit:
-                case FlagType.Pointer32Bit:
-                    var romLong = GetRomLong(offset);
-                    if (!romLong.HasValue)
-                        return -1;
-                    
-                    return (int)romLong;
-            }
-            return -1;
-        }
-        
         // NOTE: technically not always correct. banks wrap around so, theoretically we should check what operation
         // we're doing and wrap to the beginning of the bank. for now.... just glossing over it, bigger fish to fry.
         // "past me" apologizes to 'future you' for this if you got hung up here.
@@ -338,114 +323,6 @@ namespace Diz.Core.model.snes
             return RomUtil.ConvertPCtoSnes(pcOffset, RomMapMode, RomSpeed);
         }
 
-        private Cpu CpuAt(int offset) => new CpuDispatcher().Cpu(this, offset); 
-
-        public int Step(int offset, bool branch, bool force, int prevOffset)
-        {
-            return CpuAt(offset).Step(this, offset, branch, force, prevOffset);
-        }
-
-        public int PerformActionOnRange(Action<int> markAction, int offset, int count)
-        {
-            int i, size = GetRomSize();
-            for (i = 0; i < count && offset + i < size; i++) 
-                markAction(offset + i);
-            
-            return offset + i < size ? offset + i : size - 1;
-        }
-
-        public int MarkTypeFlag(int offset, FlagType type, int count) => PerformActionOnRange(i => SetFlag(i, type), offset, count);
-        public int MarkDataBank(int offset, int db, int count) => 
-            PerformActionOnRange(i => SetDataBank(i, db), offset, count);
-        public int MarkDirectPage(int offset, int dp, int count) => 
-            PerformActionOnRange(i => SetDirectPage(i, dp), offset, count);
-        public int MarkXFlag(int offset, bool x, int count) => 
-            PerformActionOnRange(i => SetXFlag(i, x), offset, count);
-        public int MarkMFlag(int offset, bool m, int count) => 
-            PerformActionOnRange(i => SetMFlag(i, m), offset, count);
-        public int MarkArchitecture(int offset, Architecture arch, int count) => 
-            PerformActionOnRange(i => SetArchitecture(i, arch), offset, count);
-
-        public int GetInstructionLength(int offset) => 
-            CpuAt(offset).GetInstructionLength(this, offset);
-
-        public int FixMisalignedFlags()
-        {
-            int count = 0, size = GetRomSize();
-
-            for (var i = 0; i < size; i++)
-            {
-                var flag = GetFlag(i);
-
-                switch (flag)
-                {
-                    case FlagType.Opcode:
-                    {
-                        int len = GetInstructionLength(i);
-                        for (var j = 1; j < len && i + j < size; j++)
-                        {
-                            if (GetFlag(i + j) != FlagType.Operand)
-                            {
-                                SetFlag(i + j, FlagType.Operand);
-                                count++;
-                            }
-                        }
-                        i += len - 1;
-                        break;
-                    }
-                    case FlagType.Operand:
-                        SetFlag(i, FlagType.Opcode);
-                        count++;
-                        i--;
-                        break;
-                    default:
-                    {
-                        if (RomUtil.GetByteLengthForFlag(flag) > 1)
-                        {
-                            int step = RomUtil.GetByteLengthForFlag(flag);
-                            for (int j = 1; j < step; j++)
-                            {
-                                if (GetFlag(i + j) == flag) 
-                                    continue;
-                                SetFlag(i + j, flag);
-                                count++;
-                            }
-                            i += step - 1;
-                        }
-
-                        break;
-                    }
-                }
-            }
-
-            return count;
-        }
-
-        public void RescanInOutPoints()
-        {
-            for (var i = 0; i < GetRomSize(); i++) 
-                ClearInOutPoint(i);
-
-            for (var i = 0; i < GetRomSize(); i++)
-            {
-                if (GetFlag(i) == FlagType.Opcode)
-                {
-                    CpuAt(i).MarkInOutPoints(this, i);
-                }
-            }
-        }
-
-        public int GetIntermediateAddress(int offset, bool resolve = false)
-        {
-            // FIX ME: log and generation of dp opcodes. search references
-            return CpuAt(offset).GetIntermediateAddress(this, offset, resolve);
-        }
-
-        public string GetInstruction(int offset)
-        {
-            return CpuAt(offset).GetInstruction(this, offset);
-        }
-
         public int GetNumberOfBanks()
         {
             return RomByteSource.Bytes.Count / GetBankSize();
@@ -462,14 +339,6 @@ namespace Diz.Core.model.snes
             var bankStartingPcOffset = bankIndex << 16;
             var bankSnesNumber = ConvertPCtoSnes(bankStartingPcOffset) >> 16;
             return bankSnesNumber;
-        }
-
-        public bool IsMatchingIntermediateAddress(int intermediateAddress, int addressToMatch)
-        {
-            var intermediateAddressOrPointer = GetIntermediateAddressOrPointer(intermediateAddress);
-            var destinationOfIa = ConvertSnesToPc(intermediateAddressOrPointer);
-
-            return destinationOfIa == addressToMatch;
         }
 
         #region Equality
@@ -497,11 +366,21 @@ namespace Diz.Core.model.snes
                 return hashCode;
             }
         }
+
+
+        public int Mark(Action<int> markAction, int offset, int count)
+        {
+            int i, size = GetRomSize();
+            for (i = 0; i < count && offset + i < size; i++) 
+                markAction(offset + i);
+            
+            return offset + i < size 
+                ? offset + i 
+                : size - 1;
+        }
+
         #endregion
 
-        public int AutoStep(int offset, bool harsh, int count) => 
-            CpuAt(offset).AutoStep(this, offset, harsh, count);
-        
         // TODO: this needs to go. used for tests to load in fake byte data
         // instead of reading from disk. we need to change this to just intercept somewhere
         // in the loading pipeline instead of here.
@@ -509,5 +388,8 @@ namespace Diz.Core.model.snes
         {
             return null; // NOP
         }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+        public IRomBytes<IRomByte> RomBytes { get; }
     }
 }

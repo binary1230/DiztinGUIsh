@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.Windows.Forms;
 using Diz.Controllers.interfaces;
+using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.util;
 
