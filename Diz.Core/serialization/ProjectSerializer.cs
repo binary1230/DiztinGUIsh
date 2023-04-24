@@ -44,10 +44,12 @@ namespace Diz.Core.serialization
         public MigrationRunner MigrationRunner =>
             migrationRunner ??= new MigrationRunner
             {
-                Migrations =
-                {
-                    new MigrationBugfix050JapaneseText()
-                }
+                // TODO: port over lots of new migration stuff from 2.0 branch.
+                //       register this with dependency injection, not hardcoding it here.
+                // Migrations =
+                // {
+                //     new MigrationBugfix050JapaneseText()
+                // }
             };
     }
 }

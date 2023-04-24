@@ -1,5 +1,6 @@
 ﻿using Diz.Controllers.controllers;
 using Diz.Controllers.interfaces;
+using Diz.Core.commands;
 using Diz.Core.Interfaces;
 using Diz.Core.model.byteSources;
 using JetBrains.Annotations;
@@ -33,16 +34,15 @@ namespace Diz.Controllers.services
             );
             
             serviceRegistry.Register<IStartFormController, StartFormController>();
-
-            // TODO
-            // serviceRegistry.Register<int, int, IReadOnlySnesRom, IMarkManyController>(
-            //     (factory, offset, whichIndex, data) =>
-            //     {
-            //         var view = factory.GetInstance<IMarkManyView>();
-            //         var markManyController = new MarkManyController(offset, whichIndex, data, view);
-            //         markManyController.MarkManyView.Controller = markManyController;
-            //         return markManyController;
-            //     });
+            
+            serviceRegistry.Register<int, MarkCommand.MarkManyProperty, IReadOnlySnesRom, IMarkManyController<IRomSize>>(
+                (factory, offset, whichIndex, data) =>
+                {
+                    var view = factory.GetInstance<IMarkManyView<IRomSize>>();
+                    var markManyController = new MarkManyController<IRomSize>(offset, whichIndex, data, view);
+                    markManyController.MarkManyView.Controller = markManyController;
+                    return markManyController;
+                });
             
             serviceRegistry.Register<IMainFormController, MainFormController>();
             

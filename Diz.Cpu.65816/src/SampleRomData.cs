@@ -6,15 +6,16 @@ using Diz.Core.util;
 
 namespace Diz.Cpu._65816;
 
-public class SampleData : Data
-{
-    // debug only: use this for the sample rom data to populate it's own bytes.
-    // NORMALLY on a project deserialized, we'd open the ROM file on disk and pt the bytes in RomBytes.
-    // for this, there is no ROM on disk, so we cheat and load our own bytes back in there.
-    // performance: this method is super-wasteful and inefficient but it's ok because it's only for testing.
-    public override byte[] GetOverriddenRomBytes() =>
-        SampleRomByteSource.Create().byteSource.Bytes.Select(entry => entry.Byte ?? 0).ToArray();
-}
+// OLD
+// public class SampleData : Data
+// {
+//     // debug only: use this for the sample rom data to populate it's own bytes.
+//     // NORMALLY on a project deserialized, we'd open the ROM file on disk and pt the bytes in RomBytes.
+//     // for this, there is no ROM on disk, so we cheat and load our own bytes back in there.
+//     // performance: this method is super-wasteful and inefficient but it's ok because it's only for testing.
+//     public override byte[] GetOverriddenRomBytes() =>
+//         SampleRomByteSource.Create().byteSource.Bytes.Select(entry => entry.Byte ?? 0).ToArray();
+// }
     
 public class SampleRomData
 {

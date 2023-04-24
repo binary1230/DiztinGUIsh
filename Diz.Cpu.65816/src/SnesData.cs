@@ -313,7 +313,6 @@ public class SnesApi : ISnesData
     }
 }
 
-/*
 public interface ISnesSampleProjectFactory : IProjectFactory
 {
     
@@ -340,7 +339,6 @@ public class SnesSampleProjectFactory : ISnesSampleProjectFactory
         return project;
     }
 }
-*/
 
 public static class SnesApiExtensions
 {

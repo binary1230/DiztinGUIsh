@@ -8,11 +8,6 @@ namespace Diz.Cpu._65816.import;
 
 // TODO: hook this up
 
-public interface IProjectImportDefaultSettingsFactory : IProjectImportSettingsFactory
-{
-    // we can replace this interface with a named service 
-}
-
 // TODO: diz3: hook this up to the compositionroot.
 // like this:
 // serviceRegistry.Register<ImportRomSettings, IProjectFactoryFromRomImportSettings>((factory, settings) =>
