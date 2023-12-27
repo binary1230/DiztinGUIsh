@@ -45,6 +45,8 @@ namespace Diz.Controllers.services
                 });
             
             serviceRegistry.Register<IMainFormController, MainFormController>();
+
+            serviceRegistry.Register<IControllerFactory, MainFormControllerFactory>();
             
             serviceRegistry.Register<IProjectLoader, ProjectFileLoader>();
             serviceRegistry.Decorate(

@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using Diz.Controllers.interfaces;
+using Diz.Controllers.util;
 using Diz.Core.commands;
 using Diz.Core.export;
 using Diz.Core.model;
@@ -23,6 +24,25 @@ using Diz.LogWriter.util;
 
 namespace Diz.Controllers.controllers
 {
+    public class MainFormControllerFactory : IControllerFactory
+    {
+        // temp, need to implement all this
+        public ILogCreatorSettingsEditorController GetAssemblyExporterSettingsController()
+        {
+            throw new NotImplementedException();
+        }
+
+        public IImportRomDialogController GetImportRomDialogController()
+        {
+            throw new NotImplementedException();
+        }
+
+        public ILargeFilesReaderController GetLargeFileReaderProgressController()
+        {
+            throw new NotImplementedException();
+        }
+    }
+    
     public class MainFormController : IMainFormController
     {
         public IProjectView ProjectView { get; set; }
@@ -55,7 +75,7 @@ namespace Diz.Controllers.controllers
         private readonly IDataGridEditorForm dataGridEditorForm;
         private readonly IControllerFactory controllerFactory;
 
-        // TODO: there's a lot to pull in / integrate / extract to Diz 2.0 brnaches's ProjectController class.
+        // TODO: there's a lot to pull in / integrate / extract to Diz 2.0 branch's ProjectController class.
         public MainFormController(
             IDataGridEditorForm view,
             IControllerFactory controllerFactory
