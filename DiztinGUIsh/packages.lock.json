@@ -38,8 +38,8 @@
       },
       "DynamicData": {
         "type": "Transitive",
-        "resolved": "7.1.1",
-        "contentHash": "Pc6J5bFnSxEa64PV2V67FMcLlDdpv6m+zTBKSnRN3aLon/WtWWy8kuDpHFbJlgXHtqc6Nxloj9ItuvDlvKC/8w==",
+        "resolved": "7.1.17",
+        "contentHash": "xCPDDyitEYMtLa+UN985RDQ4VgxLz3MgIjfQgIUC6sYFiO6S+WNTBa/BE6g7WDiz1XFe+JGIJF1SFX0ju2Yl8g==",
         "dependencies": {
           "System.Reactive": "5.0.0"
         }
@@ -346,19 +346,21 @@
           "Diz.Core": "[3.0.0, )",
           "Diz.Import": "[1.0.0, )",
           "Diz.LogWriter": "[1.0.0, )",
-          "DynamicData": "[7.1.1, )"
+          "DynamicData": "[7.1.17, )"
         }
       },
       "diz.core": {
         "type": "Project",
         "dependencies": {
           "Diz.Core.Interfaces": "[1.0.0, )",
+          "DynamicData": "[7.1.17, )",
           "ExtendedXmlSerializer": "[3.7.6, )",
           "FluentValidation": "[10.3.6, )",
           "JetBrains.Annotations": "[2021.3.0, )",
           "JetBrains.Profiler.SelfApi": "[2.2.0, )",
           "SharpZipLib": "[1.3.3, )",
           "System.Diagnostics.Tracing": "[4.3.0, )",
+          "System.Reactive": "[5.0.0, )",
           "System.Resources.Extensions": "[6.0.0, )",
           "System.Text.Encoding.CodePages": "[6.0.0, )"
         }

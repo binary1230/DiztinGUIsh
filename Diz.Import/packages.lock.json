@@ -8,6 +8,14 @@
         "resolved": "2.1.2",
         "contentHash": "1sO441DFuueysHa9gDWpql+bra1wL9KBHAM823dHUHuBTJjKwnv4Dpr+/+nnZ6cdY3mECtbWoMrYgeTiKwJ8Rg=="
       },
+      "DynamicData": {
+        "type": "Transitive",
+        "resolved": "7.1.17",
+        "contentHash": "xCPDDyitEYMtLa+UN985RDQ4VgxLz3MgIjfQgIUC6sYFiO6S+WNTBa/BE6g7WDiz1XFe+JGIJF1SFX0ju2Yl8g==",
+        "dependencies": {
+          "System.Reactive": "5.0.0"
+        }
+      },
       "ExtendedXmlSerializer": {
         "type": "Transitive",
         "resolved": "3.7.6",
@@ -188,6 +196,11 @@
           "Microsoft.NETCore.Targets": "1.1.3"
         }
       },
+      "System.Reactive": {
+        "type": "Transitive",
+        "resolved": "5.0.0",
+        "contentHash": "erBZjkQHWL9jpasCE/0qKAryzVBJFxGHVBAvgRN1bzM0q2s1S4oYREEEL0Vb+1kA/6BKb5FjUZMp5VXmy+gzkQ=="
+      },
       "System.Reflection": {
         "type": "Transitive",
         "resolved": "4.3.0",
@@ -296,12 +309,14 @@
         "type": "Project",
         "dependencies": {
           "Diz.Core.Interfaces": "[1.0.0, )",
+          "DynamicData": "[7.1.17, )",
           "ExtendedXmlSerializer": "[3.7.6, )",
           "FluentValidation": "[10.3.6, )",
           "JetBrains.Annotations": "[2021.3.0, )",
           "JetBrains.Profiler.SelfApi": "[2.2.0, )",
           "SharpZipLib": "[1.3.3, )",
           "System.Diagnostics.Tracing": "[4.3.0, )",
+          "System.Reactive": "[5.0.0, )",
           "System.Resources.Extensions": "[6.0.0, )",
           "System.Text.Encoding.CodePages": "[6.0.0, )"
         }
