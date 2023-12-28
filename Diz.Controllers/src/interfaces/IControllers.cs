@@ -112,6 +112,9 @@ namespace Diz.Controllers.interfaces
         void SetDirectPage(int romOffset, int result);
         void SetMFlag(int romOffset, bool value);
         void SetXFlag(int romOffset, bool value);
+        
+        void ToggleMFlag(int offset);
+        void ToggleXFlag(int offset);
     }
 
     public interface IExportDisassembly
@@ -145,6 +148,7 @@ namespace Diz.Controllers.interfaces
     public interface IMainFormController : 
         
         IFormController,
+        INotifyPropertyChangedExt,
         
         // TODO: shouldn't have the word 'Grid' in here for Main Form controller. refactor
         // either naming or functionality.

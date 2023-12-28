@@ -71,9 +71,12 @@ public static class DizAppServices
             typeof(IDataSubsetRomByteDataGridLoader<,>), 
             typeof(DataSubsetRomByteDataGridLoader<,>)
         );
-
-        serviceRegistry.Register<IBytesGridViewer<ByteEntry>, DataGridEditorControl>();
+        
+        // the "main window"
         serviceRegistry.Register<IDataGridEditorForm, DataGridEditorForm>();
+        
+        // the main window's data grid editor control (which views the actual data)
+        serviceRegistry.Register<IBytesGridViewer<ByteEntry>, DataGridEditorControl>();
 
         serviceRegistry.Register<IStartFormViewer, StartForm>("StartForm");
             

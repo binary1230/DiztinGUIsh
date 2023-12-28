@@ -44,7 +44,7 @@ namespace Diz.Controllers.controllers
         }
     }
     
-    public class MainFormController : IMainFormController
+    public class MainFormController : IMainFormController, INotifyPropertyChangedExt
     {
         public IProjectView ProjectView { get; set; }
         public IViewFactory ViewFactory { get; }
@@ -57,16 +57,27 @@ namespace Diz.Controllers.controllers
         
         // TODO: need to think about routing this, because in Diz2.0, this is wrapped by MarkHistoryPoint().
         //       maybe even consider removing this via dataGridEditorForm.SelectOffset() instead, remove this property.  
+        //      also in Diz3 we can have multiple windows open so, this needs to track the state of THIS window.
         public int SelectedSnesOffset
         {
             get => selectedSnesOffset;
             set
             {
-                selectedSnesOffset = value;
+                if (!this.SetField(ref selectedSnesOffset, value))
+                    return;
                 
-                // TODO: event propagation/etc, maybe:
-                // dataGridEditorForm.SelectOffset(destinationOffset, new ISnesNavigation.HistoryArgs {Description = "AutoStep (Harsh)"});
+                // this needs to come from somewhere.
+                // probably need to change the things calling this property to instead call a function that can take one of these.
+                var reason = new ISnesNavigation.HistoryArgs {Description = "Placeholder TODO"};
+                
+                dataGridEditorForm.SelectOffset(selectedSnesOffset, reason);
             }
+        }
+        
+        public event PropertyChangedEventHandler PropertyChanged;
+        public void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         public Data Data => Project?.Data;
@@ -527,22 +538,34 @@ namespace Diz.Controllers.controllers
     
         public void SetDataBank(int romOffset, int result)
         {
-            Data?.GetSnesApi().SetDataBank(romOffset, result);
+            Data?.GetSnesApi()?.SetDataBank(romOffset, result);
         }
     
         public void SetDirectPage(int romOffset, int result)
         {
-            Data?.GetSnesApi().SetDirectPage(romOffset, result);
+            Data?.GetSnesApi()?.SetDirectPage(romOffset, result);
         }
     
         public void SetMFlag(int romOffset, bool value)
         {
-            Data?.GetSnesApi().SetMFlag(romOffset, value);
+            Data?.GetSnesApi()?.SetMFlag(romOffset, value);
         }
     
         public void SetXFlag(int romOffset, bool value)
         {
-            Data?.GetSnesApi().SetXFlag(romOffset, value);
+            Data?.GetSnesApi()?.SetXFlag(romOffset, value);
+        }
+
+        public void ToggleMFlag(int offset)
+        {
+            var snesData = Data?.GetSnesApi();
+            snesData?.SetMFlag(offset, snesData.GetMFlag(offset));
+        }
+
+        public void ToggleXFlag(int offset)
+        {
+            var snesData = Data?.GetSnesApi();
+            snesData?.SetXFlag(offset, snesData.GetXFlag(offset));
         }
 
         public void ImportLabelsCsv(ILabelEditorView labelEditor, bool replaceAll)

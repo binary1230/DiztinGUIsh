@@ -488,6 +488,9 @@ namespace DiztinGUIsh.window.usercontrols
             if (!IsDataValid())
                 return;
 
+            // not sure this is the right thing. probably.
+            var offset = SelectedLargeIndex;
+
             switch (e.KeyCode)
             {
                 case Keys.Up:
@@ -521,6 +524,38 @@ namespace DiztinGUIsh.window.usercontrols
                 case Keys.C:
                     BeginEditingSelectionLabel();
                     e.Handled = true;
+                    break;
+                
+                // actions
+                case Keys.S:
+                    MainFormController.Step(offset);
+                    break;
+                case Keys.I:
+                    MainFormController.StepIn(offset);
+                    break;
+                case Keys.A:
+                    MainFormController.AutoStepSafe(offset);
+                    break;
+                case Keys.T:
+                    MainFormController.GoToIntermediateAddress(offset);
+                    break;
+                case Keys.U:
+                    MainFormController.GoToUnreached(true, true);
+                    break;
+                case Keys.H:
+                    MainFormController.GoToUnreached(false, false);
+                    break;
+                case Keys.N:
+                    MainFormController.GoToUnreached(false, true);
+                    break;
+                case Keys.K:
+                    MainFormController.Mark(offset);
+                    break;
+                case Keys.M:
+                    MainFormController.ToggleMFlag(offset);
+                    break;
+                case Keys.X:
+                    MainFormController.ToggleXFlag(offset);
                     break;
             }
 

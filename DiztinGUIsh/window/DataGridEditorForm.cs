@@ -66,6 +66,7 @@ namespace DiztinGUIsh.window
                 Data = MainFormController.Project?.Data,
             };
             dataGridEditorControl1.DataController = DataGridDataController;
+            dataGridEditorControl1.MainFormController = MainFormController;
             
             dataGridEditorControl1.SelectedOffsetChanged += DataGridEditorControl1OnSelectedOffsetChanged;
 
@@ -775,42 +776,6 @@ namespace DiztinGUIsh.window
 
         private void DataGridEditorForm_KeyDown(object sender, KeyEventArgs e)
         {
-            var offset = SelectedSnesOffset;
-                
-            switch (e.KeyCode)
-            {
-                // actions
-                case Keys.S:
-                    MainFormController.Step(offset);
-                    break;
-                case Keys.I:
-                    MainFormController.StepIn(offset);
-                    break;
-                case Keys.A:
-                    MainFormController.AutoStepSafe(offset);
-                    break;
-                case Keys.T:
-                    MainFormController.GoToIntermediateAddress(offset);
-                    break;
-                case Keys.U:
-                    MainFormController.GoToUnreached(true, true);
-                    break;
-                case Keys.H:
-                    MainFormController.GoToUnreached(false, false);
-                    break;
-                case Keys.N:
-                    MainFormController.GoToUnreached(false, true);
-                    break;
-                case Keys.K:
-                    MainFormController.Mark(offset);
-                    break;
-                case Keys.M:
-                    MainFormController.SetMFlag(offset, !Project.Data.GetSnesApi().GetMFlag(offset));
-                    break;
-                case Keys.X:
-                    MainFormController.SetXFlag(offset, !Project.Data.GetSnesApi().GetXFlag(offset));
-                    break;
-            }
         }
 
         public void SelectOffset(int pcOffset, ISnesNavigation.HistoryArgs historyArgs = null)
