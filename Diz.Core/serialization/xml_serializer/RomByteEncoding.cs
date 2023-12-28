@@ -12,29 +12,57 @@ namespace Diz.Core.serialization.xml_serializer
 {
     public class RomByteEncoding
     {
-        private static readonly IReadOnlyDictionary<char, FlagType> FlagEncodeTable = new Dictionary<char, FlagType>()
+        public class FlagEncodeEntry
         {
-            {'U', FlagType.Unreached},
-
-            {'+', FlagType.Opcode},
-            {'.', FlagType.Operand},
-
-            {'G', FlagType.Graphics},
-            {'M', FlagType.Music},
-            {'X', FlagType.Empty},
-            {'T', FlagType.Text},
-
-            {'A', FlagType.Data8Bit},
-            {'B', FlagType.Data16Bit},
-            {'C', FlagType.Data24Bit},
-            {'D', FlagType.Data32Bit},
-
-            {'E', FlagType.Pointer16Bit},
-            {'F', FlagType.Pointer24Bit},
-            {'H', FlagType.Pointer32Bit},
+            public char C;
+            public FlagType F;
         };
 
-        private readonly StringBuilder cachedPadSb = new StringBuilder(LineMaxLen);
+        // older? remove? or keep?
+        /*
+        {'U', FlagType.Unreached},
+
+        {'+', FlagType.Opcode},
+        {'.', FlagType.Operand},
+
+        {'G', FlagType.Graphics},
+        {'M', FlagType.Music},
+        {'X', FlagType.Empty},
+        {'T', FlagType.Text},
+
+        {'A', FlagType.Data8Bit},
+        {'B', FlagType.Data16Bit},
+        {'C', FlagType.Data24Bit},
+        {'D', FlagType.Data32Bit},
+
+        {'E', FlagType.Pointer16Bit},
+        {'F', FlagType.Pointer24Bit},
+        {'H', FlagType.Pointer32Bit},*/
+        
+        private static readonly IReadOnlyCollection<FlagEncodeEntry> FlagEncodeTable = 
+            new List<FlagEncodeEntry> 
+        {
+            new() {F = FlagType.Unreached, C = 'U'},
+
+            new() {F = FlagType.Opcode, C = '+'},
+            new() {F = FlagType.Operand, C = '.'},
+
+            new() {F = FlagType.Graphics, C = 'G'},
+            new() {F = FlagType.Music, C = 'M'},
+            new() {F = FlagType.Empty, C = 'X'},
+            new() {F = FlagType.Text, C = 'T'},
+
+            new() {F = FlagType.Data8Bit, C = 'A'},
+            new() {F = FlagType.Data16Bit, C = 'B'},
+            new() {F = FlagType.Data24Bit, C = 'C'},
+            new() {F = FlagType.Data32Bit, C = 'D'},
+
+            new() {F = FlagType.Pointer16Bit, C = 'E'},
+            new() {F = FlagType.Pointer24Bit, C = 'F'},
+            new() {F = FlagType.Pointer32Bit, C = 'G'},
+        };
+
+        private readonly StringBuilder cachedPadSb = new(LineMaxLen);
 
         private const int LineMaxLen = 9;
 
@@ -62,10 +90,10 @@ namespace Diz.Core.serialization.xml_serializer
             var found = false;
             foreach (var e in FlagEncodeTable)
             {
-                if (e.Key != flagTxt)
+                if (e.C != flagTxt)
                     continue;
 
-                newByte.TypeFlag = e.Value;
+                newByte.TypeFlag = e.F;
                 found = true;
                 break;
             }
@@ -115,11 +143,11 @@ namespace Diz.Core.serialization.xml_serializer
             var flagTxt = ' ';
             foreach (var e in FlagEncodeTable)
             {
-                if (e.Value != instance.TypeFlag) 
-                    continue;
-                
-                flagTxt = e.Key;
-                break;
+                if (e.F == instance.TypeFlag)
+                {
+                    flagTxt = e.C;
+                    break;
+                }
             }
 
             if (flagTxt == ' ')

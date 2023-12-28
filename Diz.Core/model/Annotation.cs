@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using Diz.Core.Interfaces;
 using Diz.Core.util;
 using JetBrains.Annotations;
+using System.Reactive;
 
 #if DIZ_3_BRANCH
 using Diz.Core.model.byteSources;
