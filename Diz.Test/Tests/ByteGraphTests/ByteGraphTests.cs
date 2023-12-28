@@ -126,26 +126,26 @@ namespace Diz.Test.Tests.ByteGraphTests
         [Fact]
         public static void TestRemoveAll()
         {
-            static void CreateSnesLabelAnnotations(SampleRomData sampleRomData, int i) =>
+            static void CreateSnesLabelAnnotations(Project sampleRomData, int i) =>
                 sampleRomData.Data
                     .SnesAddressSpace
                     .Bytes[0x808000 + i] = new ByteEntry {
-                    Annotations = new AnnotationCollection
+                    Annotations = new AnnotationCollection<Annotation>
                     {
                         new Label {Name = $"labelSNES_{i}"}
                     }
                 };
 
-            static void CreateRomLabelAnnotation(SampleRomData sampleRomData, int i) =>
+            static void CreateRomLabelAnnotation(Project sampleRomData, int i) =>
                 sampleRomData.Data
                     .RomByteSource
                     .Bytes[i]
-                    .Annotations = new AnnotationCollection
+                    .Annotations = new AnnotationCollection<Annotation>
                 {
                     new Label {Name = $"labelROM_{i}"}
                 };
 
-            var sampleData = SampleRomData.CreateSampleData();
+            var sampleData = SnesSampleRomDataFactory.CreateSampleProject();
 
             const int romOffset = 0x200; // random
 
@@ -160,8 +160,8 @@ namespace Diz.Test.Tests.ByteGraphTests
             // try removeAll() on the SNES address space, make sure it removes 2 of 3 labels we added.
             var originalSnesLabelCount = sampleData.Data.SnesAddressSpace.GetOnlyOwnAnnotations<Label>().Count();
             var originalRomLabelCount = sampleData.Data.RomByteSource.GetOnlyOwnAnnotations<Label>().Count();
-            sampleData.Data.SnesAddressSpace.RemoveAllAnnotationsAt(0x808000 + romOffset, NormalLabelProvider.IsLabel);
-            sampleData.Data.SnesAddressSpace.RemoveAllAnnotationsAt(0x808000 + romOffset+1, NormalLabelProvider.IsLabel);
+            sampleData.Data.SnesAddressSpace.RemoveAllAnnotationsAt(0x808000 + romOffset, ByteSourceLabelProvider.IsLabel);
+            sampleData.Data.SnesAddressSpace.RemoveAllAnnotationsAt(0x808000 + romOffset+1, ByteSourceLabelProvider.IsLabel);
             var modifiedSnesLabelCount = sampleData.Data.SnesAddressSpace.GetOnlyOwnAnnotations<Label>().Count();
             var modifiedRomLabelCount = sampleData.Data.RomByteSource.GetOnlyOwnAnnotations<Label>().Count();
             modifiedSnesLabelCount.Should().Be(originalSnesLabelCount - 2);

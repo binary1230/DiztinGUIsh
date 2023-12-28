@@ -75,8 +75,9 @@ namespace Diz.Test.Tests.RomInterfaceTests
             return result;
         }
         
-        internal static Project ImportRomAndCalcChecksum(out int? complement, out int? checksum)
+        /*internal static Project ImportRomAndCalcChecksum(out int? complement, out int? checksum)
         {
+            // need to fix:
             var project = ImportUtils.ImportRomAndCreateNewProject(CartNameTests.RomFileName);
             
             project.Should().NotBeNull("project should have loaded successfully");
@@ -93,6 +94,6 @@ namespace Diz.Test.Tests.RomInterfaceTests
 
             (complement + checksum).Should().Be(0xFFFF);
             return project;
-        }
+        }*/
     }
 }

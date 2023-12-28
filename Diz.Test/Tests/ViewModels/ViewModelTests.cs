@@ -81,7 +81,7 @@ namespace Diz.Test.Tests.ViewModels
         [Fact]
         void Test3()
         {
-            var sourceAnnotationCollection = new AnnotationCollection();
+            var sourceAnnotationCollection = new AnnotationCollection<Annotation>();
 
             var observableAnnotations = sourceAnnotationCollection
                 .ToObservableChangeSet()
@@ -150,7 +150,7 @@ namespace Diz.Test.Tests.ViewModels
         [Fact]
         void Test5()
         {
-            AnnotationCollection MakeAnnotations()
+            AnnotationCollection<Annotation> MakeAnnotations()
             {
                 return new()
                 {
