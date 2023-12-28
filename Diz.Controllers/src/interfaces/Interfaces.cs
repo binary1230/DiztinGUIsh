@@ -6,6 +6,7 @@ using Diz.Core.datasubset;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.model.snes;
+using DynamicData;
 
 namespace Diz.Controllers.interfaces
 {
@@ -38,8 +39,11 @@ namespace Diz.Controllers.interfaces
         public IBytesGridViewer<TItem> View { get; set; }
         public Data Data { get; set; }
     }
-    
-    public interface IProjectsManager : IProjects, IProjectLoadListener, ISampleProjectLoader, ILastProjectLoaded { }
+
+    public interface IProjectsManager : IProjects, IProjectLoadListener, ISampleProjectLoader, ILastProjectLoaded
+    {
+        SourceCache<Project, string>  LoadedProjects { get; }
+    }
 
     public interface IProjectLoadListener
     {

@@ -6,8 +6,19 @@ namespace Diz.Controllers.controllers
 {
     public class StartFormController : IStartFormController
     {
-        public IStartFormViewer View { get; }
+        private IProjectsManager projectManager;
 
+        public IProjectsManager ProjectManager
+        {
+            get => projectManager;
+            set
+            {
+                projectManager = value;
+                View.BindLoadedProjectsToList(ProjectManager.LoadedProjects);
+            }
+        }
+
+        public IStartFormViewer View { get; }
 
         public StartFormController(IStartFormViewer view)
         {

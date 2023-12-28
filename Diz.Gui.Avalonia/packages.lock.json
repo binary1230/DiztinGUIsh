@@ -775,7 +775,8 @@
         "dependencies": {
           "Diz.Core": "[3.0.0, )",
           "Diz.Import": "[1.0.0, )",
-          "Diz.LogWriter": "[1.0.0, )"
+          "Diz.LogWriter": "[1.0.0, )",
+          "DynamicData": "[7.1.1, )"
         }
       },
       "diz.core": {
@@ -826,9 +827,6 @@
           "Avalonia.ReactiveUI": "[0.10.11, )",
           "Diz.Controllers": "[3.0.0, )"
         }
-      },
-      "diztinguish": {
-        "type": "Project"
       }
     }
   }

@@ -1,7 +1,16 @@
 ﻿using System;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Reactive.Concurrency;
+using System.Reactive.Linq;
+using System.Threading;
 using System.Windows.Forms;
 using Diz.Controllers.interfaces;
+using Diz.Core.model;
+using DiztinGUIsh.util;
+using DynamicData;
+using IX.Observable;
 
 namespace DiztinGUIsh.window
 {
@@ -10,11 +19,6 @@ namespace DiztinGUIsh.window
         public StartForm()
         {
             InitializeComponent();
-
-            // TODO
-            /*var projectsBs = new BindingSource(ProjectsController.)
-            GuiUtil.BindListControl(comboBox1, DizApplication.App.ProjectsController, nameof(ProjectsController.Projects), bs));
-            GuiUtil.BindListControlToEnum<RomMapMode>(comboBox1, );*/
         }
 
         public string PromptForOpenFile()
@@ -27,6 +31,28 @@ namespace DiztinGUIsh.window
         }
 
         public event EventHandler<ProjectOpenEventArgs> ProjectOpenRequested;
+        public void BindLoadedProjectsToList(SourceCache<Project, string> loadedProjects)
+        {
+            // we might be able to extract/simplifuy this.
+            var loadedProjectsList = new BindingList<Project>();
+            var subscription = loadedProjects.Connect()
+                // .ObserveOn(new SynchronizationContextScheduler(SynchronizationContext.Current)) 
+                .Subscribe(changes =>
+                {
+                    foreach(var change in changes)
+                    {
+                        if(change.Reason is ChangeReason.Add or ChangeReason.Update)
+                        {
+                            loadedProjectsList.Add(change.Current);
+                        }
+                    }
+                });
+
+            var bindingSource = new BindingSource { DataSource = loadedProjectsList };
+            comboBox1.DataSource = bindingSource;
+            comboBox1.DisplayMember = "Session.ProjectFileName"; // Project.Session.ProjectFileName
+            comboBox1.ValueMember = "Session.ProjectFileName";
+        }
 
         private void openToolStripMenuItem_Click(object sender, EventArgs e)
         {

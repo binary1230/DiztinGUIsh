@@ -15,6 +15,9 @@
     </ItemGroup>
 
     <ItemGroup>
+      <PackageReference Include="DynamicData">
+        <Version>7.1.1</Version>
+      </PackageReference>
       <PackageReference Include="GitInfo">
         <Version>2.2.0</Version>
         <PrivateAssets>all</PrivateAssets>

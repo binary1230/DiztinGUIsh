@@ -42,7 +42,7 @@ namespace DiztinGUIsh
         public void Run(IDizApplication.Args args)
         {
             // kick us off with the home screen, this will return immediately
-            ControllersManager.ShowNewStartForm();
+            ControllersManager.ShowNewStartForm(ProjectsManager);
             
             // if we're automatically opening a previous project file, do it now.
             ProjectsManager.OpenProjectFile(args.FileToOpen);

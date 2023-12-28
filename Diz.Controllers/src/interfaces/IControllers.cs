@@ -47,6 +47,7 @@ namespace Diz.Controllers.interfaces
     public interface IStartFormController : IFormController
     {
         public IStartFormViewer View { get; }
+        IProjectsManager ProjectManager { get; set; }
     }
 
     public interface IProjectOpener

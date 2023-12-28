@@ -15,7 +15,7 @@ namespace Diz.Controllers.controllers
 
     public interface IRootControllerProvider
     {
-        void ShowNewStartForm();
+        void ShowNewStartForm(IProjectsManager projectsManager);
         void ShowNewProjectEditorForm(Project project);
     }
     
@@ -57,15 +57,16 @@ namespace Diz.Controllers.controllers
             ShowNewProjectEditorForm(BeforeFormShow);
         }
 
-        public void ShowNewStartForm()
+        public void ShowNewStartForm(IProjectsManager projectsManager)
         {
-            var controller = Service.Container.GetInstance<IStartFormController>();
+            var startFormController = Service.Container.GetInstance<IStartFormController>();
+            startFormController.ProjectManager = projectsManager;
             
             // controller.View.ProjectOpenRequested += (sender, e) => ProjectOpenRequested?.Invoke(sender, e);
             if (ProjectOpenRequested != null)
-                controller.View.ProjectOpenRequested += ProjectOpenRequested;
+                startFormController.View.ProjectOpenRequested += ProjectOpenRequested;
             
-            RegisterAndShowController(controller);
+            RegisterAndShowController(startFormController);
         }
 
         public void ShowNewProjectEditorForm(Action<IMainFormController> beforeShow = null)

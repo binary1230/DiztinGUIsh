@@ -4,7 +4,9 @@ using Diz.Controllers.controllers;
 using Diz.Controllers.util;
 using Diz.Core.commands;
 using Diz.Core.Interfaces;
+using Diz.Core.model;
 using Diz.Core.util;
+using DynamicData;
 
 namespace Diz.Controllers.interfaces
 {
@@ -25,7 +27,7 @@ namespace Diz.Controllers.interfaces
 
     public interface IStartFormViewer : IProjectOpenRequester, IFormViewer
     {
-        
+        void BindLoadedProjectsToList(SourceCache<Project, string> projectManagerLoadedProjects);
     }
 
     public record ProjectOpenEventArgs

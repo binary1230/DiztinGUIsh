@@ -11,6 +11,7 @@ using Diz.Controllers.interfaces;
 using Diz.Controllers.util;
 using Diz.Core.datasubset;
 using Diz.Core.model.byteSources;
+using Diz.Core.model.snes;
 using Diz.Core.util;
 using DiztinGUIsh.util;
 using UserControl = System.Windows.Forms.UserControl;
@@ -35,18 +36,47 @@ namespace DiztinGUIsh.window.usercontrols
             set
             {
                 if (DataController != null)
-                    DataController.PropertyChanged -= ControllerPropertyChanged;
+                    DataController.PropertyChanged -= DataControllerPropertyChanged;
 
                 dataController = value;
                 
                 if (DataController != null)
-                    DataController.PropertyChanged += ControllerPropertyChanged;
+                    DataController.PropertyChanged += DataControllerPropertyChanged;
 
                 RecreateTableAndData();
             }
         }
 
-        private void ControllerPropertyChanged(object sender, PropertyChangedEventArgs e)
+        // not sure this belongs here but, for now:
+        public IMainFormController MainFormController
+        {
+            get => mainFormController;
+            set
+            {
+                if (MainFormController != null)
+                    MainFormController.PropertyChanged -= MainFormControllerPropertyChanged;
+
+                mainFormController = value;
+                
+                if (MainFormController != null)
+                    MainFormController.PropertyChanged += MainFormControllerPropertyChanged;
+            }
+        }
+
+        private void MainFormControllerPropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            // not sure we want this function to exist? should we pick up the changes in another way?
+            
+            switch (e.PropertyName)
+            {
+                case nameof(MainFormController.SelectedSnesOffset):
+                    
+                    // DataController.DataSubset.SelectedLargeIndex = MainFormController.SelectedSnesOffset; // maybe?
+                    break;
+            }
+        }
+
+        private void DataControllerPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
             var rowsChanged = false;
 
@@ -95,6 +125,7 @@ namespace DiztinGUIsh.window.usercontrols
         }
 
         private List<ByteEntry> dataSource;
+        private IMainFormController mainFormController;
 
         public List<ByteEntry> DataSource
         {

@@ -10,6 +10,7 @@ using Diz.Controllers.interfaces;
 using Diz.Controllers.util;
 using Diz.Core.commands;
 using Diz.Core.export;
+using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.model.snes;

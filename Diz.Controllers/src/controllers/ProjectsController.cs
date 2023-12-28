@@ -1,11 +1,11 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Diz.Controllers.interfaces;
 using Diz.Core;
 using Diz.Core.model;
+using DynamicData;
 
 namespace Diz.Controllers.controllers
 {
@@ -16,7 +16,7 @@ namespace Diz.Controllers.controllers
     {
         private readonly IProjectLoader projectLoader;
 
-        public Dictionary<string, Project> LoadedProjects { get; } = new();
+        public SourceCache<Project, string> LoadedProjects { get; } = new(project => project.Session?.ProjectFileName);
         
         // this needs some rework, it's used all over the place in odd ways.
         public static string LastOpenedProjectFilename { get; set; }
@@ -37,15 +37,15 @@ namespace Diz.Controllers.controllers
         {
             if (string.IsNullOrEmpty(filename))
                 return null;
-            
-            if (LoadedProjects.ContainsKey(filename))
-                return LoadedProjects[filename];
+
+            if (LoadedProjects.Keys.Contains(filename))
+                return LoadedProjects.Lookup(filename).Value;
             
             var project = projectLoader.LoadProject(filename);
             if (project == null)
                 return null;
             
-            LoadedProjects.Add(filename, project);
+            LoadedProjects.AddOrUpdate(project);
             return project;
         }
 
@@ -60,8 +60,8 @@ namespace Diz.Controllers.controllers
         public Project GetLastOpenedProject()
         {
             // this is kinda messy/dumb, rethink.
-            Debug.Assert(LoadedProjects.Values.Count == 1);
-            return LoadedProjects.Values.Select(project => project).FirstOrDefault();
+            Debug.Assert(LoadedProjects.Count == 1);
+            return LoadedProjects.Items.Select(project => project).FirstOrDefault();
         }
         
         public void OpenProjectFile(string filename)
