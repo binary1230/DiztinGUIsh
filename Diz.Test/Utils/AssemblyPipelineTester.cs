@@ -1,25 +1,24 @@
 ﻿using Diz.Core.model.snes;
 
-namespace Diz.Test.Utils
+namespace Diz.Test.Utils;
+
+public class AssemblyPipelineTester
 {
-    public class AssemblyPipelineTester
+    public Data Source { get; init; }
+    public string ExpectedAsmOutput { get; init; }
+
+    public virtual void Test()
     {
-        public Data Source { get; init; }
-        public string ExpectedAsmOutput { get; init; }
+        var outputAsmToTest = LogWriterHelper.ExportAssembly(Source);
+        LogWriterHelper.AssertAssemblyOutputEquals(ExpectedAsmOutput, outputAsmToTest);
+    }
 
-        public virtual void Test()
+    public static AssemblyPipelineTester SetupFromResource(Data input, string expectedAsmOutputResource)
+    {
+        return new()
         {
-            var outputAsmToTest = LogWriterHelper.ExportAssembly(Source);
-            LogWriterHelper.AssertAssemblyOutputEquals(ExpectedAsmOutput, outputAsmToTest);
-        }
-
-        public static AssemblyPipelineTester SetupFromResource(Data input, string expectedAsmOutputResource)
-        {
-            return new()
-            {
-                Source = input,
-                ExpectedAsmOutput = EmbeddedResourceDataAttribute.ReadResource(expectedAsmOutputResource)
-            };
-        }
+            Source = input,
+            ExpectedAsmOutput = EmbeddedResourceDataAttribute.ReadResource(expectedAsmOutputResource)
+        };
     }
 }

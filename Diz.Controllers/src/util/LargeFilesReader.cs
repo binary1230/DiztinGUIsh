@@ -5,67 +5,66 @@ using Diz.Controllers.controllers;
 using Diz.Controllers.interfaces;
 using Diz.Core.util;
 
-namespace Diz.Controllers.util
+namespace Diz.Controllers.util;
+
+public class LargeFilesReader : ProgressBarWorker, ILargeFilesReaderController
 {
-    public class LargeFilesReader : ProgressBarWorker, ILargeFilesReaderController
+    public IReadOnlyCollection<string> Filenames { get; set; }
+    public Action<string> LineReadCallback { get; set; }
+
+    protected long SumFileLengthsInBytes { get; set; }
+    protected long BytesReadFromPreviousFiles { get; set; }
+
+    protected override void Thread_DoWork()
     {
-        public IReadOnlyCollection<string> Filenames { get; set; }
-        public Action<string> LineReadCallback { get; set; }
-
-        protected long SumFileLengthsInBytes { get; set; }
-        protected long BytesReadFromPreviousFiles { get; set; }
-
-        protected override void Thread_DoWork()
+        SumFileLengthsInBytes = 0L;
+        foreach (var filename in Filenames)
         {
-            SumFileLengthsInBytes = 0L;
-            foreach (var filename in Filenames)
-            {
-                SumFileLengthsInBytes += Util.GetFileSizeInBytes(filename);
-            }
-
-            BytesReadFromPreviousFiles = 0L;
-            foreach (var filename in Filenames)
-            {
-                using var fs = File.Open(filename, FileMode.Open, FileAccess.Read);
-                using var bs = new BufferedStream(fs);
-                using var sr = new StreamReader(bs);
-                string line;
-                while ((line = sr.ReadLine()) != null)
-                {
-                    LineReadCallback(line);
-                    UpdateProgress(fs.Position);
-                }
-
-                BytesReadFromPreviousFiles += fs.Length;
-            }
+            SumFileLengthsInBytes += Util.GetFileSizeInBytes(filename);
         }
 
-        private int previousProgress;
-
-        protected void UpdateProgress(long currentPositionInBytes)
+        BytesReadFromPreviousFiles = 0L;
+        foreach (var filename in Filenames)
         {
-            var percent = (BytesReadFromPreviousFiles + currentPositionInBytes) / (float)SumFileLengthsInBytes;
-            var progressValue = (int)(percent * 100);
+            using var fs = File.Open(filename, FileMode.Open, FileAccess.Read);
+            using var bs = new BufferedStream(fs);
+            using var sr = new StreamReader(bs);
+            string line;
+            while ((line = sr.ReadLine()) != null)
+            {
+                LineReadCallback(line);
+                UpdateProgress(fs.Position);
+            }
 
-            if (progressValue <= previousProgress)
-                return;
-
-            // don't do this too often, kinda slow due to thread synchronization.
-            base.UpdateProgress(progressValue);
-
-            previousProgress = progressValue;
-        }
-
-        public LargeFilesReader(IProgressView view)
-        {
-            View = view; // not sure this is the best place to put this
+            BytesReadFromPreviousFiles += fs.Length;
         }
     }
 
-    public interface ILargeFilesReaderController
+    private int previousProgress;
+
+    protected void UpdateProgress(long currentPositionInBytes)
     {
-        IReadOnlyCollection<string> Filenames { get; set; }
-        Action<string> LineReadCallback { get; set; }
-        void Run();
+        var percent = (BytesReadFromPreviousFiles + currentPositionInBytes) / (float)SumFileLengthsInBytes;
+        var progressValue = (int)(percent * 100);
+
+        if (progressValue <= previousProgress)
+            return;
+
+        // don't do this too often, kinda slow due to thread synchronization.
+        base.UpdateProgress(progressValue);
+
+        previousProgress = progressValue;
     }
+
+    public LargeFilesReader(IProgressView view)
+    {
+        View = view; // not sure this is the best place to put this
+    }
+}
+
+public interface ILargeFilesReaderController
+{
+    IReadOnlyCollection<string> Filenames { get; set; }
+    Action<string> LineReadCallback { get; set; }
+    void Run();
 }

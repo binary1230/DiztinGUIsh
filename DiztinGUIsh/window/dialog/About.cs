@@ -4,119 +4,118 @@ using System;
 using System.Reflection;
 using System.Windows.Forms;
 
-namespace DiztinGUIsh.window.dialog
+namespace DiztinGUIsh.window.dialog;
+
+partial class About : Form
 {
-    partial class About : Form
+    public About()
     {
-        public About()
-        {
-            InitializeComponent();
-            Init();
-        }
+        InitializeComponent();
+        Init();
+    }
 
-        private void Init()
-        {
-            Text = $"About {AssemblyTitle}";
-            labelProductName.Text = AssemblyProduct;
-            labelVersion.Text = $"Version {AssemblyVersion}";
-            labelCopyright.Text = AssemblyCopyright;
-            labelCompanyName.Text = AssemblyCompany;
-            textBoxDescription.Text = AssemblyDescription;
-        }
+    private void Init()
+    {
+        Text = $"About {AssemblyTitle}";
+        labelProductName.Text = AssemblyProduct;
+        labelVersion.Text = $"Version {AssemblyVersion}";
+        labelCopyright.Text = AssemblyCopyright;
+        labelCompanyName.Text = AssemblyCompany;
+        textBoxDescription.Text = AssemblyDescription;
+    }
 
-        #region Assembly Attribute Accessors
+    #region Assembly Attribute Accessors
 
-        public string AssemblyTitle
+    public string AssemblyTitle
+    {
+        get
         {
-            get
-            {
-                var attributes = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyTitleAttribute), false);
-                if (attributes.Length <= 0)
-                    return System.IO.Path.GetFileNameWithoutExtension(Assembly.GetExecutingAssembly().Location);
+            var attributes = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyTitleAttribute), false);
+            if (attributes.Length <= 0)
+                return System.IO.Path.GetFileNameWithoutExtension(Assembly.GetExecutingAssembly().Location);
                 
-                var titleAttribute = (AssemblyTitleAttribute)attributes[0];
-                return titleAttribute.Title != "" 
-                    ? titleAttribute.Title 
-                    : System.IO.Path.GetFileNameWithoutExtension(Assembly.GetExecutingAssembly().Location);
-            }
+            var titleAttribute = (AssemblyTitleAttribute)attributes[0];
+            return titleAttribute.Title != "" 
+                ? titleAttribute.Title 
+                : System.IO.Path.GetFileNameWithoutExtension(Assembly.GetExecutingAssembly().Location);
         }
+    }
 
-        private string AssemblyVersion =>
-            Assembly.GetExecutingAssembly()
-                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
-                ?.InformationalVersion ?? "";
+    private string AssemblyVersion =>
+        Assembly.GetExecutingAssembly()
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion ?? "";
 
-        public string AssemblyDescription
+    public string AssemblyDescription
+    {
+        get
         {
-            get
-            {
-                var assemblyDescription = Assembly.GetExecutingAssembly()
-                    .GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description ?? "";
+            var assemblyDescription = Assembly.GetExecutingAssembly()
+                .GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description ?? "";
                 
-                var description =
-                    $"{assemblyDescription}\r\n\r\nBuild info:\r\n"+
-                    $"Git branch: {ThisAssembly.Git.Branch}\r\n"+
-                    $"Git commit: {ThisAssembly.Git.Commit}\r\n"+
-                    $"Git repo URL: {ThisAssembly.Git.RepositoryUrl}\r\n"+
-                    $"Git tag: {ThisAssembly.Git.Tag}\r\n"+
-                    $"Git last commit date: {ThisAssembly.Git.CommitDate}\r\n"+
-                    $"Git IsDirty: {ThisAssembly.Git.IsDirtyString}\r\n"+
-                    $"Git Commits on top of base: {ThisAssembly.Git.Commits}\r\n"+
-                    "\r\n"+
-                    $"Assembly version: {AssemblyVersion}";
+            var description =
+                $"{assemblyDescription}\r\n\r\nBuild info:\r\n"+
+                $"Git branch: {ThisAssembly.Git.Branch}\r\n"+
+                $"Git commit: {ThisAssembly.Git.Commit}\r\n"+
+                $"Git repo URL: {ThisAssembly.Git.RepositoryUrl}\r\n"+
+                $"Git tag: {ThisAssembly.Git.Tag}\r\n"+
+                $"Git last commit date: {ThisAssembly.Git.CommitDate}\r\n"+
+                $"Git IsDirty: {ThisAssembly.Git.IsDirtyString}\r\n"+
+                $"Git Commits on top of base: {ThisAssembly.Git.Commits}\r\n"+
+                "\r\n"+
+                $"Assembly version: {AssemblyVersion}";
 
-                return description;
-                /*
-                var attributes = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyDescriptionAttribute), false);
-                var assembly = attributes.Length == 0 
-                    ? null 
-                    : (AssemblyDescriptionAttribute)attributes[0];
+            return description;
+            /*
+            var attributes = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyDescriptionAttribute), false);
+            var assembly = attributes.Length == 0
+                ? null
+                : (AssemblyDescriptionAttribute)attributes[0];
 
-                if (assembly == null)
-                    return "";
-                
-                #else
+            if (assembly == null)
                 return "";
-                #endif*/
-            }
-        }
 
-        public string AssemblyProduct
+            #else
+            return "";
+            #endif*/
+        }
+    }
+
+    public string AssemblyProduct
+    {
+        get
         {
-            get
-            {
-                var attributes = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyProductAttribute), false);
-                return attributes.Length == 0 ? "" : ((AssemblyProductAttribute)attributes[0]).Product;
-            }
+            var attributes = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyProductAttribute), false);
+            return attributes.Length == 0 ? "" : ((AssemblyProductAttribute)attributes[0]).Product;
         }
+    }
 
-        public string AssemblyCopyright
+    public string AssemblyCopyright
+    {
+        get
         {
-            get
-            {
-                var attributes = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyCopyrightAttribute), false);
-                return attributes.Length == 0 ? "" : ((AssemblyCopyrightAttribute)attributes[0]).Copyright;
-            }
+            var attributes = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyCopyrightAttribute), false);
+            return attributes.Length == 0 ? "" : ((AssemblyCopyrightAttribute)attributes[0]).Copyright;
         }
+    }
 
-        public string AssemblyCompany
+    public string AssemblyCompany
+    {
+        get
         {
-            get
-            {
-                var attributes = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyCompanyAttribute), false);
-                return attributes.Length == 0 ? "" : ((AssemblyCompanyAttribute)attributes[0]).Company;
-            }
+            var attributes = Assembly.GetExecutingAssembly().GetCustomAttributes(typeof(AssemblyCompanyAttribute), false);
+            return attributes.Length == 0 ? "" : ((AssemblyCompanyAttribute)attributes[0]).Company;
         }
-        #endregion
+    }
+    #endregion
 
-        private void About_Load(object sender, EventArgs e)
-        {
+    private void About_Load(object sender, EventArgs e)
+    {
 
-        }
+    }
 
-        private void okButton_Click(object sender, EventArgs e)
-        {
+    private void okButton_Click(object sender, EventArgs e)
+    {
 
-        }
     }
 }

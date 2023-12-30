@@ -4,29 +4,28 @@ using System.Reflection;
 using Diz.Core.util;
 using Xunit.Sdk;
 
-namespace Diz.Test.Utils
+namespace Diz.Test.Utils;
+
+// based on https://patriksvensson.se/2017/11/using-embedded-resources-in-xunit-tests/
+public sealed class EmbeddedResourceDataAttribute : DataAttribute
 {
-    // based on https://patriksvensson.se/2017/11/using-embedded-resources-in-xunit-tests/
-    public sealed class EmbeddedResourceDataAttribute : DataAttribute
-    {
-        private readonly string[] resourcesToRead;
+    private readonly string[] resourcesToRead;
         
-        public EmbeddedResourceDataAttribute(params string[] resourcesToRead)
-        {
-            this.resourcesToRead = resourcesToRead;
-        }
+    public EmbeddedResourceDataAttribute(params string[] resourcesToRead)
+    {
+        this.resourcesToRead = resourcesToRead;
+    }
 
-        public static string ReadResource(string resource)
-        {
-            var assembly = typeof(EmbeddedResourceDataAttribute).GetTypeInfo().Assembly;
-            return Util.ReadManifestData(assembly, resource);
-        } 
+    public static string ReadResource(string resource)
+    {
+        var assembly = typeof(EmbeddedResourceDataAttribute).GetTypeInfo().Assembly;
+        return Util.ReadManifestData(assembly, resource);
+    } 
 
-        public override IEnumerable<object[]> GetData(MethodInfo testMethod)
-        {
-            return resourcesToRead
-                .Select(ReadResource)
-                .Select(resource => new[] {resource});
-        }
+    public override IEnumerable<object[]> GetData(MethodInfo testMethod)
+    {
+        return resourcesToRead
+            .Select(ReadResource)
+            .Select(resource => new[] {resource});
     }
 }

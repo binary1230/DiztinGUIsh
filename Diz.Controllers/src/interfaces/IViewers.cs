@@ -8,147 +8,146 @@ using Diz.Core.model;
 using Diz.Core.util;
 using DynamicData;
 
-namespace Diz.Controllers.interfaces
+namespace Diz.Controllers.interfaces;
+
+public interface IViewer
 {
-    public interface IViewer
-    {
 
-    }
+}
 
-    public interface IFormViewer : IViewer, ICloseHandler, IShowable
-    {
+public interface IFormViewer : IViewer, ICloseHandler, IShowable
+{
         
-    }
+}
 
-    public interface IShowable
-    {
-        void Show();
-    }
+public interface IShowable
+{
+    void Show();
+}
 
-    public interface IStartFormViewer : IProjectOpenRequester, IFormViewer
-    {
-        void BindLoadedProjectsToList(SourceCache<Project, string> projectManagerLoadedProjects);
-    }
+public interface IStartFormViewer : IProjectOpenRequester, IFormViewer
+{
+    void BindLoadedProjectsToList(SourceCache<Project, string> projectManagerLoadedProjects);
+}
 
-    public record ProjectOpenEventArgs
-    {
-        public string Filename { get; init; }
-        public bool OpenLast { get; init; }
-    }
+public record ProjectOpenEventArgs
+{
+    public string Filename { get; init; }
+    public bool OpenLast { get; init; }
+}
     
-    public interface IProjectOpenRequester
-    {
-        public event EventHandler<ProjectOpenEventArgs> ProjectOpenRequested;
-    }
+public interface IProjectOpenRequester
+{
+    public event EventHandler<ProjectOpenEventArgs> ProjectOpenRequested;
+}
 
-    public interface ICloseable
-    {
-        void Close();
-    }
+public interface ICloseable
+{
+    void Close();
+}
 
-    public interface IModalDialog
-    {
-        /// <summary>
-        /// Show the dialog to the user and wait for them to complete
-        /// the steps on the view
-        /// </summary>
-        /// <returns>True if steps were completed and we have a valid result</returns>
-        bool PromptDialog();
-    }
+public interface IModalDialog
+{
+    /// <summary>
+    /// Show the dialog to the user and wait for them to complete
+    /// the steps on the view
+    /// </summary>
+    /// <returns>True if steps were completed and we have a valid result</returns>
+    bool PromptDialog();
+}
     
-    public interface IProgressView : ICloseable, IModalDialog, IProgress<int> {
-        public bool IsMarquee { get; set; }
-        public string TextOverride { get; set; }
-        bool Visible { get; set; }
+public interface IProgressView : ICloseable, IModalDialog, IProgress<int> {
+    public bool IsMarquee { get; set; }
+    public string TextOverride { get; set; }
+    bool Visible { get; set; }
         
-        /// <summary>
-        /// Signal that a job (potentially running in another task/thread) has completed.
-        /// CAUTION: Implementers should use thread-safety measures, this may be called
-        /// from a different thread than any other calls 
-        /// </summary>
-        void SignalJobIsDone();
-    }
+    /// <summary>
+    /// Signal that a job (potentially running in another task/thread) has completed.
+    /// CAUTION: Implementers should use thread-safety measures, this may be called
+    /// from a different thread than any other calls 
+    /// </summary>
+    void SignalJobIsDone();
+}
 
-    public interface IMarkManyView<TDataSource> : IViewer, IModalDialog 
-        where TDataSource : IRomSize
-    {
-        MarkCommand.MarkManyProperty Property { get; set; }
-        object GetPropertyValue();
-        IMarkManyController<TDataSource> Controller { get; set; }
+public interface IMarkManyView<TDataSource> : IViewer, IModalDialog 
+    where TDataSource : IRomSize
+{
+    MarkCommand.MarkManyProperty Property { get; set; }
+    object GetPropertyValue();
+    IMarkManyController<TDataSource> Controller { get; set; }
 
-        void AttemptSetSettings(Dictionary<MarkCommand.MarkManyProperty, object> settings);
-        Dictionary<MarkCommand.MarkManyProperty, object> SaveCurrentSettings();
-    }
+    void AttemptSetSettings(Dictionary<MarkCommand.MarkManyProperty, object> settings);
+    Dictionary<MarkCommand.MarkManyProperty, object> SaveCurrentSettings();
+}
 
-    public interface IBytesGridViewer<TByteItem> : IRowBaseViewer<TByteItem>, IViewer
-    {
-        public List<TByteItem> DataSource { get; set; }
-        int TargetNumberOfRowsToShow { get; }
+public interface IBytesGridViewer<TByteItem> : IRowBaseViewer<TByteItem>, IViewer
+{
+    public List<TByteItem> DataSource { get; set; }
+    int TargetNumberOfRowsToShow { get; }
 
-        void SelectRow(int row);
+    void SelectRow(int row);
         
 
-        void BeginEditingSelectionComment();
-        void BeginEditingSelectionLabel();
+    void BeginEditingSelectionComment();
+    void BeginEditingSelectionLabel();
         
-        public class SelectedOffsetChangedEventArgs : EventArgs
-        {
-            public TByteItem Row { get; init; }
-            public int RowIndex { get; init; }
-        }
-
-        public delegate void SelectedOffsetChange(object sender, SelectedOffsetChangedEventArgs e);
-
-        public event SelectedOffsetChange SelectedOffsetChanged;
-    }
-    
-    public interface ILabelEditorView
+    public class SelectedOffsetChangedEventArgs : EventArgs
     {
-        string PromptForCsvFilename();
-        void RepopulateFromData();
-        void ShowLineItemError(string exMessage, int errLine);
-    }
-    
-    public interface ICommonGui
-    {
-        bool PromptToConfirmAction(string msg);
-        
-        void ShowError(string msg);
-        void ShowWarning(string msg);
-        void ShowMessage(string msg);
-    }
-    
-    public interface ILogCreatorSettingsEditorView : IViewer, ICloseHandler
-    {
-        ILogCreatorSettingsEditorController Controller { get; set; }
-    
-        string? PromptForLogPathFromFileOrFolderDialog(bool askForFile);
-        bool PromptCreatePath(string buildFullOutputPath, string extraMsg);
-        
-        /// <summary>
-        /// Main method, return true if we showed the dialog and edited successfully.
-        /// </summary>
-        /// <returns></returns>
-        bool PromptEditAndConfirmSettings();
-    }
-    
-    public interface IImportRomDialogView
-    {
-        IImportRomDialogController Controller { get; set; }
-        public List<string> EnabledVectorTableEntries { get; }
-        
-        bool ShowAndWaitForUserToConfirmSettings();
-        void RefreshUi();
+        public TByteItem Row { get; init; }
+        public int RowIndex { get; init; }
     }
 
-    public interface IPromptHarshAutoStep
-    {
-        // probably collapse this back into IDataGridEditorForm or something like that.
-        public bool PromptHarshAutoStep(int offset, out int newOffset, out int count);
-    };
+    public delegate void SelectedOffsetChange(object sender, SelectedOffsetChangedEventArgs e);
 
-    public interface IDataGridEditorForm : IFormViewer, IProjectView, IPromptHarshAutoStep
-    {
-        IMainFormController MainFormController { get; set; }
-    }
+    public event SelectedOffsetChange SelectedOffsetChanged;
+}
+    
+public interface ILabelEditorView
+{
+    string PromptForCsvFilename();
+    void RepopulateFromData();
+    void ShowLineItemError(string exMessage, int errLine);
+}
+    
+public interface ICommonGui
+{
+    bool PromptToConfirmAction(string msg);
+        
+    void ShowError(string msg);
+    void ShowWarning(string msg);
+    void ShowMessage(string msg);
+}
+    
+public interface ILogCreatorSettingsEditorView : IViewer, ICloseHandler
+{
+    ILogCreatorSettingsEditorController Controller { get; set; }
+    
+    string? PromptForLogPathFromFileOrFolderDialog(bool askForFile);
+    bool PromptCreatePath(string buildFullOutputPath, string extraMsg);
+        
+    /// <summary>
+    /// Main method, return true if we showed the dialog and edited successfully.
+    /// </summary>
+    /// <returns></returns>
+    bool PromptEditAndConfirmSettings();
+}
+    
+public interface IImportRomDialogView
+{
+    IImportRomDialogController Controller { get; set; }
+    public List<string> EnabledVectorTableEntries { get; }
+        
+    bool ShowAndWaitForUserToConfirmSettings();
+    void RefreshUi();
+}
+
+public interface IPromptHarshAutoStep
+{
+    // probably collapse this back into IDataGridEditorForm or something like that.
+    public bool PromptHarshAutoStep(int offset, out int newOffset, out int count);
+};
+
+public interface IDataGridEditorForm : IFormViewer, IProjectView, IPromptHarshAutoStep
+{
+    IMainFormController MainFormController { get; set; }
 }

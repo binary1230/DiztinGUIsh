@@ -1,14 +1,13 @@
 ﻿using Xunit.Abstractions;
 
-namespace Diz.Test.Utils
+namespace Diz.Test.Utils;
+
+public abstract class XmlTestUtilBase
 {
-    public abstract class XmlTestUtilBase
+    public readonly ITestOutputHelper TestOutputHelper;
+    public XmlTestUtils XmlTestUtils => new() {Output = TestOutputHelper}; 
+    public XmlTestUtilBase(ITestOutputHelper testOutputHelper)
     {
-        public readonly ITestOutputHelper TestOutputHelper;
-        public XmlTestUtils XmlTestUtils => new() {Output = TestOutputHelper}; 
-        public XmlTestUtilBase(ITestOutputHelper testOutputHelper)
-        {
-            TestOutputHelper = testOutputHelper;
-        }
+        TestOutputHelper = testOutputHelper;
     }
 }

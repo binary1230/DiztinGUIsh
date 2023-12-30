@@ -10,104 +10,103 @@ using FluentAssertions;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Diz.Test.SerializationTests
+namespace Diz.Test.SerializationTests;
+
+public class LoadSaveTest
 {
-    public class LoadSaveTest
+    [Fact(Skip="This actually works, just takes too long right now. perf tune it.")]
+    private void FullSerializeAndDeserialize()
     {
-        [Fact(Skip="This actually works, just takes too long right now. perf tune it.")]
-        private void FullSerializeAndDeserialize()
+        // use the sample data to fake a project
+        var srcProject = BuildSampleProject2();
+            
+        var expectedTitle = SampleRomByteSource.GetSampleUtf8CartridgeTitle();
+            
+        srcProject.Data.SnesAddressSpace.GetAnnotationCountInAllChildren<Comment>().Should().BeGreaterThan(0);
+        srcProject.Data.SnesAddressSpace.GetAnnotationCountInAllChildren<Label>().Should().BeGreaterThan(0);
+
+        // extract the bytes that would normally be in the SMC file (they only exist in code for this sample data)
+        var romFileBytes = srcProject.Data.RomByteSource.Bytes.Select(e=>e?.Byte ?? 0).ToList().ToList();
+
+        // save it to create an output byte stream, we'd normally write this to the disk
+        var serializer = new ProjectXmlSerializer();
+        var outputBytes = serializer.Save(srcProject);
+
+        // now do the reverse and load our output back as the input
+        var (deserializedProject, warning) = serializer.Load(outputBytes);
+            
+        // final step, the loading process doesn't save the actual SMC file bytes, so we do it ourselves here
+        deserializedProject.Project.Data.RomByteSource.SetBytesFrom(romFileBytes);
+
+        // now we can do a full compare between the original project, and the project which has been cycled through
+        // serialization and deserialization
+        Assert.True(warning == "");
+        Assert.True(srcProject.Equals(deserializedProject.Project));
+            
+        deserializedProject.Project.Data.SnesAddressSpace.GetAnnotationCountInAllChildren<Comment>().Should().BeGreaterThan(0);
+        deserializedProject.Project.Data.SnesAddressSpace.GetAnnotationCountInAllChildren<Label>().Should().BeGreaterThan(0);
+            
+        CartNameTests.TestRomCartTitle(deserializedProject.Project, expectedTitle);
+    }
+
+    public static Project BuildSampleProject2()
+    {
+        var project2 = new Project
         {
-            // use the sample data to fake a project
-            var srcProject = BuildSampleProject2();
+            Data = SnesSampleRomDataFactory.CreateSampleProject().Data,
+        };
             
-            var expectedTitle = SampleRomByteSource.GetSampleUtf8CartridgeTitle();
+        project2.CacheVerificationInfo();
             
-            srcProject.Data.SnesAddressSpace.GetAnnotationCountInAllChildren<Comment>().Should().BeGreaterThan(0);
-            srcProject.Data.SnesAddressSpace.GetAnnotationCountInAllChildren<Label>().Should().BeGreaterThan(0);
+        return project2;
+    }
 
-            // extract the bytes that would normally be in the SMC file (they only exist in code for this sample data)
-            var romFileBytes = srcProject.Data.RomByteSource.Bytes.Select(e=>e?.Byte ?? 0).ToList().ToList();
+    private readonly ITestOutputHelper output;
 
-            // save it to create an output byte stream, we'd normally write this to the disk
-            var serializer = new ProjectXmlSerializer();
-            var outputBytes = serializer.Save(srcProject);
-
-            // now do the reverse and load our output back as the input
-            var (deserializedProject, warning) = serializer.Load(outputBytes);
-            
-            // final step, the loading process doesn't save the actual SMC file bytes, so we do it ourselves here
-            deserializedProject.Project.Data.RomByteSource.SetBytesFrom(romFileBytes);
-
-            // now we can do a full compare between the original project, and the project which has been cycled through
-            // serialization and deserialization
-            Assert.True(warning == "");
-            Assert.True(srcProject.Equals(deserializedProject.Project));
-            
-            deserializedProject.Project.Data.SnesAddressSpace.GetAnnotationCountInAllChildren<Comment>().Should().BeGreaterThan(0);
-            deserializedProject.Project.Data.SnesAddressSpace.GetAnnotationCountInAllChildren<Label>().Should().BeGreaterThan(0);
-            
-            CartNameTests.TestRomCartTitle(deserializedProject.Project, expectedTitle);
-        }
-
-        public static Project BuildSampleProject2()
-        {
-            var project2 = new Project
-            {
-                Data = SnesSampleRomDataFactory.CreateSampleProject().Data,
-            };
-            
-            project2.CacheVerificationInfo();
-            
-            return project2;
-        }
-
-        private readonly ITestOutputHelper output;
-
-        public LoadSaveTest(ITestOutputHelper output)
-        {
-            this.output = output;
-        }
+    public LoadSaveTest(ITestOutputHelper output)
+    {
+        this.output = output;
+    }
         
-        public static Project OpenProject(string openFile)
-        {
-            var projectFileManager = new ProjectFileManager();
-            var openResult = projectFileManager.Open(openFile);
+    public static Project OpenProject(string openFile)
+    {
+        var projectFileManager = new ProjectFileManager();
+        var openResult = projectFileManager.Open(openFile);
 
-            Assert.Equal("", openResult.OpenResult.Warning);
-            Assert.True(openResult.Root.Project.Data.RomByteSource.Bytes.Count >= 0x1000 * 64);
+        Assert.Equal("", openResult.OpenResult.Warning);
+        Assert.True(openResult.Root.Project.Data.RomByteSource.Bytes.Count >= 0x1000 * 64);
             
-            return openResult.Root.Project;
-        }
+        return openResult.Root.Project;
+    }
 
-        [Fact(Skip = "Performance Test")]
-        private void OpenFilePerformanceTest()
-        {
-            var s = Stopwatch.StartNew();
+    [Fact(Skip = "Performance Test")]
+    private void OpenFilePerformanceTest()
+    {
+        var s = Stopwatch.StartNew();
 
-            var openFile = "INSERT YOUR FILE HERE BEFORE RUNNING THIS TEST.dizraw";
-            var project = OpenProject(openFile);
+        var openFile = "INSERT YOUR FILE HERE BEFORE RUNNING THIS TEST.dizraw";
+        var project = OpenProject(openFile);
 
-            s.Stop();
+        s.Stop();
 
-            output.WriteLine($"runtime: {s.ElapsedMilliseconds:N0}, #bytes={project.Data.GetRomSize()}");
-        }
+        output.WriteLine($"runtime: {s.ElapsedMilliseconds:N0}, #bytes={project.Data.GetRomSize()}");
+    }
 
 
-        [Fact(Skip = "Performance Test")]
-        private void SaveFilePerformanceTest()
-        {
-            var openFile = "INSERT YOUR FILE HERE BEFORE RUNNING THIS TEST.dizraw";
-            var project = OpenProject(openFile);
+    [Fact(Skip = "Performance Test")]
+    private void SaveFilePerformanceTest()
+    {
+        var openFile = "INSERT YOUR FILE HERE BEFORE RUNNING THIS TEST.dizraw";
+        var project = OpenProject(openFile);
             
-            var s = Stopwatch.StartNew();
+        var s = Stopwatch.StartNew();
 
-            var data = new ProjectXmlSerializer().Save(project);
+        var data = new ProjectXmlSerializer().Save(project);
 
-            s.Stop();
+        s.Stop();
             
-            Assert.True(data.Length != 0);
+        Assert.True(data.Length != 0);
 
-            output.WriteLine($"runtime: {s.ElapsedMilliseconds:N0}");
-        }
+        output.WriteLine($"runtime: {s.ElapsedMilliseconds:N0}");
     }
 }

@@ -3,40 +3,39 @@ using Diz.Core.serialization.xml_serializer;
 using FluentAssertions;
 using Xunit.Abstractions;
 
-namespace Diz.Test.Utils
+namespace Diz.Test.Utils;
+
+public class XmlTestUtils
 {
-    public class XmlTestUtils
+    public ITestOutputHelper Output { get; set; }
+        
+    public void RunFullCycle<T>(Func<T> createFn, out T expectedCopy, out T deserializedObj)
     {
-        public ITestOutputHelper Output { get; set; }
-        
-        public void RunFullCycle<T>(Func<T> createFn, out T expectedCopy, out T deserializedObj)
-        {
-            RunFullCycleObj(() => createFn(), out var expectedObjCopy, out var deserializedObjCopy);
+        RunFullCycleObj(() => createFn(), out var expectedObjCopy, out var deserializedObjCopy);
 
-            expectedCopy = (T)expectedObjCopy;
-            deserializedObj = (T) deserializedObjCopy;
-        }
+        expectedCopy = (T)expectedObjCopy;
+        deserializedObj = (T) deserializedObjCopy;
+    }
 
-        public void RunFullCycleObj(Func<object> createFn, out object expectedCopy, out object deserializedObj)
-        {
-            var objToCycle = createFn();
-            expectedCopy = createFn();
+    public void RunFullCycleObj(Func<object> createFn, out object expectedCopy, out object deserializedObj)
+    {
+        var objToCycle = createFn();
+        expectedCopy = createFn();
             
-            deserializedObj = XmlFullCycle(objToCycle);
-        }
+        deserializedObj = XmlFullCycle(objToCycle);
+    }
         
-        public T XmlFullCycle<T>(T objToCycle)
-        {
-            var xmlToCycle = XmlSerializationSupport.Serialize(objToCycle);
-            Output?.WriteLine(xmlToCycle);
-            var deserialized = XmlSerializationSupport.Deserialize<T>(xmlToCycle);
-            return deserialized;
-        }
+    public T XmlFullCycle<T>(T objToCycle)
+    {
+        var xmlToCycle = XmlSerializationSupport.Serialize(objToCycle);
+        Output?.WriteLine(xmlToCycle);
+        var deserialized = XmlSerializationSupport.Deserialize<T>(xmlToCycle);
+        return deserialized;
+    }
         
-        public void RunFullCycle(Func<object> createFn)
-        {
-            RunFullCycle(createFn, out var unchanged, out var cycled);
-            cycled.Should().Be(unchanged);
-        }
+    public void RunFullCycle(Func<object> createFn)
+    {
+        RunFullCycle(createFn, out var unchanged, out var cycled);
+        cycled.Should().Be(unchanged);
     }
 }

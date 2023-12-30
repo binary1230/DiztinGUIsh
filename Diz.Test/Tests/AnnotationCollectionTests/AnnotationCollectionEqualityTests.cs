@@ -6,74 +6,73 @@ using Diz.Core.model.byteSources;
 using Xunit;
 // ReSharper disable ParameterOnlyUsedForPreconditionCheck.Local
 
-namespace Diz.Test.Tests.AnnotationCollectionTests
+namespace Diz.Test.Tests.AnnotationCollectionTests;
+
+public class AnnotationCollectionEqualityTests
 {
-    public class AnnotationCollectionEqualityTests
+    public static TheoryData<(AnnotationCollection<Annotation>, AnnotationCollection<Annotation>, bool)> AnnotationEqualityTestData
     {
-        public static TheoryData<(AnnotationCollection<Annotation>, AnnotationCollection<Annotation>, bool)> AnnotationEqualityTestData
+        get
         {
-            get
+            static AnnotationCollection<Annotation> OneComment() => new() {new Comment()};
+            static AnnotationCollection<Annotation> ZeroCount() => new();
+
+            return new List<Func<(AnnotationCollection<Annotation>, AnnotationCollection<Annotation>, bool)>>
             {
-                static AnnotationCollection<Annotation> OneComment() => new() {new Comment()};
-                static AnnotationCollection<Annotation> ZeroCount() => new();
+                // comparisonItem1, comparisonItem2, shouldBeEqual
+                () => (null, null, true),
+                () => (ZeroCount(), null, true),
+                () => (null, ZeroCount(), true),
+                () => (ZeroCount(), ZeroCount(), true),
 
-                return new List<Func<(AnnotationCollection<Annotation>, AnnotationCollection<Annotation>, bool)>>
-                {
-                    // comparisonItem1, comparisonItem2, shouldBeEqual
-                    () => (null, null, true),
-                    () => (ZeroCount(), null, true),
-                    () => (null, ZeroCount(), true),
-                    () => (ZeroCount(), ZeroCount(), true),
+                () => (OneComment(), ZeroCount(), false),
+                () => (OneComment(), null, false),
+                () => (ZeroCount(), OneComment(), false),
+                () => (null, OneComment(), false),
+            }.CreateTheoryData();
+        }
+    }
 
-                    () => (OneComment(), ZeroCount(), false),
-                    () => (OneComment(), null, false),
-                    () => (ZeroCount(), OneComment(), false),
-                    () => (null, OneComment(), false),
-                }.CreateTheoryData();
-            }
+    [Theory]
+    [MemberData(nameof(AnnotationEqualityTestData))]
+    public void TestAnnotationCollectionEquality((AnnotationCollection<Annotation>, AnnotationCollection<Annotation>, bool) harness)
+    {
+        var (collection1, collection2, expected) = harness;
+        AssertEqualityBothWays(expected, collection1, collection2);
+    }
+
+    private static void AssertEqualityBothWays(bool expectedEqual, AnnotationCollection<Annotation> o1, AnnotationCollection<Annotation> o2)
+    {
+        // method 1
+        {
+            var byteEntry1 = new ByteEntry(o1);
+            var byteEntry2 = new ByteEntry(o2);
+            AssertEqualityBothWays(expectedEqual, o1, o2, byteEntry1, byteEntry2);
         }
 
-        [Theory]
-        [MemberData(nameof(AnnotationEqualityTestData))]
-        public void TestAnnotationCollectionEquality((AnnotationCollection<Annotation>, AnnotationCollection<Annotation>, bool) harness)
+        // method 2
         {
-            var (collection1, collection2, expected) = harness;
-            AssertEqualityBothWays(expected, collection1, collection2);
+            var byteEntry3 = new ByteEntry {Annotations = o1};
+            var byteEntry4 = new ByteEntry {Annotations = o2};
+            AssertEqualityBothWays(expectedEqual, o1, o2, byteEntry3, byteEntry4);
         }
+    }
 
-        private static void AssertEqualityBothWays(bool expectedEqual, AnnotationCollection<Annotation> o1, AnnotationCollection<Annotation> o2)
+    private static void AssertEqualityBothWays(bool expectedEqual, AnnotationCollection<Annotation> o1, AnnotationCollection<Annotation> o2,
+        ByteEntry byteEntry1, ByteEntry byteEntry2)
+    {
+        // note: AnnotationCollection<Annotation>.Equals() does NOT call EffectivelyEqual() by default
+        if (expectedEqual)
         {
-            // method 1
-            {
-                var byteEntry1 = new ByteEntry(o1);
-                var byteEntry2 = new ByteEntry(o2);
-                AssertEqualityBothWays(expectedEqual, o1, o2, byteEntry1, byteEntry2);
-            }
-
-            // method 2
-            {
-                var byteEntry3 = new ByteEntry {Annotations = o1};
-                var byteEntry4 = new ByteEntry {Annotations = o2};
-                AssertEqualityBothWays(expectedEqual, o1, o2, byteEntry3, byteEntry4);
-            }
+            Assert.True(AnnotationCollection<Annotation>.EffectivelyEqual(o1, o2));
+            Assert.Equal(byteEntry1, byteEntry2);
+            Assert.Equal(byteEntry2, byteEntry1);
         }
-
-        private static void AssertEqualityBothWays(bool expectedEqual, AnnotationCollection<Annotation> o1, AnnotationCollection<Annotation> o2,
-            ByteEntry byteEntry1, ByteEntry byteEntry2)
+        else
         {
-            // note: AnnotationCollection<Annotation>.Equals() does NOT call EffectivelyEqual() by default
-            if (expectedEqual)
-            {
-                Assert.True(AnnotationCollection<Annotation>.EffectivelyEqual(o1, o2));
-                Assert.Equal(byteEntry1, byteEntry2);
-                Assert.Equal(byteEntry2, byteEntry1);
-            }
-            else
-            {
-                Assert.False(AnnotationCollection<Annotation>.EffectivelyEqual(o1, o2));
-                Assert.NotEqual(byteEntry1, byteEntry2);
-                Assert.NotEqual(byteEntry2, byteEntry1);
-            }
+            Assert.False(AnnotationCollection<Annotation>.EffectivelyEqual(o1, o2));
+            Assert.NotEqual(byteEntry1, byteEntry2);
+            Assert.NotEqual(byteEntry2, byteEntry1);
         }
     }
 }

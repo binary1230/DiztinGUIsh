@@ -5,71 +5,70 @@ using DiztinGUIsh.util;
 
 // this usercontrol is JUST to show the raw image data (no markup, formatting, etc)
 
-namespace DiztinGUIsh.window.usercontrols.visualizer.graphics
+namespace DiztinGUIsh.window.usercontrols.visualizer.graphics;
+
+public partial class RomImage : UserControl
 {
-    public partial class RomImage : UserControl
+    public RomVisual RomVisual { get; protected set; } = new RomVisual();
+    public Project Project
     {
-        public RomVisual RomVisual { get; protected set; } = new RomVisual();
-        public Project Project
+        get => RomVisual.Project;
+        set
         {
-            get => RomVisual.Project;
-            set
+            RomVisual = new RomVisual
             {
-                RomVisual = new RomVisual
-                {
-                    Project = value
-                };
+                Project = value
+            };
                 
-                // if there's a reason to track ROM byte changes, hook in here
-                // romVisual.MarkedDirty += RomVisual_MarkedDirty;
-            }
+            // if there's a reason to track ROM byte changes, hook in here
+            // romVisual.MarkedDirty += RomVisual_MarkedDirty;
         }
+    }
 
-        public RomImage()
-        {
-            InitializeComponent();
-        }
+    public RomImage()
+    {
+        InitializeComponent();
+    }
 
-        private void RomImage_Load(object sender, System.EventArgs e)
-        {
-            UpdateDimensions();
-        }
+    private void RomImage_Load(object sender, System.EventArgs e)
+    {
+        UpdateDimensions();
+    }
 
-        private void RomImage_Paint(object sender, PaintEventArgs e)
-        {
-            Redraw(e.Graphics);
-        }
+    private void RomImage_Paint(object sender, PaintEventArgs e)
+    {
+        Redraw(e.Graphics);
+    }
 
-        private void Redraw(Graphics graphics = null)
-        {
-            if (RomVisual?.Bitmap == null)
-                return;
+    private void Redraw(Graphics graphics = null)
+    {
+        if (RomVisual?.Bitmap == null)
+            return;
 
-            graphics ??= CreateGraphics();
+        graphics ??= CreateGraphics();
 
-            var width = RomVisual.Bitmap.Width;
-            var height = RomVisual.Bitmap.Height;
-            graphics.DrawImage(RomVisual.Bitmap, 0, 0, width, height);
-        }
+        var width = RomVisual.Bitmap.Width;
+        var height = RomVisual.Bitmap.Height;
+        graphics.DrawImage(RomVisual.Bitmap, 0, 0, width, height);
+    }
 
-        private void RedrawIfNeeded()
-        {
-            if (!Visible || !RomVisual.IsDirty)
-                return;
+    private void RedrawIfNeeded()
+    {
+        if (!Visible || !RomVisual.IsDirty)
+            return;
 
-            RomVisual.Refresh();
-            Redraw();
-        }
+        RomVisual.Refresh();
+        Redraw();
+    }
 
-        private void timer1_Tick(object sender, System.EventArgs e)
-        {
-            RedrawIfNeeded();
-        }
+    private void timer1_Tick(object sender, System.EventArgs e)
+    {
+        RedrawIfNeeded();
+    }
 
-        private void UpdateDimensions()
-        {
-            Width = RomVisual.Width;
-            Height = RomVisual.Height;
-        }
+    private void UpdateDimensions()
+    {
+        Width = RomVisual.Width;
+        Height = RomVisual.Height;
     }
 }

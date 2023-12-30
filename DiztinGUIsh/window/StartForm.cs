@@ -12,78 +12,77 @@ using DiztinGUIsh.util;
 using DynamicData;
 using IX.Observable;
 
-namespace DiztinGUIsh.window
+namespace DiztinGUIsh.window;
+
+public partial class StartForm : Form, IStartFormViewer
 {
-    public partial class StartForm : Form, IStartFormViewer
+    public StartForm()
     {
-        public StartForm()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+    }
 
-        public string PromptForOpenFile()
+    public string PromptForOpenFile()
+    {
+        var openProjectFile = new OpenFileDialog
         {
-            var openProjectFile = new OpenFileDialog
+            Filter = "DiztinGUIsh Project Files|*.diz;*.dizraw|All Files|*.*",
+        };
+        return openProjectFile.ShowDialog() != DialogResult.OK ? "" : openProjectFile.FileName;
+    }
+
+    public event EventHandler<ProjectOpenEventArgs> ProjectOpenRequested;
+    public void BindLoadedProjectsToList(SourceCache<Project, string> loadedProjects)
+    {
+        // we might be able to extract/simplifuy this.
+        var loadedProjectsList = new BindingList<Project>();
+        var subscription = loadedProjects.Connect()
+            // .ObserveOn(new SynchronizationContextScheduler(SynchronizationContext.Current)) 
+            .Subscribe(changes =>
             {
-                Filter = "DiztinGUIsh Project Files|*.diz;*.dizraw|All Files|*.*",
-            };
-            return openProjectFile.ShowDialog() != DialogResult.OK ? "" : openProjectFile.FileName;
-        }
-
-        public event EventHandler<ProjectOpenEventArgs> ProjectOpenRequested;
-        public void BindLoadedProjectsToList(SourceCache<Project, string> loadedProjects)
-        {
-            // we might be able to extract/simplifuy this.
-            var loadedProjectsList = new BindingList<Project>();
-            var subscription = loadedProjects.Connect()
-                // .ObserveOn(new SynchronizationContextScheduler(SynchronizationContext.Current)) 
-                .Subscribe(changes =>
+                foreach(var change in changes)
                 {
-                    foreach(var change in changes)
+                    if(change.Reason is ChangeReason.Add or ChangeReason.Update)
                     {
-                        if(change.Reason is ChangeReason.Add or ChangeReason.Update)
-                        {
-                            loadedProjectsList.Add(change.Current);
-                        }
+                        loadedProjectsList.Add(change.Current);
                     }
-                });
-
-            var bindingSource = new BindingSource { DataSource = loadedProjectsList };
-            comboBox1.DataSource = bindingSource;
-            comboBox1.DisplayMember = "Session.ProjectFileName"; // Project.Session.ProjectFileName
-            comboBox1.ValueMember = "Session.ProjectFileName";
-        }
-
-        private void openToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            var filename = PromptForOpenFile();
-            if (string.IsNullOrEmpty(filename))
-                return;
-
-            ProjectOpenRequested?.Invoke(this, new ProjectOpenEventArgs {
-                Filename = filename,
+                }
             });
-        }
 
-        private void newViewToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            ProjectOpenRequested?.Invoke(this, new ProjectOpenEventArgs {
-                OpenLast = true
-            });
-        }
+        var bindingSource = new BindingSource { DataSource = loadedProjectsList };
+        comboBox1.DataSource = bindingSource;
+        comboBox1.DisplayMember = "Session.ProjectFileName"; // Project.Session.ProjectFileName
+        comboBox1.ValueMember = "Session.ProjectFileName";
+    }
 
-        private void button1_Click(object sender, EventArgs e)
-        {
+    private void openToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+        var filename = PromptForOpenFile();
+        if (string.IsNullOrEmpty(filename))
+            return;
+
+        ProjectOpenRequested?.Invoke(this, new ProjectOpenEventArgs {
+            Filename = filename,
+        });
+    }
+
+    private void newViewToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+        ProjectOpenRequested?.Invoke(this, new ProjectOpenEventArgs {
+            OpenLast = true
+        });
+    }
+
+    private void button1_Click(object sender, EventArgs e)
+    {
             
-        }
+    }
 
-        private void btnCloseSelectedProject_Click(object sender, EventArgs e)
-        {
+    private void btnCloseSelectedProject_Click(object sender, EventArgs e)
+    {
 
-        }
+    }
 
-        private void StartForm_Load(object sender, EventArgs e)
-        {
-        }
+    private void StartForm_Load(object sender, EventArgs e)
+    {
     }
 }

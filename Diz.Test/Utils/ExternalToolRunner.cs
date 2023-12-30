@@ -1,27 +1,26 @@
 ﻿using System;
 using Diz.Core.util;
 
-namespace Diz.Test.Utils
+namespace Diz.Test.Utils;
+
+public class ExternalToolRunner
 {
-    public class ExternalToolRunner
+    private string exeFilename;
+    public ExternalToolRunner(string exeFilename)
     {
-        private string exeFilename;
-        public ExternalToolRunner(string exeFilename)
-        {
-            this.exeFilename = exeFilename;
-        }
+        this.exeFilename = exeFilename;
+    }
 
-        // some tools may need this false
-        public bool ThrowIfAnythingOnStderr { get; set; } = true;
+    // some tools may need this false
+    public bool ThrowIfAnythingOnStderr { get; set; } = true;
 
-        public string RunCommand(string args)
-        {
-            var (stdout, stderr) = Util.RunCommandGetOutput(exeFilename, args);
+    public string RunCommand(string args)
+    {
+        var (stdout, stderr) = Util.RunCommandGetOutput(exeFilename, args);
 
-            if (ThrowIfAnythingOnStderr && !string.IsNullOrEmpty(stderr))
-                throw new InvalidOperationException($"Tool run failed, stderr present: {stderr}");
+        if (ThrowIfAnythingOnStderr && !string.IsNullOrEmpty(stderr))
+            throw new InvalidOperationException($"Tool run failed, stderr present: {stderr}");
 
-            return stdout;
-        }
+        return stdout;
     }
 }

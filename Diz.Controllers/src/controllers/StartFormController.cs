@@ -2,36 +2,35 @@
 using System.Diagnostics;
 using Diz.Controllers.interfaces;
 
-namespace Diz.Controllers.controllers
+namespace Diz.Controllers.controllers;
+
+public class StartFormController : IStartFormController
 {
-    public class StartFormController : IStartFormController
+    private IProjectsManager projectManager;
+
+    public IProjectsManager ProjectManager
     {
-        private IProjectsManager projectManager;
-
-        public IProjectsManager ProjectManager
+        get => projectManager;
+        set
         {
-            get => projectManager;
-            set
-            {
-                projectManager = value;
-                View.BindLoadedProjectsToList(ProjectManager.LoadedProjects);
-            }
+            projectManager = value;
+            View.BindLoadedProjectsToList(ProjectManager.LoadedProjects);
         }
-
-        public IStartFormViewer View { get; }
-
-        public StartFormController(IStartFormViewer view)
-        {
-            Debug.Assert(view != null);
-            View = view;
-            View.Closed += ViewOnClosed;
-        }
-
-        public void Show() => View.Show();
-        
-        [Obsolete]
-        public event EventHandler Closed;
-        
-        private void ViewOnClosed(object sender, EventArgs e) => Closed?.Invoke(this, e);
     }
+
+    public IStartFormViewer View { get; }
+
+    public StartFormController(IStartFormViewer view)
+    {
+        Debug.Assert(view != null);
+        View = view;
+        View.Closed += ViewOnClosed;
+    }
+
+    public void Show() => View.Show();
+        
+    [Obsolete]
+    public event EventHandler Closed;
+        
+    private void ViewOnClosed(object sender, EventArgs e) => Closed?.Invoke(this, e);
 }

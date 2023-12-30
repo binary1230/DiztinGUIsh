@@ -2,26 +2,26 @@
 using Diz.Core.model;
 using Diz.Core.serialization.xml_serializer;
 
-namespace Diz.Core.serialization
+namespace Diz.Core.serialization;
+
+public abstract class ProjectSerializer
 {
-    public abstract class ProjectSerializer
+    public const string DizWatermark = "DiztinGUIsh";
+
+    public abstract byte[] Save(Project project);
+    public abstract (ProjectXmlSerializer.Root xmlRoot, string warning) Load(byte[] rawBytes);
+
+    public void SaveToFile(Project project, string filename)
     {
-        public const string DizWatermark = "DiztinGUIsh";
-
-        public abstract byte[] Save(Project project);
-        public abstract (ProjectXmlSerializer.Root xmlRoot, string warning) Load(byte[] rawBytes);
-
-        public void SaveToFile(Project project, string filename)
-        {
-            File.WriteAllBytes(filename, Save(project));
-        }
+        File.WriteAllBytes(filename, Save(project));
+    }
         
-        public (ProjectXmlSerializer.Root xmlRoot, string warning) LoadFromFile(string filename)
-        {
-            return Load(File.ReadAllBytes(filename));
-        }
+    public (ProjectXmlSerializer.Root xmlRoot, string warning) LoadFromFile(string filename)
+    {
+        return Load(File.ReadAllBytes(filename));
+    }
 
-        #if HEAVY_LOADSAVE_VERIFICATION
+#if HEAVY_LOADSAVE_VERIFICATION
         protected static void DebugVerifyProjectEquality(Project project1, Project project2, bool deepCut = true)
         {
             if (deepCut)
@@ -36,20 +36,19 @@ namespace Diz.Core.serialization
             }
             Debug.Assert(project1.Equals(project2));
         }
-        #endif
+#endif
 
-        private MigrationRunner migrationRunner;
+    private MigrationRunner migrationRunner;
         
-        // caution: don't cache, these may not be reliable for resetting themselves each time they run.
-        public MigrationRunner MigrationRunner =>
-            migrationRunner ??= new MigrationRunner
-            {
-                // TODO: port over lots of new migration stuff from 2.0 branch.
-                //       register this with dependency injection, not hardcoding it here.
-                // Migrations =
-                // {
-                //     new MigrationBugfix050JapaneseText()
-                // }
-            };
-    }
+    // caution: don't cache, these may not be reliable for resetting themselves each time they run.
+    public MigrationRunner MigrationRunner =>
+        migrationRunner ??= new MigrationRunner
+        {
+            // TODO: port over lots of new migration stuff from 2.0 branch.
+            //       register this with dependency injection, not hardcoding it here.
+            // Migrations =
+            // {
+            //     new MigrationBugfix050JapaneseText()
+            // }
+        };
 }

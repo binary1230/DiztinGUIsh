@@ -15,177 +15,176 @@ using Diz.Core.util;
 // when that process is finished, we should probably take a pass here to simplify anything
 // that ended up being unnecessary or over-complicated
 
-namespace Diz.Controllers.interfaces
+namespace Diz.Controllers.interfaces;
+
+public interface IController
 {
-    public interface IController
-    {
         
-    }
+}
 
-    public interface ICloseHandler
-    {
-        public event EventHandler Closed;
-    }
+public interface ICloseHandler
+{
+    public event EventHandler Closed;
+}
 
-    public interface IFormController : IController, ICloseHandler, IShowable
-    {
+public interface IFormController : IController, ICloseHandler, IShowable
+{
         
-    }
+}
 
-    public interface IDataController : IController
-    {
-        Data Data { get; }
-    }
+public interface IDataController : IController
+{
+    Data Data { get; }
+}
     
-    public interface IBytesGridDataController<TRow, TItem> : IDataController, INotifyPropertyChanged
-    {
-        IBytesGridViewer<TItem> ViewGrid { get; set; } 
-        DataSubsetWithSelection<TRow, TItem> DataSubset { get; }
-        void MatchCachedRowsToView();
-    }
+public interface IBytesGridDataController<TRow, TItem> : IDataController, INotifyPropertyChanged
+{
+    IBytesGridViewer<TItem> ViewGrid { get; set; } 
+    DataSubsetWithSelection<TRow, TItem> DataSubset { get; }
+    void MatchCachedRowsToView();
+}
 
-    public interface IStartFormController : IFormController
-    {
-        public IStartFormViewer View { get; }
-        IProjectsManager ProjectManager { get; set; }
-    }
+public interface IStartFormController : IFormController
+{
+    public IStartFormViewer View { get; }
+    IProjectsManager ProjectManager { get; set; }
+}
 
-    public interface IProjectOpener
-    {
-        public void OpenFileWithNewView(string filename);
-        public void OpenNewViewOfLastLoadedProject();
-    }
+public interface IProjectOpener
+{
+    public void OpenFileWithNewView(string filename);
+    public void OpenNewViewOfLastLoadedProject();
+}
     
-    public interface IProjectController
-    {
-        public Project Project  { get; }
+public interface IProjectController
+{
+    public Project Project  { get; }
         
-        public class ProjectChangedEventArgs
+    public class ProjectChangedEventArgs
+    {
+        public enum ProjectChangedType
         {
-            public enum ProjectChangedType
-            {
-                Invalid,
-                Saved,
-                Opened,
-                Imported,
-                Closing
-            }
+            Invalid,
+            Saved,
+            Opened,
+            Imported,
+            Closing
+        }
 
-            public ProjectChangedType ChangeType;
-            public Project Project;
-            public string Filename;
-        }   
+        public ProjectChangedType ChangeType;
+        public Project Project;
+        public string Filename;
+    }   
                 
-        delegate void ProjectChangedEvent(object sender, ProjectChangedEventArgs e);
+    delegate void ProjectChangedEvent(object sender, ProjectChangedEventArgs e);
 
-        event ProjectChangedEvent ProjectChanged;
+    event ProjectChangedEvent ProjectChanged;
         
-        void SaveProject(string filename);
+    void SaveProject(string filename);
         
-        void OpenProject(string fileName);
+    void OpenProject(string fileName);
 
-        void MarkProjectAsUnsaved();
+    void MarkProjectAsUnsaved();
         
-        bool ImportRomAndCreateNewProject(string romFilename);
-    }
+    bool ImportRomAndCreateNewProject(string romFilename);
+}
     
-    public interface IProjectOpenerHandler : ILongRunningTaskHandler
-    {
-        public void OnProjectOpenSuccess(string filename, Project project);
-        public void OnProjectOpenWarning(string warnings);
-        public void OnProjectOpenFail(string fatalError);
-        public string AskToSelectNewRomFilename(string error);
+public interface IProjectOpenerHandler : ILongRunningTaskHandler
+{
+    public void OnProjectOpenSuccess(string filename, Project project);
+    public void OnProjectOpenWarning(string warnings);
+    public void OnProjectOpenFail(string fatalError);
+    public string AskToSelectNewRomFilename(string error);
         
-        Project OpenProject(string filename, bool showPopupAlertOnLoaded);
-    }
+    Project OpenProject(string filename, bool showPopupAlertOnLoaded);
+}
 
-    public interface I65816CpuOperations
-    {
-        void Step(int offset);
-        void StepIn(int offset);
-        void AutoStepHarsh(int offset);
-        void AutoStepSafe(int offset);
-        void Mark(int offset);
-        public void MarkMany(int offset, MarkCommand.MarkManyProperty whichIndex);
+public interface I65816CpuOperations
+{
+    void Step(int offset);
+    void StepIn(int offset);
+    void AutoStepHarsh(int offset);
+    void AutoStepSafe(int offset);
+    void Mark(int offset);
+    public void MarkMany(int offset, MarkCommand.MarkManyProperty whichIndex);
         
-        void SetDataBank(int romOffset, int result);
-        void SetDirectPage(int romOffset, int result);
-        void SetMFlag(int romOffset, bool value);
-        void SetXFlag(int romOffset, bool value);
+    void SetDataBank(int romOffset, int result);
+    void SetDirectPage(int romOffset, int result);
+    void SetMFlag(int romOffset, bool value);
+    void SetXFlag(int romOffset, bool value);
         
-        void ToggleMFlag(int offset);
-        void ToggleXFlag(int offset);
-    }
+    void ToggleMFlag(int offset);
+    void ToggleXFlag(int offset);
+}
 
-    public interface IExportDisassembly
-    {
-        void UpdateExportSettings(LogWriterSettings selectedSettings);
-        void WriteAssemblyOutput();
-    }
+public interface IExportDisassembly
+{
+    void UpdateExportSettings(LogWriterSettings selectedSettings);
+    void WriteAssemblyOutput();
+}
 
-    public interface ITraceLogImporters
-    {
-        void ImportBizHawkCdl(string filename);
-        long ImportBsnesUsageMap(string fileName);
-        long ImportBsnesTraceLogs(string[] fileNames);
-    }
+public interface ITraceLogImporters
+{
+    void ImportBizHawkCdl(string filename);
+    long ImportBsnesUsageMap(string fileName);
+    long ImportBsnesTraceLogs(string[] fileNames);
+}
 
-    public interface IProjectNavigation
-    {
-        public int SelectedSnesOffset { get; set; }
+public interface IProjectNavigation
+{
+    public int SelectedSnesOffset { get; set; }
 
-        void GoTo(int offset);
-        void GoToUnreached(bool end, bool direction);
-        void GoToIntermediateAddress(int offset);
-        void OnUserChangedSelection(ByteEntry newSelection);
-    }
+    void GoTo(int offset);
+    void GoToUnreached(bool end, bool direction);
+    void GoToIntermediateAddress(int offset);
+    void OnUserChangedSelection(ByteEntry newSelection);
+}
 
-    public interface ILabelImporter
-    {
-        void ImportLabelsCsv(ILabelEditorView labelEditor, bool replaceAll);
-    }
+public interface ILabelImporter
+{
+    void ImportLabelsCsv(ILabelEditorView labelEditor, bool replaceAll);
+}
 
-    public interface IMainFormController : 
+public interface IMainFormController : 
         
-        IFormController,
-        INotifyPropertyChangedExt,
+    IFormController,
+    INotifyPropertyChangedExt,
         
-        // TODO: shouldn't have the word 'Grid' in here for Main Form controller. refactor
-        // either naming or functionality.
-        // IBytesGridViewerDataController<RomByteDataGridRow>,
+    // TODO: shouldn't have the word 'Grid' in here for Main Form controller. refactor
+    // either naming or functionality.
+    // IBytesGridViewerDataController<RomByteDataGridRow>,
         
-        IProjectController,
-        I65816CpuOperations, 
-        IExportDisassembly, 
-        IProjectOpenerHandler, 
-        ITraceLogImporters, 
-        IProjectNavigation,
-        ILabelImporter
-    {
-        public FlagType CurrentMarkFlag { get; set; }
-        public bool MoveWithStep { get; set; }
+    IProjectController,
+    I65816CpuOperations, 
+    IExportDisassembly, 
+    IProjectOpenerHandler, 
+    ITraceLogImporters, 
+    IProjectNavigation,
+    ILabelImporter
+{
+    public FlagType CurrentMarkFlag { get; set; }
+    public bool MoveWithStep { get; set; }
         
-        void SetProject(string filename, Project project);
-    }
+    void SetProject(string filename, Project project);
+}
 
-    public interface IMarkManyController<out TDataSource> : IController
-    {
-        IDataRange DataRange { get; }
-        TDataSource Data { get; }
-        MarkCommand GetMarkCommand();
-    }
+public interface IMarkManyController<out TDataSource> : IController
+{
+    IDataRange DataRange { get; }
+    TDataSource Data { get; }
+    MarkCommand GetMarkCommand();
+}
     
-    public interface ILogCreatorSettingsEditorController : IController, ICloseHandler, INotifyPropertyChangedExt
-    {
-        ILogCreatorSettingsEditorView View { get; set; }
+public interface ILogCreatorSettingsEditorController : IController, ICloseHandler, INotifyPropertyChangedExt
+{
+    ILogCreatorSettingsEditorView View { get; set; }
     
-        LogWriterSettings Settings { get; set; }
+    LogWriterSettings Settings { get; set; }
         
-        public string? KeepPathsRelativeToThisPath { get; set; }
+    public string? KeepPathsRelativeToThisPath { get; set; }
 
-        bool PromptSetupAndValidateExportSettings();
+    bool PromptSetupAndValidateExportSettings();
 
-        bool EnsureSelectRealOutputDirectory(bool forcePrompt = false);
-        string GetSampleOutput();
-    }
+    bool EnsureSelectRealOutputDirectory(bool forcePrompt = false);
+    string GetSampleOutput();
 }

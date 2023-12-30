@@ -5,19 +5,19 @@ using Diz.Controllers.interfaces;
 using Diz.Core.model;
 using Diz.Core.serialization;
 
-namespace Diz.Controllers.controllers
+namespace Diz.Controllers.controllers;
+
+public class ProjectOpenerGuiController
 {
-    public class ProjectOpenerGuiController
+    public IProjectOpenerHandler Handler { get; init; }
+
+    public Project OpenProject(string filename)
     {
-        public IProjectOpenerHandler Handler { get; init; }
+        Project project = null;
+        var errorMsg = "";
+        var warningMsg = "";
 
-        public Project OpenProject(string filename)
-        {
-            Project project = null;
-            var errorMsg = "";
-            var warningMsg = "";
-
-            DoLongRunningTask(() =>
+        DoLongRunningTask(() =>
             {
                 try
                 {
@@ -41,27 +41,26 @@ namespace Diz.Controllers.controllers
                 }
             }, $"Opening {Path.GetFileName(filename)}...");
             
-            if (project == null)
-            {
-                Handler.OnProjectOpenFail(errorMsg);
-                return null;
-            }
-
-            if (warningMsg != "")
-                Handler.OnProjectOpenWarning(warningMsg);
-            
-            Handler.OnProjectOpenSuccess(filename, project);
-            return project;
-        }
-
-        private void DoLongRunningTask(Action task, string description)
+        if (project == null)
         {
-            IProgressView progressViewTodo = null; // TODO: redo code to get this from somewhere. Diz3 refactor
-            
-            if (Handler.TaskHandler != null)
-                Handler.TaskHandler(task, description, progressViewTodo);
-            else
-                task();
+            Handler.OnProjectOpenFail(errorMsg);
+            return null;
         }
+
+        if (warningMsg != "")
+            Handler.OnProjectOpenWarning(warningMsg);
+            
+        Handler.OnProjectOpenSuccess(filename, project);
+        return project;
+    }
+
+    private void DoLongRunningTask(Action task, string description)
+    {
+        IProgressView progressViewTodo = null; // TODO: redo code to get this from somewhere. Diz3 refactor
+            
+        if (Handler.TaskHandler != null)
+            Handler.TaskHandler(task, description, progressViewTodo);
+        else
+            task();
     }
 }

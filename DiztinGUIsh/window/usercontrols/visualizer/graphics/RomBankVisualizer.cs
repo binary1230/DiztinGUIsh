@@ -7,18 +7,17 @@ using Diz.Core.model;
 //
 // If you create a bunch of these you can view the entire ROM as a series of banks
 
-namespace DiztinGUIsh.window.usercontrols.visualizer.graphics
-{
-    public partial class RomBankVisualizer : UserControl
-    {
-        public RomBankVisualizer(Project project, int startingRomOffset, int length, string bankName)
-        {
-            InitializeComponent();
+namespace DiztinGUIsh.window.usercontrols.visualizer.graphics;
 
-            romImage1.Project = project;
-            romImage1.RomVisual.RomStartingOffset = startingRomOffset;
-            romImage1.RomVisual.LengthOverride = length;
-            lblBankName.Text = bankName;
-        }
+public partial class RomBankVisualizer : UserControl
+{
+    public RomBankVisualizer(Project project, int startingRomOffset, int length, string bankName)
+    {
+        InitializeComponent();
+
+        romImage1.Project = project;
+        romImage1.RomVisual.RomStartingOffset = startingRomOffset;
+        romImage1.RomVisual.LengthOverride = length;
+        lblBankName.Text = bankName;
     }
 }

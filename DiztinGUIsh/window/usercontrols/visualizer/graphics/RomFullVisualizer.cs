@@ -8,63 +8,62 @@ using Diz.Cpu._65816;
 
 // shows a collection of bank controls, so you can visualize the entire ROM
 
-namespace DiztinGUIsh.window.usercontrols.visualizer.graphics
+namespace DiztinGUIsh.window.usercontrols.visualizer.graphics;
+
+public partial class RomFullVisualizer : UserControl
 {
-    public partial class RomFullVisualizer : UserControl
+    private Project project;
+    public Data Data => project?.Data;
+
+    private ControlCollection FormControls => flowLayoutPanel1.Controls;
+    public Project Project
     {
-        private Project project;
-        public Data Data => project?.Data;
-
-        private ControlCollection FormControls => flowLayoutPanel1.Controls;
-        public Project Project
+        get => project;
+        set
         {
-            get => project;
-            set
-            {
-                DeleteControls();
-                project = value;
-                if (project != null)
-                    Init();
-            }
+            DeleteControls();
+            project = value;
+            if (project != null)
+                Init();
         }
+    }
 
-        private void DeleteControls()
+    private void DeleteControls()
+    {
+        foreach (var rbv in BankControls.Where(rbv => FormControls.Contains(rbv)))
         {
-            foreach (var rbv in BankControls.Where(rbv => FormControls.Contains(rbv)))
-            {
-                FormControls.Remove(rbv);
-            }
-            BankControls.Clear();
+            FormControls.Remove(rbv);
         }
+        BankControls.Clear();
+    }
 
-        public RomFullVisualizer()
+    public RomFullVisualizer()
+    {
+        InitializeComponent();
+    }
+
+    public List<RomBankVisualizer> BankControls = new List<RomBankVisualizer>();
+
+    public void Init()
+    {
+        Debug.Assert(project != null);
+
+        var bankSizeBytes = Data.GetSnesApi().GetBankSize();
+
+        for (var bank = 0; bank < Data.GetSnesApi().GetNumberOfBanks(); bank++)
         {
-            InitializeComponent();
+            var bankOffset = bank * bankSizeBytes;
+            var bankName = Data.GetBankName(bank);
+
+            var bankControl = new RomBankVisualizer(project, bankOffset, bankSizeBytes, bankName);
+
+            AddNewControl(bankControl);
         }
+    }
 
-        public List<RomBankVisualizer> BankControls = new List<RomBankVisualizer>();
-
-        public void Init()
-        {
-            Debug.Assert(project != null);
-
-            var bankSizeBytes = Data.GetSnesApi().GetBankSize();
-
-            for (var bank = 0; bank < Data.GetSnesApi().GetNumberOfBanks(); bank++)
-            {
-                var bankOffset = bank * bankSizeBytes;
-                var bankName = Data.GetBankName(bank);
-
-                var bankControl = new RomBankVisualizer(project, bankOffset, bankSizeBytes, bankName);
-
-                AddNewControl(bankControl);
-            }
-        }
-
-        private void AddNewControl(RomBankVisualizer bankControl)
-        {
-            BankControls.Add(bankControl);
-            flowLayoutPanel1.Controls.Add(bankControl);
-        }
+    private void AddNewControl(RomBankVisualizer bankControl)
+    {
+        BankControls.Add(bankControl);
+        flowLayoutPanel1.Controls.Add(bankControl);
     }
 }

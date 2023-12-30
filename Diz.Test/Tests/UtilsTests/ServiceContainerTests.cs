@@ -8,57 +8,55 @@ using FluentAssertions;
 using LightInject;
 using Xunit;
 
-namespace Diz.Test.Tests.UtilsTests
-{
-    // we're not using this stuff yet, this testbed is more a proof of concept to start with
-    
-    public interface ILogCreator
-    {
-        
-    }
-    
-    public interface IAsm
-    {
-        
-    }
+namespace Diz.Test.Tests.UtilsTests;
+// we're not using this stuff yet, this testbed is more a proof of concept to start with
 
-    public class AsmGeneratorTypeAttribute : Attribute
+public interface ILogCreator
+{
+        
+}
+    
+public interface IAsm
+{
+        
+}
+
+public class AsmGeneratorTypeAttribute : Attribute
+{
+    public string Tag { get; private set; }
+    public AsmGeneratorTypeAttribute(string tag)
     {
-        public string Tag { get; private set; }
-        public AsmGeneratorTypeAttribute(string tag)
-        {
-            Tag = tag;
-        }   
-    }
+        Tag = tag;
+    }   
+}
     
  
     
-    [AsmGeneratorType("%map")]
-    public class Asm1 : IAsm
-    {
-        public ILogCreator LogCreator { get; set; }
-    }
+[AsmGeneratorType("%map")]
+public class Asm1 : IAsm
+{
+    public ILogCreator LogCreator { get; set; }
+}
 
-    public class FakeLogCreator : ILogCreator
-    {
+public class FakeLogCreator : ILogCreator
+{
         
-    }
+}
 
-    public static class MiscTests
+public static class MiscTests
+{
+    [Fact]
+    public static void TestServiceContainer()
     {
-        [Fact]
-        public static void TestServiceContainer()
-        {
-            var container = new ServiceContainer();
-            container.Register<IAssemblyPartialGenerator, AssemblyPartialLineGenerator>();
+        var container = new ServiceContainer();
+        container.Register<IAssemblyPartialGenerator, AssemblyPartialLineGenerator>();
             
-            container.Register<ILogCreator, FakeLogCreator>();
-            var tag = typeof(Asm1).GetCustomAttribute<AsmGeneratorTypeAttribute>()?.Tag;
-            if (tag != null)
-                container.Register<IAsm, Asm1>(tag);
+        container.Register<ILogCreator, FakeLogCreator>();
+        var tag = typeof(Asm1).GetCustomAttribute<AsmGeneratorTypeAttribute>()?.Tag;
+        if (tag != null)
+            container.Register<IAsm, Asm1>(tag);
 
-            var foo = (Asm1) container.GetInstance<IAsm>("%map");
-            foo.LogCreator.Should().NotBeNull();
-        }
+        var foo = (Asm1) container.GetInstance<IAsm>("%map");
+        foo.LogCreator.Should().NotBeNull();
     }
 }
