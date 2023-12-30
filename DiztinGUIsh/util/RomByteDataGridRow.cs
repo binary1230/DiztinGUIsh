@@ -10,6 +10,7 @@ using System.Windows.Forms;
 using Diz.Controllers;
 using Diz.Controllers.interfaces;
 using Diz.Controllers.util;
+using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.model.byteSources;
 using Diz.Core.model.snes;

@@ -1,4 +1,5 @@
 ﻿using System.Xml.Serialization;
+using Diz.Core.Interfaces;
 
 namespace Diz.Core.model.byteSources
 {

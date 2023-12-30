@@ -6,7 +6,8 @@ using Diz.Core.model.snes;
 namespace DiztinGUIsh.util
 {
     public class DataSubsetRomByteDataGridLoader<TRow, TItem> : 
-        DataSubsetLoader<TRow, TItem>, IDataSubsetRomByteDataGridLoader<TRow, TItem>
+        DataSubsetLoader<TRow, TItem>, 
+        IDataSubsetRomByteDataGridLoader<TRow, TItem>
         where TItem : ByteEntry
         where TRow : class, IGridRow<TItem>
     {

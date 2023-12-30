@@ -122,16 +122,11 @@ public class SnesApi : ISnesData
     public FlagType GetFlag(int i) => Data.GetOneAnnotationAtPc<MarkAnnotation>(i)?.TypeFlag ?? default;
     public void SetFlag(int i, FlagType flag) => Data.GetOrCreateAnnotationAtPc<MarkAnnotation>(i).TypeFlag = flag;
 
-    public InOutPoint GetInOutPoint(int i) => Data.GetOneAnnotationAtPc<BranchAnnotation>(i)?.Point ?? default;
+    public InOutPoint GetInOutPoint(int i) => Data.GetOneAnnotationAtPc<BranchAnnotation>(i).Point;
     public void SetInOutPoint(int i, InOutPoint point) => Data.GetOrCreateAnnotationAtPc<BranchAnnotation>(i).Point |= point;
-    public void ClearInOutPoint(int i)
-    {
-        var branchAnnotation = Data.GetOneAnnotationAtPc<BranchAnnotation>(i);
-        if (branchAnnotation != null)
-            branchAnnotation.Point = 0;
-    }
-    
-    
+    public void ClearInOutPoint(int i) => Data.GetOneAnnotationAtPc<BranchAnnotation>(i).Point = 0;
+
+
     public int GetDataBank(int i) => Data.GetOneAnnotationAtPc<OpcodeAnnotation>(i)?.DataBank ?? default;
     public void SetDataBank(int i, int dBank) => Data.GetOrCreateAnnotationAtPc<OpcodeAnnotation>(i).DataBank = (byte)dBank;
     public int GetDirectPage(int i) => Data.GetOneAnnotationAtPc<OpcodeAnnotation>(i)?.DirectPage ?? default;

@@ -1,247 +1,246 @@
 ﻿using System.Collections.Specialized;
 using System.ComponentModel;
-using Diz.Core.model;
 using IX.Observable;
 
 #if DIZ_3_BRANCH
 // using Diz.Core.model.byteSources;
 #endif
 
-namespace Diz.Core.Interfaces
+namespace Diz.Core.Interfaces;
+
+public interface IInOutPointSettable
 {
-    public interface IInOutPointSettable
-    {
-        public void SetInOutPoint(int i, InOutPoint point);
-        public void ClearInOutPoint(int i);
+    public void SetInOutPoint(int i, InOutPoint point);
+    public void ClearInOutPoint(int i);
         
-        void RescanInOutPoints();
-    }
+    void RescanInOutPoints();
+}
     
-    public interface IInOutPointGettable
-    {
-        InOutPoint GetInOutPoint(int offset);   
-    }
+public interface IInOutPointGettable
+{
+    InOutPoint GetInOutPoint(int offset);   
+}
 
-    public interface IRomByteFlagsGettable
-    {
-        int GetMxFlags(int i);
-        bool GetMFlag(int i);
-        bool GetXFlag(int i);
+public interface IRomByteFlagsGettable
+{
+    int GetMxFlags(int i);
+    bool GetMFlag(int i);
+    bool GetXFlag(int i);
 
-        int GetDataBank(int offset);
-        int GetDirectPage(int offset);
-        FlagType GetFlag(int offset);
-    }
+    int GetDataBank(int offset);
+    int GetDirectPage(int offset);
+    FlagType GetFlag(int offset);
+}
 
-    public interface IRomByteFlagsSettable
-    {
-        void SetMxFlags(int i, int mx);
-        void SetMFlag(int romOffset, bool value);
-        void SetXFlag(int romOffset, bool value);
+public interface IRomByteFlagsSettable
+{
+    void SetMxFlags(int i, int mx);
+    void SetMFlag(int romOffset, bool value);
+    void SetXFlag(int romOffset, bool value);
 
-        void SetDataBank(int romOffset, int result);
-        void SetDirectPage(int romOffset, int result);
-        void SetFlag(int offset, FlagType flagType);
-    }
+    void SetDataBank(int romOffset, int result);
+    void SetDirectPage(int romOffset, int result);
+    void SetFlag(int offset, FlagType flagType);
+}
 
-    public interface IReadOnlyByteSource
-    {
-        byte? GetRomByte(int offset);
-        int? GetRomWord(int offset);
-        int? GetRomLong(int offset);
-        int? GetRomDoubleWord(int offset);
-    }
+public interface IReadOnlyByteSource
+{
+    byte? GetRomByte(int offset);
+    int? GetRomWord(int offset);
+    int? GetRomLong(int offset);
+    int? GetRomDoubleWord(int offset);
+}
 
-    public interface IRomMapProvider
-    {
-        RomMapMode RomMapMode { get; }
-        RomSpeed RomSpeed { get; }
-    }
+public interface IRomMapProvider
+{
+    RomMapMode RomMapMode { get; }
+    RomSpeed RomSpeed { get; }
+}
     
     
-    public interface IRomSize
-    {
-        int GetRomSize();
-        int GetBankSize();
-    }
+public interface IRomSize
+{
+    int GetRomSize();
+    int GetBankSize();
+}
 
-    public interface ISnesBankInfo
-    {
-        int GetNumberOfBanks();
-        string GetBankName(int bankIndex);
-    }
+public interface ISnesBankInfo
+{
+    int GetNumberOfBanks();
+    string GetBankName(int bankIndex);
+}
 
-    public interface IInstructionGettable
-    {
-        int GetInstructionLength(int offset);
-        string GetInstruction(int offset);
-    }
+public interface IInstructionGettable
+{
+    int GetInstructionLength(int offset);
+    string GetInstruction(int offset);
+}
     
-    public interface IMarkable
-    {
-        int Mark(Action<int> markAction, int offset, int count);
-    }
+public interface IMarkable
+{
+    int Mark(Action<int> markAction, int offset, int count);
+}
 
-    public interface IRomByteBase
-    {
-        byte Rom { get; set; }
-        int Offset { get; }
-    }
+public interface IRomByteBase
+{
+    byte Rom { get; set; }
+    int Offset { get; }
+}
 
-    // #if DIZ_3_BRANCH
-    // public interface ICommentProvider
-    // {
-    //     Comment GetComment(int offset);
-    // }
-    //
-    //
-    // public interface IByteGraphProvider
-    // {
-    //     ByteEntry BuildFlatByteEntryForSnes(int snesAddress);
-    //     ByteEntry BuildFlatByteEntryForRom(int snesAddress);
-    // }
-    // #endif
-    //
-    // public interface IReadOnlyLabels
-    // {
-    //     public IReadOnlyLabelProvider Labels { get; }
-    // }
+// #if DIZ_3_BRANCH
+// public interface ICommentProvider
+// {
+//     Comment GetComment(int offset);
+// }
+//
+//
+// public interface IByteGraphProvider
+// {
+//     ByteEntry BuildFlatByteEntryForSnes(int snesAddress);
+//     ByteEntry BuildFlatByteEntryForRom(int snesAddress);
+// }
+// #endif
+//
+// public interface IReadOnlyLabels
+// {
+//     public IReadOnlyLabelProvider Labels { get; }
+// }
     
-    // makes it a little easier to deal with INotifyPropertyChanged in derived classes
-    public interface INotifyPropertyChangedExt : INotifyPropertyChanged
-    {
-        // would be great if this didn't have to be public. :shrug:
-        void OnPropertyChanged(string propertyName);
-    }
+// makes it a little easier to deal with INotifyPropertyChanged in derived classes
+public interface INotifyPropertyChangedExt : INotifyPropertyChanged
+{
+    // would be great if this didn't have to be public. :shrug:
+    void OnPropertyChanged(string propertyName);
+}
     
-    public interface IAnnotation : INotifyPropertyChangedExt
-    {
+public interface IAnnotation : INotifyPropertyChangedExt
+{
         
-    }
+}
 
-    public interface ILabelService :
-        ILabelProvider,
-        IReadOnlyLabelProvider
-    {
-    }
+public interface ILabelService :
+    ILabelProvider,
+    IReadOnlyLabelProvider
+{
+}
     
-    public interface ILabelServiceWithTempLabels : 
-        ILabelService,
-        ITemporaryLabelProvider
+public interface ILabelServiceWithTempLabels : 
+    ILabelService,
+    ITemporaryLabelProvider
         
-        // IAnnotationProvider
+// IAnnotationProvider
 //         ,ICommentProvider,
 //         IByteGraphProvider
 // #endif
-    {
+{
         
-    }
+}
     
-    // would love to redesign so we can get rid of this class and all this temporary label stuff.
-    public interface ITemporaryLabelProvider
-    {
-        // add a temporary label which will be cleared out when we are finished the export
-        // this should not add a label if a real label already exists.
-        public void AddTemporaryLabel(int snesAddress, IAnnotationLabel label);
-        public void ClearTemporaryLabels();
-    }
+// would love to redesign so we can get rid of this class and all this temporary label stuff.
+public interface ITemporaryLabelProvider
+{
+    // add a temporary label which will be cleared out when we are finished the export
+    // this should not add a label if a real label already exists.
+    public void AddTemporaryLabel(int snesAddress, IAnnotationLabel label);
+    public void ClearTemporaryLabels();
+}
 
-    public interface IReadOnlySnesRom :
-        IReadOnlyCpuOperableByteSource,
-        // IReadOnlyByteSource,
-        // ISnesAddressConverter, // probably remove for real
-        IRomMapProvider,
-        ICommentTextProvider,
-        // ISnesIntermediateAddress, // probably remove for real
-        #if DIZ_3_BRANCH
-        // ICommentProvider, // TMP. need these back probably
-        // IAnnotationProvider,
-        // IByteGraphProvider,
-        #endif
-        IReadOnlyLabels,
-        IReadOnlySnesRomBase
-    {
-    }
+public interface IReadOnlySnesRom :
+    IReadOnlyCpuOperableByteSource,
+    // IReadOnlyByteSource,
+    // ISnesAddressConverter, // probably remove for real
+    IRomMapProvider,
+    ICommentTextProvider,
+    // ISnesIntermediateAddress, // probably remove for real
+#if DIZ_3_BRANCH
+    // ICommentProvider, // TMP. need these back probably
+    // IAnnotationProvider,
+    // IByteGraphProvider,
+#endif
+    IReadOnlyLabels,
+    IReadOnlySnesRomBase
+{
+}
 
-    public interface ISnesCachedVerificationInfo
-    {
-        public string InternalRomGameName { get; set; }
-        public uint InternalCheckSum { get; set; }
-    }
+public interface ISnesCachedVerificationInfo
+{
+    public string InternalRomGameName { get; set; }
+    public uint InternalCheckSum { get; set; }
+}
     
-    public interface IDataStoreProvider<T> : IEnumerable<T> where T : class
-    {
-        bool AddIfDoesntExist(T type);
-        TSearchFor Get<TSearchFor>() where TSearchFor : class, T;
-    }
+public interface IDataStoreProvider<T> : IEnumerable<T> where T : class
+{
+    bool AddIfDoesntExist(T type);
+    TSearchFor Get<TSearchFor>() where TSearchFor : class, T;
+}
     
-    // // API for a specific architecture API (like SNES, genesis, etc)
-    public interface IArchitectureApi
-    {
+// // API for a specific architecture API (like SNES, genesis, etc)
+public interface IArchitectureApi
+{
         
-    }
+}
     
-    public interface IDataTag
-    {
+public interface IDataTag
+{
         
-    }
+}
     
-    public interface ISnesIntermediateAddress
-    {
-        int GetIntermediateAddressOrPointer(int offset);
-        int GetIntermediateAddress(int offset, bool resolve = false);
-        bool IsMatchingIntermediateAddress(int intermediateAddress, int addressToMatch);
-    }
+public interface ISnesIntermediateAddress
+{
+    int GetIntermediateAddressOrPointer(int offset);
+    int GetIntermediateAddress(int offset, bool resolve = false);
+    bool IsMatchingIntermediateAddress(int intermediateAddress, int addressToMatch);
+}
 
     
-    public interface IReadOnlySnesRomBase : 
-        ISnesAddressConverter,
-        ISnesIntermediateAddress,
-        IRomSize,
-        IRomByteFlagsGettable,
-        IInOutPointGettable,
-        IInstructionGettable
-    {
-    }
+public interface IReadOnlySnesRomBase : 
+    ISnesAddressConverter,
+    ISnesIntermediateAddress,
+    IRomSize,
+    IRomByteFlagsGettable,
+    IInOutPointGettable,
+    IInstructionGettable
+{
+}
     
-    public interface ISnesAddressConverter
-    {
-        int ConvertPCtoSnes(int offset);
-        int ConvertSnesToPc(int offset);
-    }
-    
-    
-    public interface IArchitectureGettable 
-    {
-        public Architecture GetArchitecture(int i);
-    }
-    
-    public interface IArchitectureSettable 
-    {
-        public void SetArchitecture(int i, Architecture arch);
-    }
+public interface ISnesAddressConverter
+{
+    int ConvertPCtoSnes(int offset);
+    int ConvertSnesToPc(int offset);
+}
     
     
-    public interface ISnesRomByte : INotifyPropertyChanged
-    {
-        byte DataBank { get; set; }
-        int DirectPage { get; set;}
-        bool XFlag { get; set;}
-        bool MFlag { get; set;}
-        FlagType TypeFlag { get; set; }
-        Architecture Arch { get; set; }
-        InOutPoint Point { get; set; }
-    }
+public interface IArchitectureGettable 
+{
+    public Architecture GetArchitecture(int i);
+}
     
-    public interface IRomByte : 
-        IRomByteBase, 
-        ISnesRomByte // eventually, need to get the ISnesRomByte out of here.
-    {
-        public ReaderWriterLockSlim Lock { get; }
-        public bool EqualsButNoRomByte(IRomByte other);
-    }
+public interface IArchitectureSettable 
+{
+    public void SetArchitecture(int i, Architecture arch);
+}
     
-    #if !DIZ_3_BRANCH
+    
+public interface ISnesRomByte : INotifyPropertyChanged
+{
+    byte DataBank { get; set; }
+    int DirectPage { get; set;}
+    bool XFlag { get; set;}
+    bool MFlag { get; set;}
+    FlagType TypeFlag { get; set; }
+    Architecture Arch { get; set; }
+    InOutPoint Point { get; set; }
+}
+    
+public interface IRomByte : 
+    IRomByteBase, 
+    ISnesRomByte // eventually, need to get the ISnesRomByte out of here.
+{
+    public ReaderWriterLockSlim Lock { get; }
+    public bool EqualsButNoRomByte(IRomByte other);
+}
+    
+#if !DIZ_3_BRANCH
     public interface IRomBytes<out T> : IEnumerable<T>, INotifyCollectionChanged, INotifyPropertyChanged 
         where T : IRomByte 
     {
@@ -261,20 +260,19 @@ namespace Diz.Core.Interfaces
         
         byte[] GetRomBytes(int pcOffset, int count); // not quite sure this belongs in this interface but
     }
-    #endif
+#endif
 
-    public interface IDataManager : INotifyPropertyChanged
-    {
+public interface IDataManager : INotifyPropertyChanged
+{
         
-    }
+}
 
-    public interface IDizObservable<T> : ICollection<T>, INotifyCollectionChanged, INotifyPropertyChanged
-    {
+public interface IDizObservable<T> : ICollection<T>, INotifyCollectionChanged, INotifyPropertyChanged
+{
         
-    }
+}
     
-    public interface IDizObservableList<T> : IDizObservable<T>
-    {
+public interface IDizObservableList<T> : IDizObservable<T>
+{
         
-    }
 }

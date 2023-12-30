@@ -49,7 +49,4 @@
   <ItemGroup>
     <ProjectReference Include="..\Diz.Core.Interfaces\Diz.Core.Interfaces.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="arch" />
-  </ItemGroup>
 </Project>

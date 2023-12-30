@@ -7,7 +7,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using Diz.Controllers.interfaces;
-using Diz.Controllers.util;
 using Diz.Core.commands;
 using Diz.Core.export;
 using Diz.Core.Interfaces;
@@ -25,25 +24,6 @@ using Diz.LogWriter.util;
 
 namespace Diz.Controllers.controllers
 {
-    public class MainFormControllerFactory : IControllerFactory
-    {
-        // temp, need to implement all this
-        public ILogCreatorSettingsEditorController GetAssemblyExporterSettingsController()
-        {
-            throw new NotImplementedException();
-        }
-
-        public IImportRomDialogController GetImportRomDialogController()
-        {
-            throw new NotImplementedException();
-        }
-
-        public ILargeFilesReaderController GetLargeFileReaderProgressController()
-        {
-            throw new NotImplementedException();
-        }
-    }
-    
     public class MainFormController : IMainFormController, INotifyPropertyChangedExt
     {
         public IProjectView ProjectView { get; set; }

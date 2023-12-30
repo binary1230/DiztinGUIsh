@@ -1,5 +1,6 @@
 ﻿using System.Drawing;
 using System.Windows.Forms;
+using Diz.Core.Interfaces;
 using Diz.Core.model;
 using Diz.Core.util;
 

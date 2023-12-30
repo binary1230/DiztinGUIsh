@@ -1,4 +1,5 @@
 ﻿using System;
+using Diz.Core.Interfaces;
 using Diz.Core.util;
 using JetBrains.Annotations;
 

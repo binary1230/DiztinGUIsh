@@ -400,8 +400,8 @@ namespace DiztinGUIsh.window.usercontrols
                     HeaderText = RomByteRowAttributes.GetColumnDisplayName(property.Name),
                     ReadOnly = RomByteRowAttributes.GetColumnIsReadOnly(property.Name),
 
-                    // PERF: if enabled, during load, resizing will be super-slow
-                    // this can be re-enabled after load.
+                    // PERF/OPTIMIZATION: if enabled, during load, resizing will be super-slow
+                    // this should be disabled here, and then be re-enabled after loading is complete.
                     AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
                 };
 

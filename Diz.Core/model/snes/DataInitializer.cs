@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Diagnostics;
+using Diz.Core.Interfaces;
 using Diz.Core.model.byteSources;
 using Diz.Core.util;
 
