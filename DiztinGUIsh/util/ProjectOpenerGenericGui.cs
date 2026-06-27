@@ -36,7 +36,7 @@ public class ProjectOpenerHandlerGenericHandler : IProjectOpenerHandler
         );
     }
 
-    public Project OpenProject(string filename, bool showPopupAlertOnLoaded = false)
+    public Project OpenProject(string filename)
     {
         if (!GuiUtil.PromptScaryUnstableBetaAreYouSure())
             return null;

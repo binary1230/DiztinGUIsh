@@ -11,6 +11,8 @@ public class LargeFilesReader : ProgressBarWorker, ILargeFilesReaderController
 {
     public IReadOnlyCollection<string> Filenames { get; set; }
     public Action<string> LineReadCallback { get; set; }
+    
+    public LargeFilesReader(IProgressView view) : base(view) { }
 
     protected long SumFileLengthsInBytes { get; set; }
     protected long BytesReadFromPreviousFiles { get; set; }
@@ -54,11 +56,6 @@ public class LargeFilesReader : ProgressBarWorker, ILargeFilesReaderController
         base.UpdateProgress(progressValue);
 
         previousProgress = progressValue;
-    }
-
-    public LargeFilesReader(IProgressView view)
-    {
-        View = view; // not sure this is the best place to put this
     }
 }
 

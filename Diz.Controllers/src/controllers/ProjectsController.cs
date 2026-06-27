@@ -107,10 +107,8 @@ public class ProjectFileLoader : IProjectLoader
 {
     public IProjectOpenerHandler ProjectOpenerHandler { get; init; }
 
-    public Project LoadProject(string filename)
-    {
-        return ProjectOpenerHandler?.OpenProject(filename, showPopupAlertOnLoaded: false);   
-    }
+    public Project LoadProject(string filename) => 
+        ProjectOpenerHandler?.OpenProject(filename);
 }
     
 /// <summary>

@@ -49,8 +49,13 @@ public static class GuiUtil
         return dialogResult == DialogResult.Yes ? confirmAction() : default;
     }
 
-    const string scaryWarning = "BETA: Save/load in this version of Diz is unstable right now. \nDO NOT save over anything you care about without a backup.\nLoading an existing project file from previous versions of Diz is not guaranteed to work yet, it may silently fail to import data.\n\n\nEXPERTS ONLY. CONFIRM OPENING A PROJECT FILE?\n(If looking to mess around, do File -> Import ROM, much more stable for now)";
-    public static bool PromptScaryUnstableBetaAreYouSure() => PromptToConfirmAction("IMPORTANT", scaryWarning, () => true);
+    const string scaryWarning = "BETA: Save/load in this version of Diz is unstable right now. \n" +
+                                "DO NOT save over anything you care about without a backup.\n" +
+                                "Loading an existing project file from previous versions of Diz is not guaranteed to work yet, it may silently fail to import data.\n\n\n" +
+                                "EXPERTS ONLY. CONFIRM OPENING A PROJECT FILE?\n" +
+                                "(If looking to mess around, do File -> Import ROM, much more stable for now)";
+    public static bool PromptScaryUnstableBetaAreYouSure() => 
+        PromptToConfirmAction("IMPORTANT", scaryWarning, () => true);
 
 
     /// <summary>

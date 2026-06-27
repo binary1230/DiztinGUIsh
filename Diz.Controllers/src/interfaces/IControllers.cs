@@ -96,7 +96,7 @@ public interface IProjectOpenerHandler : ILongRunningTaskHandler
     public void OnProjectOpenFail(string fatalError);
     public string AskToSelectNewRomFilename(string error);
         
-    Project OpenProject(string filename, bool showPopupAlertOnLoaded);
+    Project OpenProject(string filename);
 }
 
 public interface I65816CpuOperations

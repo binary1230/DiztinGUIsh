@@ -26,9 +26,9 @@ namespace Diz.Controllers.controllers;
 
 public class MainFormController : IMainFormController, INotifyPropertyChangedExt
 {
+    protected IViewFactory viewFactory;
     public IProjectView ProjectView { get; set; }
-    public IViewFactory ViewFactory { get; }
-        
+
     private FlagType currentMarkFlag = FlagType.Data8Bit;
     private int selectedSnesOffset;
     public ILongRunningTaskHandler.LongRunningTaskHandler TaskHandler => ProgressBarJob.RunAndWaitForCompletion;
@@ -66,17 +66,21 @@ public class MainFormController : IMainFormController, INotifyPropertyChangedExt
 
     private readonly IDataGridEditorForm dataGridEditorForm;
     private readonly IControllerFactory controllerFactory;
+    private readonly IProjectOpenerHandler projectOpenerHandler;
 
     // TODO: there's a lot to pull in / integrate / extract to Diz 2.0 branch's ProjectController class.
     public MainFormController(
         IDataGridEditorForm view,
-        IControllerFactory controllerFactory
+        IControllerFactory controllerFactory,
+        IViewFactory viewFactory,
+        IProjectOpenerHandler projectOpenerHandler
     )
     {
-        Debug.Assert(view != null);
-        dataGridEditorForm = view;
-            
         this.controllerFactory = controllerFactory;
+        this.viewFactory = viewFactory;
+        this.projectOpenerHandler = projectOpenerHandler;
+     
+        dataGridEditorForm = view;
         dataGridEditorForm.MainFormController = this;
         dataGridEditorForm.Closed += OnClosed;
     }
@@ -104,15 +108,9 @@ public class MainFormController : IMainFormController, INotifyPropertyChangedExt
     public void DoLongRunningTask(Action task, string description = null)
     {
         if (dataGridEditorForm.TaskHandler != null)
-            dataGridEditorForm.TaskHandler(task, description, ViewFactory.GetProgressBarView());
+            dataGridEditorForm.TaskHandler(task, description, viewFactory.GetProgressBarView());
         else
             task();
-    }
-
-    public void OpenProject(string filename)
-    {
-        new ProjectOpenerGuiController { Handler = this }
-            .OpenProject(filename);
     }
         
     public void OnProjectOpenSuccess(string filename, Project project)
@@ -142,11 +140,8 @@ public class MainFormController : IMainFormController, INotifyPropertyChangedExt
     public string AskToSelectNewRomFilename(string error) => 
         dataGridEditorForm.AskToSelectNewRomFilename("Error", $"{error} Link a new ROM now?");
 
-    public Project OpenProject(string filename, bool showPopupAlertOnLoaded)
-    {
-        return new ProjectOpenerGuiController { Handler = this }
-            .OpenProject(filename);
-    }
+    public void OpenProject(string filename) => 
+        projectOpenerHandler.OpenProject(filename);
 
     private void Project_PropertyChanged(object sender, PropertyChangedEventArgs e)
     {
@@ -185,17 +180,15 @@ public class MainFormController : IMainFormController, INotifyPropertyChangedExt
     {
         var importController = SetupImportController(dataGridEditorForm);
         var importSettings = importController.PromptUserForImportOptions(romFilename);
-            
-        if (importSettings != null)
-        {
-            CloseProject();
+        if (importSettings == null) 
+            return false;
+        
+        CloseProject();
 
-            // actually do the import
-            ImportRomAndCreateNewProject(importSettings);
-            return true;
-        }
+        // actually do the import
+        ImportRomAndCreateNewProject(importSettings);
+        return true;
 
-        return false;
     }
 
     private void ImportRomAndCreateNewProject(ImportRomSettings importSettings)

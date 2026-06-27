@@ -9,12 +9,20 @@ namespace Diz.Controllers.controllers;
 // TODO: replace this with Task and async/await. don't use threads directly.
 public abstract class ProgressBarWorker
 {
-    public IProgressView View { get; set; }
-    public bool IsMarquee { get; init; }
-    public string TextOverride { get; init; }
-        
+    private readonly IProgressView progressView;
     private bool isRunning;
     private Thread backgroundThread;
+
+    public IProgressView View => progressView;
+    public bool IsMarquee { get; init; }
+    public string TextOverride { get; init; }
+
+
+    // this version that keeps calling 'callback' until it returns -1
+    public ProgressBarWorker(IProgressView progressView)
+    {
+        this.progressView = progressView;
+    }
 
     protected void UpdateProgress(int i)
     {
@@ -98,10 +106,11 @@ public abstract class ProgressBarWorker
 
 public class ProgressBarJob : ProgressBarWorker
 {
-    // a version that keeps calling 'callback' until it returns -1
-    public ProgressBarJob(IProgressView progressView)
+    private int previousProgressBarAmount;
+    
+    public ProgressBarJob(IProgressView progressView) : base(progressView)
     {
-        this.progressView = progressView;
+        
     }
 
     // a version that calls action once and exits
@@ -138,9 +147,6 @@ public class ProgressBarJob : ProgressBarWorker
         } while (progress > 0);
     }
 
-    private int previousProgress;
-    private readonly IProgressView progressView;
-
     protected void UpdateProgress(long currentProgress)
     {
         if (MaxProgress <= 0)
@@ -149,13 +155,13 @@ public class ProgressBarJob : ProgressBarWorker
         var percent = currentProgress / (float)MaxProgress;
         var progressValue = (int)(percent * 100);
 
-        if (progressValue <= previousProgress)
+        if (progressValue <= previousProgressBarAmount)
             return;
 
         // don't do this too often, kinda slow due to thread synchronization.
         base.UpdateProgress(progressValue);
 
-        previousProgress = progressValue;
+        previousProgressBarAmount = progressValue;
     }
 
     // return > 0 to continue. return value will be used to indicate progress in range of [0 -> MaxProgress]
